@@ -1,0 +1,88 @@
+package com.victormanuel.nozzlecast.core
+
+import com.victormanuel.nozzlecast.core.model.PrintRecord
+import com.victormanuel.nozzlecast.core.network.BambuddyPrintLogPageDto
+import com.victormanuel.nozzlecast.core.network.NozzleCastJson
+import com.victormanuel.nozzlecast.core.network.QueueStartFilamentHoldException
+import org.junit.jupiter.api.Test
+import java.time.Instant
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class Bambuddy130Tests {
+    @Test
+    fun `parses unmatched filament hold from 409 body`() {
+        val body = """{"detail":{"code":"unmatched_filament","missing":["PLA #A4AAAC","PETG Black"]}}"""
+        val hold = QueueStartFilamentHoldException.parse(body)
+        assertNotNull(hold)
+        assertEquals(QueueStartFilamentHoldException.Kind.NOT_LOADED, hold.kind)
+        assertEquals(listOf("PLA #A4AAAC", "PETG Black"), hold.problems)
+    }
+
+    @Test
+    fun `parses insufficient filament hold from 409 body`() {
+        val body = """{"detail":{"code":"insufficient_filament","deficit":[{"slot_id":2,"ams_id":0,"tray_id":1,"filament_type":"PETG","required_grams":120.4,"remaining_grams":39.6}]}}"""
+        val hold = QueueStartFilamentHoldException.parse(body)
+        assertNotNull(hold)
+        assertEquals(QueueStartFilamentHoldException.Kind.TOO_SHORT, hold.kind)
+        assertEquals(1, hold.problems.size)
+        assertTrue(hold.problems[0].contains("PETG"))
+        assertTrue(hold.problems[0].contains("120"))
+        assertTrue(hold.problems[0].contains("40"))
+    }
+
+    @Test
+    fun `ignores other 409 conflicts`() {
+        assertNull(QueueStartFilamentHoldException.parse("""{"detail":"Can only start pending items"}"""))
+        assertNull(QueueStartFilamentHoldException.parse("""{"detail":{"code":"budget_exceeded"}}"""))
+        assertNull(QueueStartFilamentHoldException.parse("not json"))
+    }
+
+    private fun record(
+        log: Int,
+        archive: Int?,
+        outcome: PrintRecord.Outcome = PrintRecord.Outcome.Completed,
+    ) = PrintRecord(
+        id = "log-$log",
+        logId = log,
+        archiveId = archive,
+        name = "Clip",
+        outcome = outcome,
+        finishedAt = Instant.now(),
+    )
+
+    private val sampleHistory = listOf(
+        record(5, archive = 7),
+        record(4, archive = 7),
+        record(3, archive = 8, PrintRecord.Outcome.Failed),
+        record(2, archive = 8),
+        record(1, archive = null),
+    )
+
+    @Test
+    fun `before Bambuddy 130 only latest completed print per archive accepts verdict`() {
+        val marked = PrintRecord.markingVerdictEligibility(sampleHistory, eachPrint = false)
+        assertEquals(listOf(true, false, false, false, false), marked.map { it.acceptsVerdict })
+    }
+
+    @Test
+    fun `from Bambuddy 130 every completed print with archive accepts verdict`() {
+        val marked = PrintRecord.markingVerdictEligibility(sampleHistory, eachPrint = true)
+        assertEquals(listOf(true, true, false, true, false), marked.map { it.acceptsVerdict })
+    }
+
+    @Test
+    fun `print log page detects whether Bambuddy rates each print`() {
+        val newPage = NozzleCastJson.decodeFromString<BambuddyPrintLogPageDto>(
+            """{"items":[],"total":0,"deleted_archive_ids":[]}""",
+        )
+        val oldPage = NozzleCastJson.decodeFromString<BambuddyPrintLogPageDto>(
+            """{"items":[],"total":0}""",
+        )
+        assertTrue(newPage.ratesEachPrint)
+        assertFalse(oldPage.ratesEachPrint)
+    }
+}

@@ -1,0 +1,507 @@
+package com.victormanuel.nozzlecast.core.network
+
+import com.victormanuel.nozzlecast.core.model.PrintVerdict
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.header
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsBytes
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.URLBuilder
+import io.ktor.http.appendPathSegments
+import io.ktor.http.contentType
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+class BambuddyApiClient(
+    baseUrl: String,
+    private val apiKey: String,
+    val inventory: InventoryBackend = InventoryBackend.BUILT_IN,
+    private val httpClient: HttpClient = defaultHttpClient(),
+    private val freshHttpClientFactory: (() -> HttpClient)? = null,
+) {
+    private val normalizedBaseUrl: String = baseUrl.trim().trimEnd('/')
+
+    private fun buildUrl(path: String, query: List<Pair<String, String>> = emptyList()): String {
+        val builder = try {
+            URLBuilder(normalizedBaseUrl)
+        } catch (_: Throwable) {
+            throw BambuddyApiException.NotConfigured()
+        }
+        val cleanSegments = path.trim('/').split('/').filter { it.isNotEmpty() }
+        if (cleanSegments.isNotEmpty()) {
+            builder.appendPathSegments(cleanSegments)
+        }
+        for ((name, value) in query) {
+            builder.parameters.append(name, value)
+        }
+        return builder.buildString()
+    }
+
+    private suspend fun send(
+        path: String,
+        method: HttpMethod = HttpMethod.Get,
+        query: List<Pair<String, String>> = emptyList(),
+        jsonBody: String? = null,
+    ): ByteArray {
+        val url = buildUrl(path, query)
+        suspend fun execute(client: HttpClient): Pair<Int, ByteArray> {
+            val response = client.request(url) {
+                this.method = method
+                header(HttpHeaders.Authorization, "Bearer $apiKey")
+                if (jsonBody != null) {
+                    contentType(ContentType.Application.Json)
+                    setBody(jsonBody)
+                }
+            }
+            return response.status.value to response.bodyAsBytes()
+        }
+
+        val (status, bytes) = execute(httpClient)
+        if (status == 421) {
+            // HTTP/2 connection coalescing: reverse proxies may reject a reused connection.
+            val fresh = freshHttpClientFactory?.invoke() ?: defaultHttpClient()
+            try {
+                val (retryStatus, retryBytes) = execute(fresh)
+                if (retryStatus !in 200..299) {
+                    throw BambuddyApiException.Http(retryStatus, retryBytes.decodeToString())
+                }
+                return retryBytes
+            } finally {
+                if (fresh !== httpClient) {
+                    fresh.close()
+                }
+            }
+        }
+        if (status !in 200..299) {
+            throw BambuddyApiException.Http(status, bytes.decodeToString())
+        }
+        return bytes
+    }
+
+    private suspend inline fun <reified T> get(
+        path: String,
+        query: List<Pair<String, String>> = emptyList(),
+    ): T {
+        val bytes = send(path, HttpMethod.Get, query)
+        return decode(bytes.decodeToString())
+    }
+
+    private suspend inline fun <reified Body, reified T> sendJson(
+        path: String,
+        method: HttpMethod,
+        body: Body,
+        query: List<Pair<String, String>> = emptyList(),
+    ): T {
+        val encoded = NozzleCastJson.encodeToString(body)
+        val bytes = send(path, method, query, jsonBody = encoded)
+        return decode(bytes.decodeToString())
+    }
+
+    private suspend inline fun <reified Body> sendJsonUnit(
+        path: String,
+        method: HttpMethod,
+        body: Body,
+        query: List<Pair<String, String>> = emptyList(),
+    ) {
+        val encoded = NozzleCastJson.encodeToString(body)
+        send(path, method, query, jsonBody = encoded)
+    }
+
+    private inline fun <reified T> decode(text: String): T {
+        return try {
+            NozzleCastJson.decodeFromString<T>(text)
+        } catch (e: SerializationException) {
+            throw BambuddyApiException.Decoding(e)
+        } catch (e: IllegalArgumentException) {
+            throw BambuddyApiException.Decoding(e)
+        }
+    }
+
+    // MARK: Reads
+
+    suspend fun me(): BambuddyAuthMeDto = get("/api/v1/auth/me")
+
+    suspend fun printers(): List<BambuddyPrinterDto> = get("/api/v1/printers/")
+
+    suspend fun status(printerId: Int): BambuddyStatusDto =
+        get("/api/v1/printers/$printerId/status")
+
+    suspend fun maintenanceSummary(printerId: Int): BambuddyMaintenanceSummaryDto =
+        get("/api/v1/maintenance/printers/$printerId")
+
+    suspend fun performMaintenance(itemId: Int) {
+        send("/api/v1/maintenance/items/$itemId/perform", HttpMethod.Post, jsonBody = "{}")
+    }
+
+    suspend fun obicoStatus(): BambuddyObicoStatusDto = get("/api/v1/obico/printer-status")
+
+    suspend fun smartPlug(printerId: Int): BambuddySmartPlugSummaryDto? =
+        get("/api/v1/smart-plugs/by-printer/$printerId")
+
+    suspend fun smartPlugStatus(plugId: Int): BambuddySmartPlugStatusDto =
+        get("/api/v1/smart-plugs/$plugId/status")
+
+    suspend fun spools(includeArchived: Boolean = true): List<BambuddySpoolDto> {
+        val query = if (includeArchived) listOf("include_archived" to "true") else emptyList()
+        return get("${inventory.basePath}/spools", query)
+    }
+
+    /**
+     * Resolves whether Bambuddy is using built-in inventory or Spoolman.
+     * Returns null when the server couldn't be reached (timeout, network error, 5xx) so callers
+     * preserve their current backend instead of switching on a transient outage.
+     */
+    suspend fun inventoryBackend(): InventoryBackend? {
+        return try {
+            val status: BambuddySpoolmanStatusDto = get("/api/v1/spoolman/status")
+            if (status.enabled) InventoryBackend.SPOOLMAN else InventoryBackend.BUILT_IN
+        } catch (e: BambuddyApiException.Http) {
+            if (e.statusCode == 401 || e.statusCode == 403) {
+                try {
+                    send("/api/v1/spoolman/inventory/spools")
+                    InventoryBackend.SPOOLMAN
+                } catch (inner: Throwable) {
+                    if (inner is CancellationException) throw inner
+                    if (serverAnswered(inner)) InventoryBackend.BUILT_IN else null
+                }
+            } else {
+                if (serverAnswered(e)) InventoryBackend.BUILT_IN else null
+            }
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
+            if (serverAnswered(e)) InventoryBackend.BUILT_IN else null
+        }
+    }
+
+    suspend fun assignments(): List<BambuddyAssignmentDto> = when (inventory) {
+        InventoryBackend.BUILT_IN -> get("/api/v1/inventory/assignments")
+        InventoryBackend.SPOOLMAN -> {
+            val rows: List<SpoolmanSlotAssignmentDto> =
+                get("/api/v1/spoolman/inventory/slot-assignments/all")
+            rows.map {
+                BambuddyAssignmentDto(
+                    id = 0,
+                    spoolId = it.spoolmanSpoolId,
+                    printerId = it.printerId,
+                    printerName = it.printerName,
+                    amsId = it.amsId,
+                    trayId = it.trayId,
+                    spool = null,
+                )
+            }
+        }
+    }
+
+    suspend fun lowStockThreshold(): Double? {
+        val response: LowStockThresholdResponse = get("/api/v1/settings/")
+        return response.lowStockThreshold
+    }
+
+    suspend fun spoolUsage(spoolId: Int, limit: Int): List<BambuddySpoolUsageDto> =
+        get("/api/v1/inventory/spools/$spoolId/usage", listOf("limit" to limit.toString()))
+
+    suspend fun shoppingList(): List<BambuddyShoppingListItemDto> =
+        get("/api/v1/inventory/shopping-list")
+
+    suspend fun addToShoppingList(item: ShoppingListItemCreateBody) {
+        sendJsonUnit("/api/v1/inventory/shopping-list", HttpMethod.Post, item)
+    }
+
+    suspend fun setShoppingListStatus(itemId: Int, status: String) {
+        sendJsonUnit(
+            "/api/v1/inventory/shopping-list/$itemId/status",
+            HttpMethod.Patch,
+            ShoppingListStatusBody(status),
+        )
+    }
+
+    suspend fun removeFromShoppingList(itemId: Int) {
+        send("/api/v1/inventory/shopping-list/$itemId", HttpMethod.Delete)
+    }
+
+    suspend fun locations(): List<BambuddyLocationDto> = get("/api/v1/inventory/locations")
+
+    suspend fun colorCatalogMap(): Map<String, String> {
+        val response: ColorCatalogResponse = get("/api/v1/inventory/colors/map")
+        return response.colors
+    }
+
+    suspend fun notificationProviders(): List<BambuddyNotificationProviderDto> =
+        get("/api/v1/notifications/")
+
+    // MARK: Controls
+
+    suspend fun pause(printerId: Int) {
+        send("/api/v1/printers/$printerId/print/pause", HttpMethod.Post)
+    }
+
+    suspend fun resume(printerId: Int) {
+        send("/api/v1/printers/$printerId/print/resume", HttpMethod.Post)
+    }
+
+    suspend fun stop(printerId: Int) {
+        send("/api/v1/printers/$printerId/print/stop", HttpMethod.Post)
+    }
+
+    suspend fun setChamberLight(printerId: Int, on: Boolean) {
+        send(
+            "/api/v1/printers/$printerId/chamber-light",
+            HttpMethod.Post,
+            query = listOf("on" to if (on) "true" else "false"),
+        )
+    }
+
+    suspend fun homeAxes(printerId: Int) {
+        send("/api/v1/printers/$printerId/home-axes", HttpMethod.Post)
+    }
+
+    suspend fun clearPlate(printerId: Int) {
+        send("/api/v1/printers/$printerId/clear-plate", HttpMethod.Post)
+    }
+
+    suspend fun rereadRfid(printerId: Int, amsId: Int, trayId: Int) {
+        send("/api/v1/printers/$printerId/ams/$amsId/slot/$trayId/refresh", HttpMethod.Post)
+    }
+
+    suspend fun setSmartPlug(plugId: Int, on: Boolean) {
+        sendJsonUnit(
+            "/api/v1/smart-plugs/$plugId/control",
+            HttpMethod.Post,
+            mapOf("action" to if (on) "on" else "off"),
+        )
+    }
+
+    // MARK: Camera & Covers
+
+    suspend fun cameraStreamToken(): String {
+        val bytes = send("/api/v1/printers/camera/stream-token", HttpMethod.Post)
+        return decode<StreamTokenResponse>(bytes.decodeToString()).token
+    }
+
+    fun cameraStreamUrl(printerId: Int, token: String, fps: Int = 15): String =
+        buildUrl(
+            "/api/v1/printers/$printerId/camera/stream",
+            listOf("fps" to fps.toString(), "token" to token),
+        )
+
+    suspend fun stopCameraStream(printerId: Int) {
+        send("/api/v1/printers/$printerId/camera/stop", HttpMethod.Post)
+    }
+
+    suspend fun cameraSnapshotData(printerId: Int, token: String): ByteArray =
+        send("/api/v1/printers/$printerId/camera/snapshot", query = listOf("token" to token))
+
+    suspend fun coverImageData(printerId: Int): ByteArray =
+        send("/api/v1/printers/$printerId/cover")
+
+    // MARK: Notification log
+
+    suspend fun notificationLog(limit: Int, days: Int = 7): List<BambuddyNotificationLogDto> =
+        get(
+            "/api/v1/notifications/logs",
+            listOf("limit" to limit.toString(), "days" to days.toString()),
+        )
+
+    // MARK: Print queue & history
+
+    suspend fun queue(): List<BambuddyQueueItemDto> = get("/api/v1/queue/")
+
+    suspend fun printLog(limit: Int, offset: Int): BambuddyPrintLogPageDto =
+        get(
+            "/api/v1/print-log/",
+            listOf("limit" to limit.toString(), "offset" to offset.toString()),
+        )
+
+    suspend fun printLogThumbnailData(entryId: Int): ByteArray =
+        send("/api/v1/print-log/$entryId/thumbnail")
+
+    suspend fun archiveThumbnailData(archiveId: Int): ByteArray =
+        send("/api/v1/archives/$archiveId/thumbnail")
+
+    suspend fun libraryFileThumbnailData(fileId: Int): ByteArray =
+        send("/api/v1/library/files/$fileId/thumbnail")
+
+    suspend fun setVerdict(archiveId: Int, runId: Int? = null, verdict: PrintVerdict?) {
+        val payload = buildJsonObject {
+            if (verdict != null) {
+                put("user_verdict", verdict.rawValue)
+                put("user_verdict_source", "dialog")
+            } else {
+                put("user_verdict", JsonNull)
+            }
+            if (runId != null) {
+                put("run_id", runId)
+            }
+        }
+        send(
+            "/api/v1/archives/$archiveId",
+            HttpMethod.Patch,
+            jsonBody = NozzleCastJson.encodeToString(payload),
+        )
+    }
+
+    suspend fun startQueueItem(itemId: Int, skipFilamentCheck: Boolean = false) {
+        val query = if (skipFilamentCheck) listOf("skip_filament_check" to "true") else emptyList()
+        try {
+            send("/api/v1/queue/$itemId/start", HttpMethod.Post, query)
+        } catch (e: BambuddyApiException.Http) {
+            if (e.statusCode == 409) {
+                QueueStartFilamentHoldException.parse(e.body)?.let { throw it }
+            }
+            throw e
+        }
+    }
+
+    suspend fun removeQueueItem(itemId: Int) {
+        send("/api/v1/queue/$itemId", HttpMethod.Delete)
+    }
+
+    suspend fun reorderQueue(positions: List<Pair<Int, Int>>) {
+        val body = QueueReorderBody(
+            items = positions.map { (id, pos) -> QueueReorderBody.Item(id = id, position = pos) },
+        )
+        sendJsonUnit("/api/v1/queue/reorder", HttpMethod.Post, body)
+    }
+
+    // MARK: Inventory mutations
+
+    suspend fun assignSpool(spoolId: Int, printerId: Int, amsId: Int, trayId: Int) {
+        when (inventory) {
+            InventoryBackend.BUILT_IN -> sendJsonUnit(
+                "/api/v1/inventory/assignments",
+                HttpMethod.Post,
+                AssignmentCreateBody(
+                    spoolId = spoolId,
+                    printerId = printerId,
+                    amsId = amsId,
+                    trayId = trayId,
+                ),
+            )
+
+            InventoryBackend.SPOOLMAN -> sendJsonUnit(
+                "/api/v1/spoolman/inventory/slot-assignments",
+                HttpMethod.Post,
+                SpoolmanSlotAssignBody(
+                    spoolmanSpoolId = spoolId,
+                    printerId = printerId,
+                    amsId = amsId,
+                    trayId = trayId,
+                ),
+            )
+        }
+    }
+
+    suspend fun unassign(printerId: Int, amsId: Int, trayId: Int, spoolId: Int?) {
+        when (inventory) {
+            InventoryBackend.BUILT_IN ->
+                send("/api/v1/inventory/assignments/$printerId/$amsId/$trayId", HttpMethod.Delete)
+
+            InventoryBackend.SPOOLMAN -> {
+                if (spoolId == null) throw UnassignNeedsSpoolException()
+                send("/api/v1/spoolman/inventory/slot-assignments/$spoolId", HttpMethod.Delete)
+            }
+        }
+    }
+
+    suspend fun createSpool(
+        material: String,
+        colorName: String,
+        rgba: String,
+        brand: String,
+        labelWeight: Int,
+        extras: SpoolCreateExtras = SpoolCreateExtras(),
+    ): BambuddySpoolDto {
+        val spoolman = inventory == InventoryBackend.SPOOLMAN
+        val payload = SpoolCreateBody(
+            material = material,
+            colorName = colorName.ifEmpty { null },
+            rgba = rgba,
+            brand = brand,
+            labelWeight = labelWeight,
+            subtype = extras.subtype,
+            extraColors = extras.extraColors,
+            effectType = extras.effectType,
+            coreWeight = if (spoolman) null else extras.coreWeight,
+            coreWeightCatalogId = if (spoolman) null else extras.coreWeightCatalogId,
+            slicerFilament = extras.slicerFilament,
+            slicerFilamentName = extras.slicerFilamentName,
+            nozzleTempMin = extras.nozzleTempMin,
+            nozzleTempMax = extras.nozzleTempMax,
+        )
+        return sendJson("${inventory.basePath}/spools", HttpMethod.Post, payload)
+    }
+
+    suspend fun archiveSpool(spoolId: Int) {
+        send("${inventory.basePath}/spools/$spoolId/archive", HttpMethod.Post)
+    }
+
+    suspend fun restoreSpool(spoolId: Int) {
+        send("${inventory.basePath}/spools/$spoolId/restore", HttpMethod.Post)
+    }
+
+    suspend fun deleteSpool(spoolId: Int) {
+        send("${inventory.basePath}/spools/$spoolId", HttpMethod.Delete)
+    }
+
+    suspend fun updateSpool(spoolId: Int, update: BambuddySpoolUpdateBody): BambuddySpoolDto =
+        sendJson("${inventory.basePath}/spools/$spoolId", HttpMethod.Patch, update)
+
+    suspend fun linkTag(
+        spoolId: Int,
+        tagUid: String,
+        trayUuid: String?,
+        origin: TagLinkOrigin,
+    ) {
+        val cleanTrayUuid = trayUuid?.takeIf { it.isNotEmpty() }
+        val path: String
+        val body: SpoolTagLinkBody
+        when (inventory) {
+            InventoryBackend.BUILT_IN -> {
+                path = "${inventory.basePath}/spools/$spoolId/link-tag"
+                body = SpoolTagLinkBody(
+                    tagUid = tagUid,
+                    trayUuid = cleanTrayUuid,
+                    tagType = if (cleanTrayUuid != null) "bambulab" else "generic",
+                    dataOrigin = origin.rawValue,
+                )
+            }
+
+            InventoryBackend.SPOOLMAN -> {
+                path = "${inventory.basePath}/spools/$spoolId/tag"
+                body = SpoolTagLinkBody(
+                    tagUid = tagUid,
+                    trayUuid = cleanTrayUuid,
+                )
+            }
+        }
+        sendJsonUnit(path, HttpMethod.Patch, body)
+    }
+
+    companion object {
+        fun defaultHttpClient(): HttpClient = HttpClient(OkHttp) {
+            install(HttpTimeout) {
+                requestTimeoutMillis = 15_000
+                connectTimeoutMillis = 15_000
+                socketTimeoutMillis = 15_000
+            }
+        }
+
+        /**
+         * Whether a failed request still told us something about the server: a 4xx status or
+         * unreadable body. Timeouts, dropped connections, and 5xx say nothing about setup.
+         */
+        fun serverAnswered(error: Throwable): Boolean = when (error) {
+            is BambuddyApiException.Http -> error.statusCode in 400..499
+            is BambuddyApiException.Decoding -> true
+            else -> false
+        }
+    }
+}

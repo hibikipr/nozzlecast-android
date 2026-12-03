@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="nozzlecast_credentials.pb" />
+    <exclude domain="sharedpref" path="nozzlecast_tink_keyset.xml" />
+</full-backup-content>
