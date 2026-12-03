@@ -37,7 +37,8 @@ class BambuddyApiClient(
         }
         val cleanSegments = path.trim('/').split('/').filter { it.isNotEmpty() }
         if (cleanSegments.isNotEmpty()) {
-            builder.appendPathSegments(cleanSegments)
+            val segments = if (path.endsWith("/")) cleanSegments + "" else cleanSegments
+            builder.appendPathSegments(segments)
         }
         for ((name, value) in query) {
             builder.parameters.append(name, value)
