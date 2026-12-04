@@ -42,7 +42,7 @@ Verify the Android application compiles and packages cleanly:
 ## Making a change
 
 - Add or update unit tests in `core/src/test/` for any behavior change in models, config stores,
-  or API clients.
+  API clients, alert sync, scanning/lookup, or RFID parsing.
 - Keep `:core` free of Android SDK imports so `:core:test` stays pure JVM.
 - Keep changes scoped: a bug fix doesn't need a refactor alongside it.
 - If a change affects module boundaries, credential storage, push/Live Updates, or a documented
