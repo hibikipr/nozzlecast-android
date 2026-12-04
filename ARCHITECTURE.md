@@ -16,7 +16,7 @@ adapted for Android. Update this file in the same change whenever you alter one 
 - **Pure-JVM `:core` module.** Domain models, URL/config stores, sync logic, scanning parsers, and
   Ktor API clients live in `:core` with zero Android framework dependencies so `./gradlew :core:test`
   runs in seconds on any JVM without an emulator or Android SDK:
-  - `core/model`: `PrinterModels`, `SpoolModels`, `PrintJobModels`, `AlertModels`, `BambuddyMapper`, `MockData`.
+  - `core/model`: `PrinterModels`, `PrinterArtSpec`, `SpoolModels`, `PrintJobModels`, `AlertModels`, `BambuddyMapper`, `MockData`.
   - `core/network`: `BambuddyApiClient`, `RelayCoverClient`, `RelayAlertClient`, `HmsCodeLookup`, `BambuddyDtos`, `BambuddyApiError`.
   - `core/scan`: `FilamentCode`, `FilamentLabelReader`, `FilamentTitleParser`, `FilamentDatabaseClients` (`OfdClient`, `SpoolmanDbCommunityClient`, `FilamentLookupService`), `BambuRfidParser`.
   - `core/storage`: `CredentialStore`, `BambuddyConfigStore`, `RelayConfigStore`, `AlertPersistence`.
