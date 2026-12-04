@@ -12,7 +12,9 @@ acknowledgement within a few days.
 ## Scope
 
 NozzleCast talks only to servers you configure — your own Bambuddy server and, optionally, your own
-[nozzlecast-relay](https://github.com/hibikipr/nozzlecast-relay) or UnifiedPush distributor.
+[nozzlecast-relay](https://github.com/hibikipr/nozzlecast-relay) or UnifiedPush distributor. For
+spool scanning and help links, it also performs read-only lookups against public filament catalogs
+(Open Filament Database and SpoolmanDB-Community) and opens Bambu Lab's public wiki in the browser.
 Issues in the app itself are in scope, for example:
 
 - API keys, server URLs, or relay secrets leaking out of encrypted storage (into logs,

@@ -7,16 +7,19 @@ alter one.
 
 ## Project
 
-- `:core` — Pure Kotlin/JVM module (`com.victormanuel.nozzlecast.core`). No Android framework
-  imports allowed in `:core` so `./gradlew :core:test` runs fast on plain JVM.
+- `:core` — Pure Kotlin/JVM module (`com.victormanuel.nozzlecast.core`: `model`, `network`,
+  `scan`, `storage`, `store`). No Android framework imports allowed in `:core` so
+  `./gradlew :core:test` runs fast on plain JVM.
 - `:app` — Android application (`com.victormanuel.nozzlecast`, `minSdk = 31`, `compileSdk = 36`,
-  `targetSdk = 36`). Zero Google Play Services dependencies.
+  `targetSdk = 36`, `buildConfig = true` with `BuildConfig.VERSION_NAME` shown in Settings;
+  packages `notifications`, `scan`, `storage`, `ui/*`). Zero Google Play Services dependencies.
 - State lives in one Application-scoped `AppStore` (`StateFlow`); keep screen `ViewModel`s thin
   and scoped to ephemeral UI state only. Don't add a Redux/MVI reducer layer.
 
 ## Tests
 
-- `./gradlew :core:test` (run by CI) — unit tests for models, config stores, and Ktor clients.
+- `./gradlew :core:test` (run by CI) — unit tests for models, config stores, Ktor clients,
+  `AlertSyncEngine`, scanning/lookup parsers, and Bambu RFID parsing.
 - `./gradlew :app:assembleDebug` (run by CI) — verifies Android resources, manifest, and Kotlin
   compilation against SDK 36.
 
@@ -24,9 +27,10 @@ alter one.
 
 - **Credentials:** Store server URL, API key, and relay secrets only in
   `TinkEncryptedCredentialStore` (Tink + `AndroidKeyStore` + DataStore in `noBackupFilesDir`,
-  excluded from Auto Backup). Never use plain `SharedPreferences`, plaintext files, or commit real
-  credentials, hostnames, keystores, `local.properties`, or `google-services.json`. Always
-  distinguish `NotFound` from `Unavailable`.
+  excluded from Auto Backup). Non-credential persistence lives separately in `FileAlertPersistence`
+  (`filesDir`) and `FileLookupCacheStorage` (`cacheDir`). Never use plain `SharedPreferences` or
+  plaintext files for credentials, and never commit real credentials, hostnames, keystores,
+  `local.properties`, or `google-services.json`. Always distinguish `NotFound` from `Unavailable`.
 - **No polling foreground service:** Live print progress notifications are driven by push/relay
   events, never a polling Foreground Service.
 - **Cover-image-only:** Live print notifications show the job's cover render, never the live camera
