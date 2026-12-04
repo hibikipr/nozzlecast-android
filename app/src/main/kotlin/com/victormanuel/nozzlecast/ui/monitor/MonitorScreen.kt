@@ -45,6 +45,7 @@ import com.victormanuel.nozzlecast.core.model.BambuddyMapper
 import com.victormanuel.nozzlecast.core.model.Printer
 import com.victormanuel.nozzlecast.core.model.PrinterState
 import com.victormanuel.nozzlecast.core.model.Spool
+import com.victormanuel.nozzlecast.core.network.BambuddyEventStream
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.core.store.ConnectionStatus
@@ -88,7 +89,14 @@ fun MonitorScreen(
                         val subtitle = when (val status = state.connectionStatus) {
                             ConnectionStatus.NotConfigured -> "Demo mode"
                             ConnectionStatus.Connecting -> "Connecting…"
-                            is ConnectionStatus.Connected -> "Connected as ${status.username}"
+                            is ConnectionStatus.Connected -> {
+                                val streamSuffix = when (state.liveStreamState) {
+                                    BambuddyEventStream.State.Connected -> " · Live"
+                                    BambuddyEventStream.State.Connecting -> " · Connecting…"
+                                    else -> ""
+                                }
+                                "Connected as ${status.username}$streamSuffix"
+                            }
                             is ConnectionStatus.Error -> status.message
                         }
                         Text(

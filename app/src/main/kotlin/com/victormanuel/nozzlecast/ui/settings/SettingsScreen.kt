@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.victormanuel.nozzlecast.NozzleCastApplication
 import com.victormanuel.nozzlecast.core.model.PrinterState
+import com.victormanuel.nozzlecast.core.network.BambuddyEventStream
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.core.store.ConnectionStatus
@@ -174,6 +175,27 @@ fun SettingsScreen(
                                     fontSize = 12.sp,
                                     color = NCColor.TextTertiary,
                                 )
+                            }
+                            if (state.connectionStatus is ConnectionStatus.Connected) {
+                                val streamText = when (val live = state.liveStreamState) {
+                                    BambuddyEventStream.State.Connected -> "Live WebSocket connected"
+                                    BambuddyEventStream.State.Connecting -> "Connecting live stream…"
+                                    is BambuddyEventStream.State.Retrying ->
+                                        "Live stream retrying (attempt ${live.attempt})…"
+                                    BambuddyEventStream.State.Idle -> null
+                                }
+                                if (streamText != null) {
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = streamText,
+                                        fontSize = 12.sp,
+                                        color = if (state.liveStreamState == BambuddyEventStream.State.Connected) {
+                                            NCColor.StatusPrinting
+                                        } else {
+                                            NCColor.TextSecondary
+                                        },
+                                    )
+                                }
                             }
                         }
                         Text(

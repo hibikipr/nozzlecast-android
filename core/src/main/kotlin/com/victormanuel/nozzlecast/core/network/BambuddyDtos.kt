@@ -20,6 +20,11 @@ data class BambuddyAuthMeDto(
 )
 
 @Serializable
+data class BambuddyWebSocketTokenDto(
+    val token: String,
+)
+
+@Serializable
 data class BambuddyPrinterDto(
     val id: Int,
     val name: String,
@@ -85,8 +90,8 @@ data class BambuddyNozzleRackSlotDto(
 
 @Serializable
 data class BambuddyStatusDto(
-    val id: Int,
-    val name: String,
+    val id: Int = 0,
+    val name: String = "",
     val connected: Boolean,
     val state: String,
     @SerialName("subtask_name") val subtaskName: String? = null,
