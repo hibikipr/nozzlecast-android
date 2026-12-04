@@ -35,7 +35,7 @@ class TestNozzleCastApplication : NozzleCastApplication() {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = TestNozzleCastApplication::class)
+@Config(sdk = [35], application = TestNozzleCastApplication::class)
 class UnifiedPushTests {
     private lateinit var app: NozzleCastApplication
     private lateinit var notificationManager: NotificationManager

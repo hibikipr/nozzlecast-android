@@ -7,6 +7,15 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+val robolectricSdk by configurations.creating {
+    isTransitive = false
+}
+
+val prepareRobolectricDeps = tasks.register<Sync>("prepareRobolectricDeps") {
+    from(robolectricSdk)
+    into(layout.buildDirectory.dir("robolectric-deps"))
+}
+
 android {
     namespace = "com.victormanuel.nozzlecast"
     compileSdk = 36
@@ -68,6 +77,14 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all { test ->
+                test.dependsOn(prepareRobolectricDeps)
+                test.systemProperty("robolectric.offline", "true")
+                test.systemProperty(
+                    "robolectric.dependency.dir",
+                    layout.buildDirectory.dir("robolectric-deps").get().asFile.absolutePath,
+                )
+            }
         }
     }
 }
@@ -107,6 +124,7 @@ dependencies {
 
     testImplementation(libs.junit4)
     testImplementation(libs.robolectric)
+    robolectricSdk(libs.robolectric.android.sdk15)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
