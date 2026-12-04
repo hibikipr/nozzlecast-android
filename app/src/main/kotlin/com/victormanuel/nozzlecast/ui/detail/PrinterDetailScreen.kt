@@ -72,9 +72,9 @@ import com.victormanuel.nozzlecast.core.network.HmsCodeLookup
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.components.AmsUnitCard
-import com.victormanuel.nozzlecast.ui.components.CoverImage
 import com.victormanuel.nozzlecast.ui.components.GlassCard
 import com.victormanuel.nozzlecast.ui.components.HmsAlertPill
+import com.victormanuel.nozzlecast.ui.components.PrinterArtworkOrCover
 import com.victormanuel.nozzlecast.ui.components.PrinterStatusPill
 import com.victormanuel.nozzlecast.ui.components.SectionEyebrow
 import com.victormanuel.nozzlecast.ui.theme.NCColor
@@ -456,9 +456,10 @@ private fun HeroCard(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CoverImage(
-                bytes = coverBytes,
-                fallbackLabel = printer.name,
+            PrinterArtworkOrCover(
+                printer = printer,
+                coverBytes = coverBytes,
+                preferCover = true,
                 size = 84.dp,
                 cornerRadius = 14.dp,
             )

@@ -48,10 +48,10 @@ import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.core.store.ConnectionStatus
-import com.victormanuel.nozzlecast.ui.components.CoverImage
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
 import com.victormanuel.nozzlecast.ui.components.GlassCard
 import com.victormanuel.nozzlecast.ui.components.HmsAlertPill
+import com.victormanuel.nozzlecast.ui.components.PrinterArtworkOrCover
 import com.victormanuel.nozzlecast.ui.components.PrinterStatusPill
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import kotlinx.coroutines.launch
@@ -252,11 +252,12 @@ private fun PrinterFleetCard(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CoverImage(
-                bytes = coverBytes,
-                fallbackLabel = printer.name,
-                size = 56.dp,
-                cornerRadius = 12.dp,
+            PrinterArtworkOrCover(
+                printer = printer,
+                coverBytes = coverBytes,
+                preferCover = printer.state == PrinterState.PRINTING,
+                size = 64.dp,
+                cornerRadius = 14.dp,
             )
             Spacer(modifier = Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
