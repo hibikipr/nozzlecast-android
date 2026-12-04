@@ -20,8 +20,11 @@ alter one.
 
 - `./gradlew :core:test` (run by CI) — unit tests for models, config stores, Ktor clients,
   `AlertSyncEngine`, scanning/lookup parsers, and Bambu RFID parsing.
-- `./gradlew :app:assembleDebug` (run by CI) — verifies Android resources, manifest, and Kotlin
-  compilation against SDK 36.
+- `./gradlew :app:testDebugUnitTest` (run by CI) — Robolectric unit tests for
+  `FileAlertPersistence`, `FileLookupCacheStorage`, `TinkEncryptedCredentialStore`,
+  `NotificationHelper`, `AlertSyncWorker`, and `UnifiedPushManager`/`UnifiedPushReceiver`.
+- `./gradlew :app:assembleDebug` and `./gradlew :app:assembleRelease` (run by CI) — verifies
+  Android resources, manifest, R8 shrinking, and Kotlin compilation against SDK 36.
 
 ## Rules
 

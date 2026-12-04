@@ -7,6 +7,15 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+val robolectricSdk by configurations.creating {
+    isTransitive = false
+}
+
+val prepareRobolectricDeps = tasks.register<Sync>("prepareRobolectricDeps") {
+    from(robolectricSdk)
+    into(layout.buildDirectory.dir("robolectric-deps"))
+}
+
 android {
     namespace = "com.victormanuel.nozzlecast"
     compileSdk = 36
@@ -64,6 +73,20 @@ android {
         compose = true
         buildConfig = true
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all { test ->
+                test.dependsOn(prepareRobolectricDeps)
+                test.systemProperty("robolectric.offline", "true")
+                test.systemProperty(
+                    "robolectric.dependency.dir",
+                    layout.buildDirectory.dir("robolectric-deps").get().asFile.absolutePath,
+                )
+            }
+        }
+    }
 }
 
 kotlin {
@@ -98,4 +121,11 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.mlkit.barcode.scanning)
     implementation(libs.mlkit.text.recognition)
+
+    testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    robolectricSdk(libs.robolectric.android.sdk15)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

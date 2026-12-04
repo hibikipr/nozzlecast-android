@@ -91,6 +91,9 @@ checks against relay `GET /alerts` (when a relay is connected) or Bambuddy's not
 # alert sync engine, barcode/label OCR parsers, filament database clients, RFID parser)
 ./gradlew :core:test
 
+# Run Android Robolectric unit tests (storage persistence, notifications, UnifiedPush, WorkManager)
+./gradlew :app:testDebugUnitTest
+
 # Build the Android debug APK
 ./gradlew :app:assembleDebug
 
