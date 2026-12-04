@@ -93,7 +93,14 @@ checks against relay `GET /alerts` (when a relay is connected) or Bambuddy's not
 
 # Build the Android debug APK
 ./gradlew :app:assembleDebug
+
+# Build the R8-shrunk release APK (unsigned unless NOZZLECAST_KEYSTORE_* env vars are set)
+./gradlew :app:assembleRelease
 ```
+
+Publishing a GitHub Release automatically runs [release.yml](.github/workflows/release.yml) to
+verify `:core:test`, build an R8-shrunk signed APK and AAB, verify the signature with `apksigner`,
+and attach the `.apk`, `.aab`, and `SHA256SUMS.txt` assets.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and PR guidelines.
 
