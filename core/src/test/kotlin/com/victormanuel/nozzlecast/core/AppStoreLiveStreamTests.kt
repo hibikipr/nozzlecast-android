@@ -4,7 +4,6 @@ import com.victormanuel.nozzlecast.core.model.PrinterState
 import com.victormanuel.nozzlecast.core.network.BambuddyApiClient
 import com.victormanuel.nozzlecast.core.network.BambuddyEventStream
 import com.victormanuel.nozzlecast.core.network.BambuddyWebSocket
-import com.victormanuel.nozzlecast.core.network.BambuddyWsEvent
 import com.victormanuel.nozzlecast.core.network.RelayAlertClient
 import com.victormanuel.nozzlecast.core.network.RelayCoverClient
 import com.victormanuel.nozzlecast.core.storage.BambuddyConfigStore
@@ -24,10 +23,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.Test
 import java.io.EOFException
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -54,9 +55,7 @@ class AppStoreLiveStreamTests {
     @Test
     fun `foreground live stream applies printer_status pushes preserves REST metadata and stops on background`() = runBlocking {
         val creds = InMemoryCredentialStore()
-        var currentCover = byteArrayOf(1, 2, 3)
-        val initialCoverFetched = CompletableDeferred<Unit>()
-        val nextCoverFetched = CompletableDeferred<Unit>()
+        val currentCover = AtomicReference(byteArrayOf(1, 2, 3))
 
         val http = HttpClient(
             MockEngine { req ->
@@ -119,14 +118,7 @@ class AppStoreLiveStreamTests {
                     )
 
                     "/api/v1/smart-plugs/by-printer/1" -> respond("null", HttpStatusCode.OK, jsonHeaders)
-                    "/api/v1/printers/1/cover" -> {
-                        if (currentCover.contentEquals(byteArrayOf(1, 2, 3))) {
-                            initialCoverFetched.complete(Unit)
-                        } else {
-                            nextCoverFetched.complete(Unit)
-                        }
-                        respond(currentCover, HttpStatusCode.OK)
-                    }
+                    "/api/v1/printers/1/cover" -> respond(currentCover.get(), HttpStatusCode.OK)
 
                     else -> respond("Not Found", HttpStatusCode.NotFound)
                 }
@@ -135,8 +127,6 @@ class AppStoreLiveStreamTests {
 
         val wsChannel = Channel<String>(Channel.UNLIMITED)
         val socketConnected = CompletableDeferred<Unit>()
-        val statusUpdated = CompletableDeferred<Unit>()
-        val coverCleared = CompletableDeferred<Unit>()
 
         val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
@@ -156,33 +146,28 @@ class AppStoreLiveStreamTests {
                             socketConnected.complete(Unit)
                             ChannelWebSocket(wsChannel)
                         },
-                        onEvent = { ev ->
-                            onEvent(ev)
-                            if (ev is BambuddyWsEvent.PrinterStatus) {
-                                if (ev.status.state == "RUNNING" && ev.status.subtaskName == "NewPart.3mf") {
-                                    statusUpdated.complete(Unit)
-                                } else if (ev.status.state == "FINISH") {
-                                    coverCleared.complete(Unit)
-                                }
-                            }
-                        },
+                        onEvent = onEvent,
                     )
                 },
             )
 
             assertTrue(store.testAndSaveBambuddy("http://bambuddy.local:8000", "secret").isSuccess)
-            withTimeout(5_000) { initialCoverFetched.await() }
             assertContentEquals(byteArrayOf(1, 2, 3), store.state.value.coverImages["bb-1"])
 
             store.onForeground(storeScope)
             withTimeout(5_000) { socketConnected.await() }
 
-            currentCover = byteArrayOf(9, 8, 7)
+            currentCover.set(byteArrayOf(9, 8, 7))
             wsChannel.send(
                 """{"type":"printer_status","printer_id":1,"data":{"connected":true,"state":"RUNNING","subtask_name":"NewPart.3mf","progress":78,"remaining_time":12,"layer_num":88,"total_layers":120,"temperatures":{"nozzle":222,"nozzle_target":220,"bed":61,"bed_target":60,"chamber":39},"ams":[{"id":0,"tray":[{"id":0,"exists":true,"tray_type":"PLA","tray_color":"2F6B3AFF"}]}]}}""",
             )
-            withTimeout(5_000) { statusUpdated.await() }
-            withTimeout(5_000) { nextCoverFetched.await() }
+            withTimeout(5_000) {
+                store.state.first { st ->
+                    st.liveStreamState == BambuddyEventStream.State.Connected &&
+                        st.printers.singleOrNull()?.jobFileName == "NewPart.3mf" &&
+                        st.coverImages["bb-1"]?.contentEquals(byteArrayOf(9, 8, 7)) == true
+                }
+            }
 
             val updated = store.state.value.printers.single()
             assertEquals(BambuddyEventStream.State.Connected, store.state.value.liveStreamState)
@@ -202,7 +187,12 @@ class AppStoreLiveStreamTests {
 
             // Finishing the print clears active job cover from state
             wsChannel.send("""{"type":"printer_status","printer_id":1,"data":{"connected":true,"state":"FINISH"}}""")
-            withTimeout(5_000) { coverCleared.await() }
+            withTimeout(5_000) {
+                store.state.first { st ->
+                    st.printers.singleOrNull()?.state == PrinterState.FINISHED &&
+                        !st.coverImages.containsKey("bb-1")
+                }
+            }
             val finished = store.state.value.printers.single()
             assertEquals(PrinterState.FINISHED, finished.state)
             assertNull(finished.jobFileName)
