@@ -2,8 +2,12 @@ package com.victormanuel.nozzlecast.core
 
 import com.victormanuel.nozzlecast.core.model.BambuddyMapper
 import com.victormanuel.nozzlecast.core.model.JobPhase
+import com.victormanuel.nozzlecast.core.model.PrintRecord
+import com.victormanuel.nozzlecast.core.model.PrintVerdict
 import com.victormanuel.nozzlecast.core.model.PrinterExtras
 import com.victormanuel.nozzlecast.core.model.PrinterState
+import com.victormanuel.nozzlecast.core.model.QueuedPrint
+import com.victormanuel.nozzlecast.core.model.ShoppingListItem
 import com.victormanuel.nozzlecast.core.model.SpoolLocation
 import com.victormanuel.nozzlecast.core.network.BambuddyAmsUnitDto
 import com.victormanuel.nozzlecast.core.network.BambuddyAssignmentDto
@@ -11,8 +15,12 @@ import com.victormanuel.nozzlecast.core.network.BambuddyHmsErrorDto
 import com.victormanuel.nozzlecast.core.network.BambuddyMaintenanceItemDto
 import com.victormanuel.nozzlecast.core.network.BambuddyMaintenanceSummaryDto
 import com.victormanuel.nozzlecast.core.network.BambuddyObicoStatusDto
+import com.victormanuel.nozzlecast.core.network.BambuddyPrintLogEntryDto
 import com.victormanuel.nozzlecast.core.network.BambuddyPrinterDto
+import com.victormanuel.nozzlecast.core.network.BambuddyQueueItemDto
+import com.victormanuel.nozzlecast.core.network.BambuddyShoppingListItemDto
 import com.victormanuel.nozzlecast.core.network.BambuddySpoolDto
+import com.victormanuel.nozzlecast.core.network.BambuddySpoolUsageDto
 import com.victormanuel.nozzlecast.core.network.BambuddyStatusDto
 import com.victormanuel.nozzlecast.core.network.BambuddyTemperaturesDto
 import com.victormanuel.nozzlecast.core.network.BambuddyTrayDto
@@ -238,5 +246,51 @@ class BambuddyMapperTests {
         assertNull(HmsCodeLookup.stripWikiTitleChrome("HMS_0500_0500_0001_0007 | Bambu Lab Wiki", "0500-0500-0001-0007"))
         assertNotNull(BambuddyMapper.parseBambuddyTimestamp("2026-10-01T08:15:30.123456+0200"))
         assertEquals("Benchy", BambuddyMapper.printDisplayName("Benchy.gcode.3mf"))
+    }
+
+    @Test
+    fun `mapQueue, mapPrintRecord, mapShoppingListItem, and mapSpoolUsage work as expected`() {
+        val queue = BambuddyMapper.mapQueue(
+            listOf(
+                BambuddyQueueItemDto(id = 1, targetModel = "P1S", archiveId = 10, archiveName = "A.gcode.3mf", position = 2, status = "pending", manualStart = true),
+                BambuddyQueueItemDto(id = 2, printerId = 1, libraryFileId = 5, libraryFileName = "B.3mf", position = 1, status = "printing", manualStart = false),
+                BambuddyQueueItemDto(id = 3, position = 0, status = "completed", manualStart = false),
+            ),
+        ) { id -> if (id == "bb-1") "Office P1S" else null }
+
+        assertEquals(2, queue.size)
+        assertEquals(QueuedPrint.Status.PRINTING, queue[0].status)
+        assertEquals("Office P1S", queue[0].destination)
+        assertEquals(QueuedPrint.Thumbnail.LibraryFile(5), queue[0].thumbnail)
+        assertEquals("Any P1S", queue[1].destination)
+        assertEquals("A", queue[1].name)
+
+        val log = BambuddyMapper.mapPrintRecord(
+            BambuddyPrintLogEntryDto(
+                id = 55,
+                archiveId = 7,
+                printName = "Hook.3mf",
+                printerId = 1,
+                status = "completed",
+                userVerdict = "good",
+                createdAt = "2026-10-01T10:00:00Z",
+            ),
+        ) { "Office P1S" }
+        assertEquals("Hook", log.name)
+        assertEquals(PrintVerdict.GOOD, log.verdict)
+        assertEquals(PrintRecord.Outcome.Completed, log.outcome)
+
+        val shop = BambuddyMapper.mapShoppingListItem(
+            BambuddyShoppingListItemDto(id = 9, material = "PLA", quantitySpools = 2, status = "purchased"),
+        )
+        assertEquals(ShoppingListItem.Status.PURCHASED, shop.status)
+        assertEquals(2, shop.quantity)
+
+        val usage = BambuddyMapper.mapSpoolUsage(
+            BambuddySpoolUsageDto(id = 3, printerId = 1, printName = "Box.3mf", weightUsed = 42.5, status = "completed", createdAt = "2026-10-01T10:00:00Z"),
+        ) { "Office P1S" }
+        assertEquals("Box", usage.printName)
+        assertEquals("Office P1S", usage.printerName)
+        assertEquals(42.5, usage.grams)
     }
 }

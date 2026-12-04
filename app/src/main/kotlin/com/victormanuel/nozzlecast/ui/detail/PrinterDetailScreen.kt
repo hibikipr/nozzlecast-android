@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,11 +21,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Power
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,7 +41,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -71,6 +83,11 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.roundToInt
 
+private data class SlotSelection(
+    val amsIndex: Int,
+    val trayIndex: Int,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PrinterDetailScreen(
@@ -85,6 +102,10 @@ fun PrinterDetailScreen(
     val scope = rememberCoroutineScope()
     var showHmsSheet by remember { mutableStateOf(false) }
     var showAiSheet by remember { mutableStateOf(false) }
+    var showStopConfirm by remember { mutableStateOf(false) }
+    var assignSlot by remember { mutableStateOf<SlotSelection?>(null) }
+    var rereadSlot by remember { mutableStateOf<SlotSelection?>(null) }
+    var pendingMaintenance by remember { mutableStateOf<MaintenanceTask?>(null) }
 
     Scaffold(
         containerColor = NCColor.CanvasBackground,
@@ -172,6 +193,20 @@ fun PrinterDetailScreen(
                 }
             }
 
+            if (printer.state != PrinterState.OFFLINE) {
+                item(key = "controls") {
+                    ControlsCard(
+                        printer = printer,
+                        onPause = { scope.launch { appStore.pausePrinter(printer.id) } },
+                        onResume = { scope.launch { appStore.resumePrinter(printer.id) } },
+                        onRequestStop = { showStopConfirm = true },
+                        onClearPlate = { scope.launch { appStore.clearPlate(printer.id) } },
+                        onHomeAxes = { scope.launch { appStore.homeAxes(printer.id) } },
+                        onToggleLight = { on -> scope.launch { appStore.setChamberLight(printer.id, on) } },
+                    )
+                }
+            }
+
             if (printer.hmsErrors.isNotEmpty() || printer.aiDetectionEnabled) {
                 item(key = "alerts-obico") {
                     AlertsAndAiCard(
@@ -188,10 +223,20 @@ fun PrinterDetailScreen(
 
             if (printer.amsUnits.isNotEmpty()) {
                 item(key = "ams-header") {
-                    SectionEyebrow(
-                        text = "AMS & Filament",
-                        modifier = Modifier.padding(top = 4.dp, start = 4.dp),
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp, start = 4.dp, end = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SectionEyebrow(text = "AMS & Filament")
+                        Text(
+                            text = "Tap to assign · Hold to re-read RFID",
+                            fontSize = 11.sp,
+                            color = NCColor.TextTertiary,
+                        )
+                    }
                 }
                 printer.amsUnits.forEach { unit ->
                     item(key = "ams-${unit.id}") {
@@ -201,6 +246,12 @@ fun PrinterDetailScreen(
                                 ?: AMSUnit.fallbackName(unit.index),
                             activeTrayId = printer.activeTrayId,
                             spoolResolver = appStore::spoolById,
+                            onSlotClick = { tray ->
+                                assignSlot = SlotSelection(unit.index, tray.trayIndex)
+                            },
+                            onSlotLongClick = { tray ->
+                                rereadSlot = SlotSelection(unit.index, tray.trayIndex)
+                            },
                         )
                     }
                 }
@@ -229,6 +280,7 @@ fun PrinterDetailScreen(
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f),
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Power,
@@ -241,20 +293,27 @@ fun PrinterDetailScreen(
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                     )
+                                    val sub = buildList {
+                                        add(if (plug.isOn) "Smart plug on" else "Smart plug off")
+                                        plug.watts?.let { add("${it.roundToInt()} W") }
+                                    }.joinToString(" · ")
                                     Text(
-                                        text = if (plug.isOn) "Smart plug on" else "Smart plug off",
+                                        text = sub,
                                         fontSize = 12.sp,
                                         color = NCColor.TextSecondary,
                                     )
                                 }
                             }
-                            plug.watts?.let { watts ->
-                                Text(
-                                    text = "${watts.roundToInt()} W",
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = NCColor.TextPrimary,
-                                )
-                            }
+                            Switch(
+                                checked = plug.isOn,
+                                onCheckedChange = { checked ->
+                                    scope.launch { appStore.setSmartPlug(printer.id, checked) }
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = NCColor.OnAccent,
+                                    checkedTrackColor = NCColor.Accent,
+                                ),
+                            )
                         }
                     }
                 }
@@ -262,7 +321,10 @@ fun PrinterDetailScreen(
 
             if (printer.totalPrintHours != null || printer.maintenanceTasks.isNotEmpty()) {
                 item(key = "maintenance") {
-                    MaintenanceCard(printer = printer)
+                    MaintenanceCard(
+                        printer = printer,
+                        onMarkDone = { task -> pendingMaintenance = task },
+                    )
                 }
             }
         }
@@ -283,6 +345,101 @@ fun PrinterDetailScreen(
             isMonitoring = printer.aiMonitoringActive,
             lastError = printer.aiLastError,
             onDismiss = { showAiSheet = false },
+        )
+    }
+
+    val currentAssign = assignSlot
+    if (currentAssign != null && printer != null) {
+        AmsAssignSheet(
+            printer = printer,
+            amsIndex = currentAssign.amsIndex,
+            trayIndex = currentAssign.trayIndex,
+            spools = state.spools,
+            appStore = appStore,
+            onDismiss = { assignSlot = null },
+        )
+    }
+
+    if (showStopConfirm && printer != null) {
+        AlertDialog(
+            onDismissRequest = { showStopConfirm = false },
+            title = { Text("Stop Print?") },
+            text = { Text("This will cancel the current print on ${printer.name} and cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showStopConfirm = false
+                        scope.launch { appStore.stopPrinter(printer.id) }
+                    },
+                ) {
+                    Text("Stop Print", color = NCColor.Destructive)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showStopConfirm = false }) {
+                    Text("Keep Printing", color = NCColor.TextSecondary)
+                }
+            },
+            containerColor = NCColor.SheetBackground,
+            titleContentColor = NCColor.TextPrimary,
+            textContentColor = NCColor.TextSecondary,
+        )
+    }
+
+    val currentReread = rereadSlot
+    if (currentReread != null && printer != null) {
+        val unitName = printer.amsUnitName(currentReread.amsIndex) ?: AMSUnit.fallbackName(currentReread.amsIndex)
+        AlertDialog(
+            onDismissRequest = { rereadSlot = null },
+            title = { Text("Re-read RFID?") },
+            text = { Text("Ask ${printer.name} to re-read the RFID tag in $unitName · Slot ${currentReread.trayIndex + 1}.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val slot = currentReread
+                        rereadSlot = null
+                        scope.launch { appStore.rereadRfid(printer.id, slot.amsIndex, slot.trayIndex) }
+                    },
+                ) {
+                    Text("Re-read RFID", color = NCColor.AccentLight)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { rereadSlot = null }) {
+                    Text("Cancel", color = NCColor.TextSecondary)
+                }
+            },
+            containerColor = NCColor.SheetBackground,
+            titleContentColor = NCColor.TextPrimary,
+            textContentColor = NCColor.TextSecondary,
+        )
+    }
+
+    val currentMaint = pendingMaintenance
+    if (currentMaint != null && printer != null) {
+        AlertDialog(
+            onDismissRequest = { pendingMaintenance = null },
+            title = { Text("Mark Maintenance Done?") },
+            text = { Text("Record \"${currentMaint.name}\" as completed now on ${printer.name} and reset its interval.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val task = currentMaint
+                        pendingMaintenance = null
+                        scope.launch { appStore.performMaintenance(printer.id, task.id) }
+                    },
+                ) {
+                    Text("Mark Done", color = NCColor.AccentLight)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingMaintenance = null }) {
+                    Text("Cancel", color = NCColor.TextSecondary)
+                }
+            },
+            containerColor = NCColor.SheetBackground,
+            titleContentColor = NCColor.TextPrimary,
+            textContentColor = NCColor.TextSecondary,
         )
     }
 }
@@ -352,6 +509,120 @@ private fun HeroCard(
             Text(
                 text = if (isDemoMode) "Live Camera (Demo Unavailable)" else "Live Camera",
                 fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ControlsCard(
+    printer: Printer,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onRequestStop: () -> Unit,
+    onClearPlate: () -> Unit,
+    onHomeAxes: () -> Unit,
+    onToggleLight: (Boolean) -> Unit,
+) {
+    val isActiveJob = printer.state == PrinterState.PRINTING || printer.state == PrinterState.PAUSED
+    val canHome = printer.state == PrinterState.IDLE ||
+        printer.state == PrinterState.FINISHED ||
+        printer.state == PrinterState.FAILED
+    val firmwareEnabled = !printer.lacksDeveloperMode
+
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        SectionEyebrow(text = "Controls")
+        Spacer(modifier = Modifier.height(10.dp))
+
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (printer.state == PrinterState.PRINTING) {
+                OutlinedButton(onClick = onPause, enabled = firmwareEnabled) {
+                    Icon(Icons.Filled.Pause, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text("Pause")
+                }
+            } else if (printer.state == PrinterState.PAUSED) {
+                Button(
+                    onClick = onResume,
+                    enabled = firmwareEnabled,
+                    colors = ButtonDefaults.buttonColors(containerColor = NCColor.Accent),
+                ) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text("Resume")
+                }
+            }
+
+            if (isActiveJob) {
+                OutlinedButton(
+                    onClick = onRequestStop,
+                    enabled = firmwareEnabled,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = NCColor.Destructive),
+                ) {
+                    Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text("Stop")
+                }
+            }
+
+            if (printer.awaitingPlateClear) {
+                Button(
+                    onClick = onClearPlate,
+                    colors = ButtonDefaults.buttonColors(containerColor = NCColor.Accent),
+                ) {
+                    Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text("Plate Cleared")
+                }
+            }
+
+            if (canHome) {
+                OutlinedButton(onClick = onHomeAxes, enabled = firmwareEnabled) {
+                    Icon(Icons.Filled.Home, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text("Home Axes")
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+        HorizontalDivider(color = NCColor.Divider)
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Lightbulb,
+                    contentDescription = null,
+                    tint = if (printer.lightOn) NCColor.StatusWarning else NCColor.TextTertiary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = "Chamber Light",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = NCColor.TextPrimary,
+                )
+            }
+            Switch(
+                checked = printer.lightOn,
+                onCheckedChange = onToggleLight,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = NCColor.OnAccent,
+                    checkedTrackColor = NCColor.Accent,
+                ),
             )
         }
     }
@@ -611,7 +882,10 @@ private fun MetricWell(
 }
 
 @Composable
-private fun MaintenanceCard(printer: Printer) {
+private fun MaintenanceCard(
+    printer: Printer,
+    onMarkDone: (MaintenanceTask) -> Unit,
+) {
     val context = LocalContext.current
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -676,6 +950,18 @@ private fun MaintenanceCard(printer: Printer) {
                                     else -> NCColor.TextSecondary
                                 },
                             )
+                            Spacer(modifier = Modifier.size(6.dp))
+                            TextButton(
+                                onClick = { onMarkDone(task) },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    text = "Done",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = NCColor.AccentLight,
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         LinearProgressIndicator(

@@ -1,8 +1,10 @@
 package com.victormanuel.nozzlecast
 
+import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -10,7 +12,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -26,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavType
@@ -36,7 +41,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.victormanuel.nozzlecast.ui.camera.LiveCameraScreen
 import com.victormanuel.nozzlecast.ui.detail.PrinterDetailScreen
+import com.victormanuel.nozzlecast.ui.inventory.InventoryScreen
 import com.victormanuel.nozzlecast.ui.monitor.MonitorScreen
+import com.victormanuel.nozzlecast.ui.prints.PrintsScreen
 import com.victormanuel.nozzlecast.ui.settings.SettingsScreen
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import com.victormanuel.nozzlecast.ui.theme.NozzleCastTheme
@@ -45,7 +52,10 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
+        )
 
         val app = application as NozzleCastApplication
 
@@ -67,6 +77,8 @@ class MainActivity : ComponentActivity() {
 
 private object Routes {
     const val MONITOR = "monitor"
+    const val PRINTS = "prints"
+    const val INVENTORY = "inventory"
     const val SETTINGS = "settings"
     const val PRINTER_DETAIL = "printer/{printerId}"
     const val LIVE_CAMERA = "camera/{printerId}"
@@ -74,6 +86,19 @@ private object Routes {
     fun printerDetail(printerId: String): String = "printer/${Uri.encode(printerId)}"
     fun liveCamera(printerId: String): String = "camera/${Uri.encode(printerId)}"
 }
+
+private data class TopTab(
+    val route: String,
+    val label: String,
+    val icon: ImageVector,
+)
+
+private val TopTabs = listOf(
+    TopTab(Routes.MONITOR, "Monitor", Icons.Filled.GridView),
+    TopTab(Routes.PRINTS, "Prints", Icons.AutoMirrored.Filled.ListAlt),
+    TopTab(Routes.INVENTORY, "Inventory", Icons.Filled.Inventory2),
+    TopTab(Routes.SETTINGS, "Settings", Icons.Filled.Settings),
+)
 
 @Composable
 private fun NozzleCastAppShell(app: NozzleCastApplication) {
@@ -83,7 +108,7 @@ private fun NozzleCastAppShell(app: NozzleCastApplication) {
     val currentRoute = backStackEntry?.destination?.route
     var openServerSheetOnSettings by remember { mutableStateOf(false) }
 
-    val showBottomBar = currentRoute == Routes.MONITOR || currentRoute == Routes.SETTINGS
+    val showBottomBar = TopTabs.any { it.route == currentRoute }
 
     Scaffold(
         containerColor = NCColor.CanvasBackground,
@@ -91,42 +116,26 @@ private fun NozzleCastAppShell(app: NozzleCastApplication) {
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(containerColor = NCColor.SettingsBackground) {
-                    NavigationBarItem(
-                        selected = currentRoute == Routes.MONITOR,
-                        onClick = {
-                            navController.navigate(Routes.MONITOR) {
-                                popUpTo(Routes.MONITOR) { inclusive = false }
-                                launchSingleTop = true
-                            }
-                        },
-                        icon = { Icon(Icons.Filled.GridView, contentDescription = "Monitor") },
-                        label = { Text("Monitor") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = NCColor.Accent,
-                            selectedTextColor = NCColor.Accent,
-                            indicatorColor = NCColor.Accent.copy(alpha = 0.16f),
-                            unselectedIconColor = NCColor.TextSecondary,
-                            unselectedTextColor = NCColor.TextSecondary,
-                        ),
-                    )
-                    NavigationBarItem(
-                        selected = currentRoute == Routes.SETTINGS,
-                        onClick = {
-                            navController.navigate(Routes.SETTINGS) {
-                                popUpTo(Routes.MONITOR) { inclusive = false }
-                                launchSingleTop = true
-                            }
-                        },
-                        icon = { Icon(Icons.Filled.Settings, contentDescription = "Settings") },
-                        label = { Text("Settings") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = NCColor.Accent,
-                            selectedTextColor = NCColor.Accent,
-                            indicatorColor = NCColor.Accent.copy(alpha = 0.16f),
-                            unselectedIconColor = NCColor.TextSecondary,
-                            unselectedTextColor = NCColor.TextSecondary,
-                        ),
-                    )
+                    TopTabs.forEach { tab ->
+                        NavigationBarItem(
+                            selected = currentRoute == tab.route,
+                            onClick = {
+                                navController.navigate(tab.route) {
+                                    popUpTo(Routes.MONITOR) { inclusive = false }
+                                    launchSingleTop = true
+                                }
+                            },
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            label = { Text(tab.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = NCColor.Accent,
+                                selectedTextColor = NCColor.Accent,
+                                indicatorColor = NCColor.Accent.copy(alpha = 0.16f),
+                                unselectedIconColor = NCColor.TextSecondary,
+                                unselectedTextColor = NCColor.TextSecondary,
+                            ),
+                        )
+                    }
                 }
             }
         },
@@ -154,6 +163,20 @@ private fun NozzleCastAppShell(app: NozzleCastApplication) {
                                 launchSingleTop = true
                             }
                         },
+                    )
+                }
+
+                composable(Routes.PRINTS) {
+                    PrintsScreen(
+                        state = appState,
+                        appStore = app.appStore,
+                    )
+                }
+
+                composable(Routes.INVENTORY) {
+                    InventoryScreen(
+                        state = appState,
+                        appStore = app.appStore,
                     )
                 }
 

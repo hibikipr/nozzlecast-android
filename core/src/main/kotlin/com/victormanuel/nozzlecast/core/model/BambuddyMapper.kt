@@ -4,10 +4,14 @@ import com.victormanuel.nozzlecast.core.network.BambuddyAssignmentDto
 import com.victormanuel.nozzlecast.core.network.BambuddyMaintenanceItemDto
 import com.victormanuel.nozzlecast.core.network.BambuddyMaintenanceSummaryDto
 import com.victormanuel.nozzlecast.core.network.BambuddyObicoStatusDto
+import com.victormanuel.nozzlecast.core.network.BambuddyPrintLogEntryDto
 import com.victormanuel.nozzlecast.core.network.BambuddyPrinterDto
+import com.victormanuel.nozzlecast.core.network.BambuddyQueueItemDto
+import com.victormanuel.nozzlecast.core.network.BambuddyShoppingListItemDto
 import com.victormanuel.nozzlecast.core.network.BambuddySmartPlugStatusDto
 import com.victormanuel.nozzlecast.core.network.BambuddySmartPlugSummaryDto
 import com.victormanuel.nozzlecast.core.network.BambuddySpoolDto
+import com.victormanuel.nozzlecast.core.network.BambuddySpoolUsageDto
 import com.victormanuel.nozzlecast.core.network.BambuddyStatusDto
 import com.victormanuel.nozzlecast.core.network.InventoryBackend
 import java.time.Instant
@@ -259,6 +263,11 @@ object BambuddyMapper {
         }
     }
 
+    fun formatExtraColors(hexes: List<String>): String? {
+        val cleaned = hexes.map { it.trim().trim('#').uppercase(Locale.ROOT) }.filter { it.isNotEmpty() }
+        return if (cleaned.isEmpty()) null else cleaned.joinToString(",")
+    }
+
     fun resolveSpoolColorName(
         colorName: String?,
         rgba: String?,
@@ -395,6 +404,98 @@ object BambuddyMapper {
         }
         return name.takeIf { it.isNotEmpty() }
     }
+
+    fun mapQueue(
+        dtos: List<BambuddyQueueItemDto>,
+        printerName: (String) -> String?,
+    ): List<QueuedPrint> = dtos.mapNotNull { dto ->
+        val status = when (dto.status.lowercase(Locale.ROOT)) {
+            "pending" -> QueuedPrint.Status.PENDING
+            "printing" -> QueuedPrint.Status.PRINTING
+            else -> return@mapNotNull null
+        }
+        val printerId = dto.printerId?.let { "bb-$it" }
+        val destination = printerId?.let(printerName)
+            ?: dto.printerName
+            ?: dto.targetModel?.let { "Any $it" }
+            ?: "Any printer"
+        val thumbnail = dto.archiveId?.let { QueuedPrint.Thumbnail.Archive(it) }
+            ?: dto.libraryFileId?.let { QueuedPrint.Thumbnail.LibraryFile(it) }
+        QueuedPrint(
+            id = "q-${dto.id}",
+            bambuddyId = dto.id,
+            name = printDisplayName(dto.archiveName ?: dto.libraryFileName) ?: "Print job ${dto.id}",
+            printerId = printerId,
+            destination = destination,
+            status = status,
+            position = dto.position,
+            isStaged = dto.manualStart,
+            scheduledAt = dto.scheduledTime?.let(::parseBambuddyTimestamp),
+            waitingReason = dto.waitingReason,
+            estimatedDurationSeconds = dto.printTimeSeconds?.toLong(),
+            filamentGrams = dto.filamentUsedGrams,
+            filamentType = dto.filamentType,
+            filamentColorHex = dto.filamentColor,
+            thumbnail = thumbnail,
+        )
+    }.sortedWith(
+        compareBy<QueuedPrint> { if (it.status == QueuedPrint.Status.PRINTING) 0 else 1 }
+            .thenBy { it.position },
+    )
+
+    fun mapPrintRecord(
+        dto: BambuddyPrintLogEntryDto,
+        printerName: (String) -> String?,
+    ): PrintRecord {
+        val printerId = dto.printerId?.let { "bb-$it" }
+        return PrintRecord(
+            id = "log-${dto.id}",
+            logId = dto.id,
+            archiveId = dto.archiveId,
+            name = printDisplayName(dto.printName) ?: "Untitled print",
+            printerId = printerId,
+            printerName = printerId?.let(printerName) ?: dto.printerName,
+            outcome = PrintRecord.Outcome.parse(dto.status),
+            startedAt = dto.startedAt?.let(::parseBambuddyTimestamp),
+            finishedAt = parseBambuddyTimestamp(dto.completedAt ?: dto.createdAt),
+            durationSeconds = dto.durationSeconds?.toLong(),
+            filamentGrams = dto.filamentUsedGrams,
+            filamentType = dto.filamentType,
+            filamentColorHex = dto.filamentColor,
+            cost = dto.cost,
+            failureReason = dto.failureReason,
+            verdict = PrintVerdict.fromRaw(dto.userVerdict),
+            acceptsVerdict = false,
+        )
+    }
+
+    fun mapShoppingListItem(dto: BambuddyShoppingListItemDto): ShoppingListItem =
+        ShoppingListItem(
+            id = "shop-${dto.id}",
+            bambuddyId = dto.id,
+            material = dto.material,
+            subtype = dto.subtype,
+            brand = dto.brand,
+            colorName = dto.colorName,
+            quantity = dto.quantitySpools,
+            note = dto.note,
+            status = ShoppingListItem.Status.fromRaw(dto.status),
+            addedAt = dto.addedAt?.let(::parseBambuddyTimestamp),
+        )
+
+    fun mapSpoolUsage(
+        dto: BambuddySpoolUsageDto,
+        printerName: (String) -> String?,
+    ): SpoolUsageRecord =
+        SpoolUsageRecord(
+            id = dto.id,
+            printName = printDisplayName(dto.printName) ?: "Untitled print",
+            printerName = dto.printerId?.let { printerName("bb-$it") },
+            grams = dto.weightUsed,
+            cost = dto.cost,
+            date = parseBambuddyTimestamp(dto.createdAt),
+            outcome = PrintRecord.Outcome.parse(dto.status),
+        )
 
     fun parseBambuddyTimestamp(raw: String): Instant? {
         val trimmed = raw.trim()
