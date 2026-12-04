@@ -4,8 +4,10 @@ import com.victormanuel.nozzlecast.core.storage.RelayConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsBytes
@@ -60,6 +62,19 @@ class RelayAlertClient(
     private data class SyncMutesBody(
         val token: String,
         val alerts: List<MutedAlert>,
+    )
+
+    @Serializable
+    private data class UnifiedPushRegisterBody(
+        val endpoint: String,
+        val deviceKey: String,
+        val p256dh: String? = null,
+        val auth: String? = null,
+    )
+
+    @Serializable
+    private data class UnifiedPushUnregisterBody(
+        val deviceKey: String,
     )
 
     suspend fun delivery(config: RelayConfig?): Delivery? {
@@ -142,6 +157,62 @@ class RelayAlertClient(
                 setBody(NozzleCastJson.encodeToString(SyncMutesBody(token = deviceKey, alerts = mutedAlerts)))
             }
             response.status.value == 200
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    suspend fun registerUnifiedPush(
+        config: RelayConfig?,
+        endpoint: String,
+        deviceKey: String,
+        p256dh: String? = null,
+        auth: String? = null,
+    ): Boolean {
+        if (config == null || endpoint.isBlank() || deviceKey.isBlank()) return false
+        val url = buildUrl(config, listOf("unifiedpush", "register")) ?: return false
+        return try {
+            val response = httpClient.post(url) {
+                header(HttpHeaders.Authorization, "Bearer ${config.authSecret}")
+                contentType(ContentType.Application.Json)
+                setBody(
+                    NozzleCastJson.encodeToString(
+                        UnifiedPushRegisterBody(
+                            endpoint = endpoint,
+                            deviceKey = deviceKey,
+                            p256dh = p256dh,
+                            auth = auth,
+                        ),
+                    ),
+                )
+            }
+            response.status.value in 200..299
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    suspend fun unregisterUnifiedPush(
+        config: RelayConfig?,
+        deviceKey: String,
+    ): Boolean {
+        if (config == null || deviceKey.isBlank()) return false
+        val url = buildUrl(config, listOf("unifiedpush", "register")) ?: return false
+        return try {
+            val response = httpClient.delete(url) {
+                header(HttpHeaders.Authorization, "Bearer ${config.authSecret}")
+                contentType(ContentType.Application.Json)
+                setBody(
+                    NozzleCastJson.encodeToString(
+                        UnifiedPushUnregisterBody(deviceKey = deviceKey),
+                    ),
+                )
+            }
+            response.status.value in 200..299 || response.status.value == 404
         } catch (e: CancellationException) {
             throw e
         } catch (_: Throwable) {

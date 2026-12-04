@@ -1,6 +1,9 @@
 package com.victormanuel.nozzlecast.core.store
 
+import com.victormanuel.nozzlecast.core.model.AlertFeedState
+import com.victormanuel.nozzlecast.core.model.AlertHistoryEntry
 import com.victormanuel.nozzlecast.core.model.BambuddyMapper
+import com.victormanuel.nozzlecast.core.model.LivePrintNotificationData
 import com.victormanuel.nozzlecast.core.model.MaintenanceTask
 import com.victormanuel.nozzlecast.core.model.MockData
 import com.victormanuel.nozzlecast.core.model.PrintRecord
@@ -23,7 +26,9 @@ import com.victormanuel.nozzlecast.core.network.RelayAlertClient
 import com.victormanuel.nozzlecast.core.network.RelayCoverClient
 import com.victormanuel.nozzlecast.core.network.ShoppingListItemCreateBody
 import com.victormanuel.nozzlecast.core.network.SpoolCreateExtras
+import com.victormanuel.nozzlecast.core.storage.AlertPersistence
 import com.victormanuel.nozzlecast.core.storage.BambuddyConfigStore
+import com.victormanuel.nozzlecast.core.storage.InMemoryAlertPersistence
 import com.victormanuel.nozzlecast.core.storage.RelayConfig
 import com.victormanuel.nozzlecast.core.storage.RelayConfigStore
 import kotlinx.coroutines.CancellationException
@@ -38,6 +43,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.util.UUID
+import kotlin.math.roundToInt
 
 sealed interface ConnectionStatus {
     data object NotConfigured : ConnectionStatus
@@ -80,6 +86,13 @@ data class AppState(
     val coverImages: Map<String, ByteArray> = emptyMap(),
     val archiveCovers: Map<Int, ByteArray> = emptyMap(),
     val queueThumbnails: Map<String, ByteArray> = emptyMap(),
+    val alertHistory: List<AlertHistoryEntry> = emptyList(),
+    val mutedAlerts: List<RelayAlertClient.MutedAlert> = emptyList(),
+    val unreadAlertCount: Int = 0,
+    val alertFeedLastError: String? = null,
+    val alertFeedLastCheckedAt: Instant? = null,
+    val unifiedPushEndpoint: String? = null,
+    val unifiedPushDistributor: String? = null,
     val actionError: String? = null,
 )
 
@@ -92,13 +105,22 @@ class AppStore(
         },
     private val relayCoverClient: RelayCoverClient = RelayCoverClient(),
     private val relayAlertClient: RelayAlertClient = RelayAlertClient(),
+    private val alertSyncEngine: AlertSyncEngine = AlertSyncEngine(
+        persistence = InMemoryAlertPersistence(),
+        relayAlertClient = relayAlertClient,
+        relayCoverClient = relayCoverClient,
+    ),
 ) {
+    var onNewAlerts: ((List<AlertHistoryEntry>) -> Unit)? = null
+    var onPushEvent: ((AlertSyncEngine.PushHandleResult) -> Unit)? = null
+
     private val _state = MutableStateFlow(AppState())
     val state: StateFlow<AppState> = _state.asStateFlow()
 
     private val refreshMutex = Mutex()
     private val cacheMutex = Mutex()
     private val printsMutex = Mutex()
+    private val alertCheckMutex = Mutex()
 
     private var serverCacheKey: String? = null
     private var colorCatalog: Map<String, String> = emptyMap()
@@ -111,7 +133,17 @@ class AppStore(
     suspend fun initialize() {
         val bambuddy = bambuddyConfigStore.load()
         val relay = relayConfigStore.load()
-        _state.update { it.copy(relayConfigured = relay.isConfigured) }
+        val persistedAlerts = alertSyncEngine.currentState()
+        _state.update {
+            it.copy(
+                relayConfigured = relay.isConfigured,
+                alertHistory = persistedAlerts.history,
+                mutedAlerts = persistedAlerts.mutedAlerts,
+                unreadAlertCount = persistedAlerts.history.count { entry -> !entry.isRead },
+                unifiedPushEndpoint = persistedAlerts.unifiedPushEndpoint,
+                unifiedPushDistributor = persistedAlerts.unifiedPushDistributor,
+            )
+        }
 
         if (bambuddy.isConfigured) {
             _state.update { it.copy(connectionStatus = ConnectionStatus.Connecting) }
@@ -139,6 +171,34 @@ class AppStore(
     fun loadMockData() {
         val mockHistory = PrintRecord.markingVerdictEligibility(MockData.makePrintHistory())
         val mockQueue = MockData.makeQueue()
+        val nowMs = System.currentTimeMillis()
+        val demoAlerts = listOf(
+            AlertHistoryEntry(
+                id = "demo-alert-1",
+                title = "AMS filament runout warning",
+                body = "Loft P3C Slot B2 has less than 80 g remaining on PETG-CF Slate.",
+                receivedAtEpochMs = nowMs - 14 * 60_000L,
+                isRead = false,
+                printerName = "Loft P3C",
+                timeSensitive = true,
+            ),
+            AlertHistoryEntry(
+                id = "demo-alert-2",
+                title = "Print finished",
+                body = "Toolhead Bracket v4 finished cleanly on Studio H2C in 1h 42m.",
+                receivedAtEpochMs = nowMs - 47 * 60_000L,
+                isRead = false,
+                printerName = "Studio H2C",
+            ),
+            AlertHistoryEntry(
+                id = "demo-alert-3",
+                title = "Print started",
+                body = "Gridfinity 4x4 Base started on Lab H3C.",
+                receivedAtEpochMs = nowMs - 3 * 3_600_000L,
+                isRead = true,
+                printerName = "Lab H3C",
+            ),
+        )
         _state.update {
             it.copy(
                 connectionStatus = ConnectionStatus.NotConfigured,
@@ -159,6 +219,11 @@ class AppStore(
                 coverImages = emptyMap(),
                 archiveCovers = emptyMap(),
                 queueThumbnails = emptyMap(),
+                alertHistory = demoAlerts,
+                mutedAlerts = emptyList(),
+                unreadAlertCount = demoAlerts.count { entry -> !entry.isRead },
+                alertFeedLastError = null,
+                alertFeedLastCheckedAt = null,
                 actionError = null,
             )
         }
@@ -246,13 +311,13 @@ class AppStore(
         return bambuddyClientFactory(baseUrl, apiKey, backend)
     }
 
-    suspend fun refresh() = refreshMutex.withLock {
+    suspend fun refresh(): Unit = refreshMutex.withLock {
         val cfg = bambuddyConfigStore.state.value
         val baseUrl = cfg.normalizedServerUrl
         val apiKey = cfg.apiKey.trim()
         if (baseUrl == null || apiKey.isEmpty()) {
             loadMockData()
-            return
+            return@withLock
         }
 
         val serverKey = "$baseUrl|$apiKey"
@@ -401,6 +466,7 @@ class AppStore(
                     actionError = null,
                 )
             }
+            checkAlertsNow(notify = true)
         } catch (e: CancellationException) {
             _state.update { it.copy(isRefreshing = false) }
             throw e
@@ -1388,6 +1454,166 @@ class AppStore(
         if (spoolId == null) return null
         return _state.value.spools.firstOrNull { it.id == spoolId }
             ?: _state.value.archivedSpools.firstOrNull { it.id == spoolId }
+    }
+
+    // MARK: Alerts, Notification History & UnifiedPush
+
+    suspend fun checkAlertsNow(notify: Boolean = true): Int = alertCheckMutex.withLock {
+        val current = _state.value
+        if (current.isShowingDemoData) return 0
+
+        val cfg = bambuddyConfigStore.state.value
+        val serverUrl = cfg.normalizedServerUrl ?: return 0
+        val client = currentClient() ?: return 0
+        val relayConfig = relayConfigStore.state.value.config
+        val delivery = current.relayAlertsDelivery
+
+        val result = when {
+            relayConfig != null && delivery?.active == true && current.unifiedPushEndpoint == null ->
+                alertSyncEngine.checkRelayFeed(relayConfig)
+
+            delivery?.active != true ->
+                alertSyncEngine.checkBambuddyLog(client, serverUrl)
+
+            else -> null
+        } ?: return 0
+
+        val persisted = alertSyncEngine.currentState()
+        _state.update {
+            it.copy(
+                alertHistory = persisted.history,
+                mutedAlerts = persisted.mutedAlerts,
+                unreadAlertCount = persisted.history.count { entry -> !entry.isRead },
+                alertFeedLastError = result.error,
+                alertFeedLastCheckedAt = if (result.error == null) Instant.now() else it.alertFeedLastCheckedAt,
+            )
+        }
+        if (notify && result.newAlerts.isNotEmpty()) {
+            onNewAlerts?.invoke(result.newAlerts)
+        }
+        return result.newAlerts.size
+    }
+
+    suspend fun muteAlert(title: String, body: String) {
+        if (_state.value.isShowingDemoData) {
+            val target = RelayAlertClient.MutedAlert(title = title, body = body)
+            _state.update { current ->
+                val nextHistory = current.alertHistory.filterNot { it.title == title && it.body == body }
+                val nextMutes = if (current.mutedAlerts.contains(target)) current.mutedAlerts else current.mutedAlerts + target
+                current.copy(
+                    alertHistory = nextHistory,
+                    mutedAlerts = nextMutes,
+                    unreadAlertCount = nextHistory.count { entry -> !entry.isRead },
+                )
+            }
+            return
+        }
+        val next = alertSyncEngine.mute(title, body, relayConfigStore.state.value.config)
+        applyAlertFeedState(next)
+    }
+
+    suspend fun unmuteAlert(alert: RelayAlertClient.MutedAlert) {
+        if (_state.value.isShowingDemoData) {
+            _state.update { current ->
+                current.copy(mutedAlerts = current.mutedAlerts.filterNot { it == alert })
+            }
+            return
+        }
+        val next = alertSyncEngine.unmute(alert, relayConfigStore.state.value.config)
+        applyAlertFeedState(next)
+    }
+
+    suspend fun markAllAlertsRead() {
+        if (_state.value.isShowingDemoData) {
+            _state.update { current ->
+                current.copy(
+                    alertHistory = current.alertHistory.map { if (it.isRead) it else it.copy(isRead = true) },
+                    unreadAlertCount = 0,
+                )
+            }
+            return
+        }
+        val next = alertSyncEngine.markAllRead()
+        applyAlertFeedState(next)
+    }
+
+    suspend fun clearAlertHistory() {
+        if (_state.value.isShowingDemoData) {
+            _state.update { it.copy(alertHistory = emptyList(), unreadAlertCount = 0) }
+            return
+        }
+        val next = alertSyncEngine.clearHistory()
+        applyAlertFeedState(next)
+    }
+
+    suspend fun loadAlertPhoto(entryId: String): ByteArray? = alertSyncEngine.loadPhoto(entryId)
+
+    suspend fun handleIncomingPush(rawJson: String): AlertSyncEngine.PushHandleResult {
+        val relayConfig = relayConfigStore.state.value.config
+        val result = alertSyncEngine.handlePushPayload(rawJson, relayConfig)
+        if (result is AlertSyncEngine.PushHandleResult.Alert) {
+            applyAlertFeedState(alertSyncEngine.currentState())
+        }
+        onPushEvent?.invoke(result)
+        return result
+    }
+
+    suspend fun onUnifiedPushEndpoint(endpoint: String, distributor: String?): Boolean {
+        val feedState = alertSyncEngine.setUnifiedPushRegistration(endpoint, distributor)
+        applyAlertFeedState(feedState)
+        val deviceKey = feedState.deviceKey ?: return false
+        val relayConfig = relayConfigStore.state.value.config ?: return false
+        return relayAlertClient.registerUnifiedPush(
+            config = relayConfig,
+            endpoint = endpoint,
+            deviceKey = deviceKey,
+        )
+    }
+
+    suspend fun onUnifiedPushUnregistered() {
+        val currentFeed = alertSyncEngine.currentState()
+        val relayConfig = relayConfigStore.state.value.config
+        val deviceKey = currentFeed.deviceKey
+        if (relayConfig != null && !deviceKey.isNullOrBlank()) {
+            relayAlertClient.unregisterUnifiedPush(relayConfig, deviceKey)
+        }
+        val next = alertSyncEngine.setUnifiedPushRegistration(endpoint = null, distributor = null)
+        applyAlertFeedState(next)
+    }
+
+    fun livePrintDataForPrinter(printerId: String): LivePrintNotificationData? {
+        val printer = printerById(printerId) ?: return null
+        val isActive = printer.jobPhase?.isActive == true ||
+            printer.state == PrinterState.PRINTING ||
+            printer.state == PrinterState.PAUSED
+        if (!isActive) return null
+        val highestSeverity = printer.alertLevel?.name?.lowercase()
+        val coverBytes = _state.value.coverImages[printer.id]
+        return LivePrintNotificationData(
+            printerId = printer.id,
+            printerName = printer.name,
+            state = printer.jobPhase?.liveNotificationLabel ?: printer.state.label,
+            jobName = BambuddyMapper.printDisplayName(printer.jobFileName),
+            progressPercent = ((printer.progress ?: 0.0) * 100.0).roundToInt().coerceIn(0, 100),
+            currentLayer = printer.currentLayer,
+            totalLayers = printer.totalLayers,
+            remainingMinutes = printer.etaMinutesRemaining,
+            hmsCount = printer.hmsErrors.size,
+            hmsSeverity = highestSeverity,
+            coverImageBytes = coverBytes,
+        )
+    }
+
+    private fun applyAlertFeedState(feedState: AlertFeedState) {
+        _state.update { current ->
+            current.copy(
+                alertHistory = feedState.history,
+                mutedAlerts = feedState.mutedAlerts,
+                unreadAlertCount = feedState.history.count { !it.isRead },
+                unifiedPushEndpoint = feedState.unifiedPushEndpoint,
+                unifiedPushDistributor = feedState.unifiedPushDistributor,
+            )
+        }
     }
 
     private fun updatePrinter(printerId: String, transform: (Printer) -> Printer) {

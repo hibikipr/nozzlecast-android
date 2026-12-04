@@ -1,5 +1,12 @@
 package com.victormanuel.nozzlecast.ui.settings
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import android.text.format.DateUtils
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,15 +50,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.victormanuel.nozzlecast.NozzleCastApplication
+import com.victormanuel.nozzlecast.core.model.PrinterState
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.core.store.ConnectionStatus
+import com.victormanuel.nozzlecast.notifications.UnifiedPushManager
 import com.victormanuel.nozzlecast.ui.components.GlassCard
 import com.victormanuel.nozzlecast.ui.components.SectionEyebrow
 import com.victormanuel.nozzlecast.ui.theme.NCColor
@@ -66,6 +77,9 @@ fun SettingsScreen(
     openServerSheetInitially: Boolean = false,
     onServerSheetHandled: () -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val app = context.applicationContext as NozzleCastApplication
+    val scope = rememberCoroutineScope()
     val bambuddyConfig by appStore.bambuddyConfigStore.state.collectAsStateWithLifecycle()
     val relayConfig by appStore.relayConfigStore.state.collectAsStateWithLifecycle()
 
@@ -73,6 +87,18 @@ fun SettingsScreen(
         mutableStateOf(openServerSheetInitially)
     }
     var showRelaySheet by remember { mutableStateOf(false) }
+    var showUnifiedPushSheet by remember { mutableStateOf(false) }
+    var notificationsGranted by remember { mutableStateOf(app.notificationHelper.canPostNotifications()) }
+    var promotedAllowed by remember { mutableStateOf(app.notificationHelper.canPostPromotedNotifications()) }
+    var isCheckingAlerts by remember { mutableStateOf(false) }
+    var previewPrinterId by remember { mutableStateOf<String?>(null) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        notificationsGranted = granted || app.notificationHelper.canPostNotifications()
+        promotedAllowed = app.notificationHelper.canPostPromotedNotifications()
+    }
 
     if (openServerSheetInitially) {
         onServerSheetHandled()
@@ -223,6 +249,188 @@ fun SettingsScreen(
                 }
             }
 
+            item(key = "alerts-section") {
+                SectionEyebrow(
+                    text = "Alerts & Live Updates",
+                    modifier = Modifier.padding(top = 6.dp, start = 4.dp, bottom = 4.dp),
+                )
+                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    val deliverySource = when {
+                        state.isShowingDemoData -> "Demo mode (3 sample alerts)"
+                        state.unifiedPushEndpoint != null ->
+                            "UnifiedPush via ${state.unifiedPushDistributor ?: "distributor"}"
+
+                        state.relayAlertsDelivery?.active == true ->
+                            "Relay alert feed (WorkManager sync)"
+
+                        else -> "Bambuddy notification log (WorkManager sync)"
+                    }
+                    Text(
+                        text = "Delivery Path",
+                        fontSize = 12.sp,
+                        color = NCColor.TextTertiary,
+                    )
+                    Text(
+                        text = deliverySource,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = NCColor.TextPrimary,
+                    )
+
+                    state.alertFeedLastCheckedAt?.let { checkedAt ->
+                        val rel = DateUtils.getRelativeTimeSpanString(
+                            checkedAt.toEpochMilli(),
+                            System.currentTimeMillis(),
+                            DateUtils.MINUTE_IN_MILLIS,
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "Last checked $rel",
+                            fontSize = 12.sp,
+                            color = NCColor.TextTertiary,
+                        )
+                    }
+
+                    state.alertFeedLastError?.let { feedErr ->
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = feedErr,
+                            fontSize = 12.5.sp,
+                            color = NCColor.StatusError,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (notificationsGranted) "Notifications allowed" else "Notifications blocked",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.5.sp,
+                                color = if (notificationsGranted) NCColor.TextPrimary else NCColor.StatusWarning,
+                            )
+                            if (Build.VERSION.SDK_INT >= 36) {
+                                Text(
+                                    text = if (promotedAllowed) {
+                                        "Android 16 Live Updates promoted"
+                                    } else {
+                                        "Live Updates promotion disabled in system settings"
+                                    },
+                                    fontSize = 12.sp,
+                                    color = NCColor.TextSecondary,
+                                )
+                            }
+                        }
+                        if (!notificationsGranted) {
+                            OutlinedButton(
+                                onClick = {
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    } else {
+                                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                        }
+                                        runCatching { context.startActivity(intent) }
+                                    }
+                                },
+                            ) {
+                                Text("Allow")
+                            }
+                        } else if (Build.VERSION.SDK_INT >= 36 && !promotedAllowed) {
+                            OutlinedButton(
+                                onClick = {
+                                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).apply {
+                                        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                    }
+                                    runCatching { context.startActivity(intent) }.onFailure {
+                                        val fallback = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                        }
+                                        runCatching { context.startActivity(fallback) }
+                                    }
+                                },
+                            ) {
+                                Text("Enable Live")
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = { showUnifiedPushSheet = true },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                text = if (state.unifiedPushEndpoint != null) "UnifiedPush" else "Set Up Push",
+                                maxLines = 1,
+                            )
+                        }
+
+                        if (!state.isShowingDemoData && bambuddyConfig.isConfigured) {
+                            OutlinedButton(
+                                onClick = {
+                                    scope.launch {
+                                        isCheckingAlerts = true
+                                        appStore.checkAlertsNow(notify = true)
+                                        isCheckingAlerts = false
+                                    }
+                                },
+                                enabled = !isCheckingAlerts,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(if (isCheckingAlerts) "Checking…" else "Check Now", maxLines = 1)
+                            }
+                        }
+                    }
+
+                    val activePreviewId = previewPrinterId
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    if (activePreviewId != null && app.notificationHelper.hasActiveLivePrint(activePreviewId)) {
+                        OutlinedButton(
+                            onClick = {
+                                app.notificationHelper.cancelLivePrint(activePreviewId)
+                                previewPrinterId = null
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Dismiss Live Notification Preview")
+                        }
+                    } else {
+                        Button(
+                            onClick = {
+                                val targetPrinter = state.printers.firstOrNull {
+                                    it.state == PrinterState.PRINTING || it.state == PrinterState.PAUSED
+                                } ?: state.printers.firstOrNull()
+                                val liveData = targetPrinter?.let { appStore.livePrintDataForPrinter(it.id) }
+                                if (liveData != null && app.notificationHelper.postOrUpdateLivePrint(liveData)) {
+                                    previewPrinterId = liveData.printerId
+                                }
+                                notificationsGranted = app.notificationHelper.canPostNotifications()
+                                promotedAllowed = app.notificationHelper.canPostPromotedNotifications()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = NCColor.Accent,
+                                contentColor = NCColor.OnAccent,
+                            ),
+                        ) {
+                            Text("Preview Live Print Notification", fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
+
             item(key = "about-section") {
                 SectionEyebrow(
                     text = "About",
@@ -263,6 +471,122 @@ fun SettingsScreen(
             appStore = appStore,
             onDismiss = { showRelaySheet = false },
         )
+    }
+
+    if (showUnifiedPushSheet) {
+        UnifiedPushSheet(
+            endpoint = state.unifiedPushEndpoint,
+            distributor = state.unifiedPushDistributor,
+            onRegister = { pkg ->
+                UnifiedPushManager.register(context, pkg)
+                showUnifiedPushSheet = false
+            },
+            onUnregister = {
+                UnifiedPushManager.unregister(context, state.unifiedPushDistributor)
+                scope.launch { appStore.onUnifiedPushUnregistered() }
+                showUnifiedPushSheet = false
+            },
+            onDismiss = { showUnifiedPushSheet = false },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun UnifiedPushSheet(
+    endpoint: String?,
+    distributor: String?,
+    onRegister: (String) -> Unit,
+    onUnregister: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val distributors = remember { UnifiedPushManager.installedDistributors(context) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = NCColor.SheetBackground,
+        contentColor = NCColor.TextPrimary,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = "UnifiedPush",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+
+            if (endpoint != null) {
+                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Registered via ${distributor ?: "distributor"}",
+                        fontWeight = FontWeight.SemiBold,
+                        color = NCColor.TextPrimary,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = endpoint,
+                        fontSize = 12.sp,
+                        color = NCColor.TextSecondary,
+                    )
+                }
+                TextButton(
+                    onClick = onUnregister,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Unregister UnifiedPush", color = NCColor.Destructive)
+                }
+            } else if (distributors.isEmpty()) {
+                Text(
+                    text = "No UnifiedPush distributor (such as ntfy or Sunup) was found on this device. NozzleCast will fall back to periodic WorkManager sync via your relay or Bambuddy notification log.",
+                    fontSize = 13.sp,
+                    color = NCColor.TextSecondary,
+                )
+            } else {
+                Text(
+                    text = "Choose a distributor app to receive instant alerts and live print updates from your relay:",
+                    fontSize = 13.sp,
+                    color = NCColor.TextSecondary,
+                )
+                distributors.forEach { info ->
+                    GlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { onRegister(info.packageName) },
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = info.label,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = NCColor.TextPrimary,
+                                )
+                                Text(
+                                    text = info.packageName,
+                                    fontSize = 12.sp,
+                                    color = NCColor.TextSecondary,
+                                )
+                            }
+                            Text(
+                                text = "Select",
+                                color = NCColor.AccentLight,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
