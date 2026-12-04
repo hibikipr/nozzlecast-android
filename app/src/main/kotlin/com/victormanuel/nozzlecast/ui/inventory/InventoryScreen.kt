@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.AddShoppingCart
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Unarchive
@@ -83,6 +84,7 @@ private enum class InventoryFilter(val title: String) {
 fun InventoryScreen(
     state: AppState,
     appStore: AppStore,
+    onOpenScan: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     var filter by remember { mutableStateOf(InventoryFilter.ALL) }
@@ -159,6 +161,12 @@ fun InventoryScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onOpenScan) {
+                        Icon(
+                            imageVector = Icons.Filled.QrCodeScanner,
+                            contentDescription = "Scan spool",
+                        )
+                    }
                     IconButton(onClick = { showShoppingList = true }) {
                         Icon(
                             imageVector = Icons.Filled.ShoppingCart,

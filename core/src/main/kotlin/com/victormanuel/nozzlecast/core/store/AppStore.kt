@@ -26,6 +26,7 @@ import com.victormanuel.nozzlecast.core.network.RelayAlertClient
 import com.victormanuel.nozzlecast.core.network.RelayCoverClient
 import com.victormanuel.nozzlecast.core.network.ShoppingListItemCreateBody
 import com.victormanuel.nozzlecast.core.network.SpoolCreateExtras
+import com.victormanuel.nozzlecast.core.network.TagLinkOrigin
 import com.victormanuel.nozzlecast.core.storage.AlertPersistence
 import com.victormanuel.nozzlecast.core.storage.BambuddyConfigStore
 import com.victormanuel.nozzlecast.core.storage.InMemoryAlertPersistence
@@ -828,6 +829,43 @@ class AppStore(
             }
             refresh()
             null
+        }
+    }
+
+    suspend fun linkTag(
+        spoolId: String,
+        tagUid: String,
+        trayUuid: String?,
+        origin: TagLinkOrigin,
+    ): Boolean {
+        val cleanUid = tagUid.trim()
+        if (cleanUid.isEmpty()) return false
+        if (_state.value.isShowingDemoData) {
+            _state.update { current ->
+                current.copy(
+                    spools = current.spools.map { s ->
+                        if (s.id == spoolId) s.copy(hasTag = true) else s
+                    },
+                )
+            }
+            return true
+        }
+        val bbId = bambuddyId(spoolId) ?: return false
+        val client = currentClient() ?: return false
+        return try {
+            client.linkTag(
+                spoolId = bbId,
+                tagUid = cleanUid,
+                trayUuid = trayUuid,
+                origin = origin,
+            )
+            refresh()
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            _state.update { it.copy(actionError = e.message ?: "Couldn't link NFC tag") }
+            false
         }
     }
 

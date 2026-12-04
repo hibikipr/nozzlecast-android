@@ -5,9 +5,9 @@ self-hosted command center for Bambu Lab 3D printers. NozzleCast talks directly 
 Bambuddy server (and optionally your self-hosted [nozzlecast-relay](https://github.com/hibikipr/nozzlecast-relay));
 there is no NozzleCast backend, account system, or analytics of any kind.
 
-> **Status:** Early foundation scaffold (`:core` models, encrypted credential store, and
-> Bambuddy/Relay API clients complete; Compose UI screens in progress). See
-> [ARCHITECTURE.md](ARCHITECTURE.md) for the design blueprint.
+> **Status:** v1 feature complete — Monitor, AMS/Inventory/Prints/Maintenance, UnifiedPush &
+> Android 16 Live Print Notifications, and Barcode/Label OCR + Direct MIFARE Classic NFC scanning.
+> See [ARCHITECTURE.md](ARCHITECTURE.md) for the design blueprint.
 
 ## Planned v1 Features
 
