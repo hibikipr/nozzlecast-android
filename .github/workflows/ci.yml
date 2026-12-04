@@ -17,6 +17,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Run core tests and assemble debug + release APKs
         run: ./gradlew :core:test :app:assembleDebug :app:assembleRelease
