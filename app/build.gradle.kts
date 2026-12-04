@@ -19,14 +19,40 @@ android {
         versionName = "1.0.0-beta1"
     }
 
+    signingConfigs {
+        val keystorePath = System.getenv("NOZZLECAST_KEYSTORE_PATH")
+        val keystorePassword = System.getenv("NOZZLECAST_KEYSTORE_PASSWORD")
+        val keyAlias = System.getenv("NOZZLECAST_KEY_ALIAS")
+        val keyPassword = System.getenv("NOZZLECAST_KEY_PASSWORD")
+        if (!keystorePath.isNullOrBlank() &&
+            !keystorePassword.isNullOrBlank() &&
+            !keyAlias.isNullOrBlank() &&
+            !keyPassword.isNullOrBlank()
+        ) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                this.keyAlias = keyAlias
+                this.keyPassword = keyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     compileOptions {
