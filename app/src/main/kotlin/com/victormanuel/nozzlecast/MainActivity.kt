@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -48,6 +49,7 @@ import com.victormanuel.nozzlecast.ui.inventory.InventoryScreen
 import com.victormanuel.nozzlecast.ui.monitor.MonitorScreen
 import com.victormanuel.nozzlecast.ui.notifications.NotificationsScreen
 import com.victormanuel.nozzlecast.ui.prints.PrintsScreen
+import com.victormanuel.nozzlecast.ui.scan.ScanScreen
 import com.victormanuel.nozzlecast.ui.settings.SettingsScreen
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import com.victormanuel.nozzlecast.ui.theme.NozzleCastTheme
@@ -113,6 +115,7 @@ private sealed interface DeepLinkTarget {
 private object Routes {
     const val MONITOR = "monitor"
     const val PRINTS = "prints"
+    const val SCAN = "scan"
     const val INVENTORY = "inventory"
     const val SETTINGS = "settings"
     const val NOTIFICATIONS = "notifications"
@@ -132,6 +135,7 @@ private data class TopTab(
 private val TopTabs = listOf(
     TopTab(Routes.MONITOR, "Monitor", Icons.Filled.GridView),
     TopTab(Routes.PRINTS, "Prints", Icons.AutoMirrored.Filled.ListAlt),
+    TopTab(Routes.SCAN, "Scan", Icons.Filled.QrCodeScanner),
     TopTab(Routes.INVENTORY, "Inventory", Icons.Filled.Inventory2),
     TopTab(Routes.SETTINGS, "Settings", Icons.Filled.Settings),
 )
@@ -244,10 +248,29 @@ private fun NozzleCastAppShell(
                     )
                 }
 
+                composable(Routes.SCAN) {
+                    ScanScreen(
+                        state = appState,
+                        appStore = app.appStore,
+                        onViewInventory = {
+                            navController.navigate(Routes.INVENTORY) {
+                                popUpTo(Routes.MONITOR) { inclusive = false }
+                                launchSingleTop = true
+                            }
+                        },
+                    )
+                }
+
                 composable(Routes.INVENTORY) {
                     InventoryScreen(
                         state = appState,
                         appStore = app.appStore,
+                        onOpenScan = {
+                            navController.navigate(Routes.SCAN) {
+                                popUpTo(Routes.MONITOR) { inclusive = false }
+                                launchSingleTop = true
+                            }
+                        },
                     )
                 }
 

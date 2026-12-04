@@ -4,6 +4,9 @@ import android.app.Application
 import com.victormanuel.nozzlecast.core.network.HmsCodeLookup
 import com.victormanuel.nozzlecast.core.network.RelayAlertClient
 import com.victormanuel.nozzlecast.core.network.RelayCoverClient
+import com.victormanuel.nozzlecast.core.scan.FilamentLookupService
+import com.victormanuel.nozzlecast.core.scan.OfdClient
+import com.victormanuel.nozzlecast.core.scan.SpoolmanDbCommunityClient
 import com.victormanuel.nozzlecast.core.storage.AlertPersistence
 import com.victormanuel.nozzlecast.core.storage.BambuddyConfigStore
 import com.victormanuel.nozzlecast.core.storage.CredentialStore
@@ -13,6 +16,7 @@ import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.notifications.AlertSyncWorker
 import com.victormanuel.nozzlecast.notifications.NotificationHelper
 import com.victormanuel.nozzlecast.storage.FileAlertPersistence
+import com.victormanuel.nozzlecast.storage.FileLookupCacheStorage
 import com.victormanuel.nozzlecast.storage.TinkEncryptedCredentialStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +42,17 @@ class NozzleCastApplication : Application() {
 
     val hmsCodeLookup: HmsCodeLookup by lazy {
         HmsCodeLookup()
+    }
+
+    val lookupCacheStorage: FileLookupCacheStorage by lazy {
+        FileLookupCacheStorage(applicationContext)
+    }
+
+    val filamentLookupService: FilamentLookupService by lazy {
+        FilamentLookupService(
+            ofdClient = OfdClient(cacheStorage = lookupCacheStorage),
+            spoolmanDbClient = SpoolmanDbCommunityClient(cacheStorage = lookupCacheStorage),
+        )
     }
 
     val alertPersistence: AlertPersistence by lazy {
