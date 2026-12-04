@@ -47,6 +47,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.victormanuel.nozzlecast.BuildConfig
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -438,7 +439,7 @@ fun SettingsScreen(
                 )
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "NozzleCast for Android · v0.1.0",
+                        text = "NozzleCast for Android · v${BuildConfig.VERSION_NAME}",
                         fontWeight = FontWeight.SemiBold,
                         color = NCColor.TextPrimary,
                     )
