@@ -11,7 +11,8 @@ there is no NozzleCast backend, account system, or analytics of any kind.
 
 ## Features
 
-- **Fleet monitoring & printer controls** — live status, progress, ETA, temperatures, fans,
+- **Fleet monitoring & printer controls** — live foreground WebSocket updates (`/api/v1/ws`) with
+  status, progress, ETA, temperatures, fans,
   AMS filament colors, AI/Obico detection status (`AiDetectionSheet`), HMS troubleshooting warnings
   with Bambu Lab wiki links (`HmsWarningsSheet`), in-app live MJPEG camera stream (falling back to
   the job's cover render when unavailable), and printer controls (pause, resume, stop, chamber

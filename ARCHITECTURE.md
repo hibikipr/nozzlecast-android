@@ -17,7 +17,7 @@ adapted for Android. Update this file in the same change whenever you alter one 
   Ktor API clients live in `:core` with zero Android framework dependencies so `./gradlew :core:test`
   runs in seconds on any JVM without an emulator or Android SDK:
   - `core/model`: `PrinterModels`, `PrinterArtSpec`, `SpoolModels`, `PrintJobModels`, `AlertModels`, `BambuddyMapper`, `MockData`.
-  - `core/network`: `BambuddyApiClient`, `RelayCoverClient`, `RelayAlertClient`, `HmsCodeLookup`, `BambuddyDtos`, `BambuddyApiError`.
+  - `core/network`: `BambuddyApiClient`, `BambuddyEventStream`, `RelayCoverClient`, `RelayAlertClient`, `HmsCodeLookup`, `BambuddyDtos`, `BambuddyApiError`.
   - `core/scan`: `FilamentCode`, `FilamentLabelReader`, `FilamentTitleParser`, `FilamentDatabaseClients` (`OfdClient`, `SpoolmanDbCommunityClient`, `FilamentLookupService`), `BambuRfidParser`.
   - `core/storage`: `CredentialStore`, `BambuddyConfigStore`, `RelayConfigStore`, `AlertPersistence`.
   - `core/store`: `AppStore`, `AlertSyncEngine`.
@@ -74,6 +74,15 @@ adapted for Android. Update this file in the same change whenever you alter one 
   system CAs for homelab private CAs.
 - **HTTP 421 retry.** Mirrors iOS's retry with a fresh `HttpClient` on `421 Misdirected Request`
   when reverse proxies (nginx/openresty) reject coalesced HTTP/2 connections.
+- **Foreground-only Bambuddy WebSocket stream.** While `MainActivity` is in the foreground,
+  `BambuddyEventStream` mints a short-lived token via `POST /api/v1/auth/ws-token` (falling back
+  to unauthenticated `/api/v1/ws` on HTTP 404), keeps `/api/v1/ws` alive with a `25 s` JSON
+  `{"type":"ping"}` heartbeat, and reconnects with capped exponential backoff (`1s`–`30s`, minting
+  a fresh token on every attempt). Incoming `printer_status` pushes update `AppStore` immediately
+  while preserving REST-only metadata (`maintenance`, `smartPlug`, `obico`, AMS slot `spoolId`
+  assignments), and `print_start`/`print_complete`/`archive_*`/`inventory_changed` events schedule
+  debounced refreshes. `MainActivity.onStop()` closes the socket so background battery is never
+  used for live polling.
 - **Live camera via MJPEG `WebView`.** Bambuddy serves `multipart/x-mixed-replace` MJPEG
   authenticated by a short-lived stream token (`/api/v1/printers/camera/stream-token`), not HLS/DASH
   for Media3. `LiveCameraScreen` embeds `MjpegStreamWebView` rendering an `<img>` tag, and tears it

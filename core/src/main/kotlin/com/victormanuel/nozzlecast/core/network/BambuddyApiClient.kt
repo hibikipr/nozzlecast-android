@@ -29,6 +29,9 @@ class BambuddyApiClient(
 ) {
     private val normalizedBaseUrl: String = baseUrl.trim().trimEnd('/')
 
+    val baseUrl: String
+        get() = normalizedBaseUrl
+
     private fun buildUrl(path: String, query: List<Pair<String, String>> = emptyList()): String {
         val builder = try {
             URLBuilder(normalizedBaseUrl)
@@ -129,6 +132,20 @@ class BambuddyApiClient(
     // MARK: Reads
 
     suspend fun me(): BambuddyAuthMeDto = get("/api/v1/auth/me")
+
+    /**
+     * Mints the short-lived WebSocket token `/api/v1/ws` takes as `?token=`. Returns null on 404
+     * for older servers whose WebSocket endpoint accepts unauthenticated local connections.
+     */
+    suspend fun webSocketToken(): String? {
+        val bytes = try {
+            send("/api/v1/auth/ws-token", HttpMethod.Post)
+        } catch (e: BambuddyApiException.Http) {
+            if (e.statusCode == 404) return null
+            throw e
+        }
+        return decode<BambuddyWebSocketTokenDto>(bytes.decodeToString()).token
+    }
 
     suspend fun printers(): List<BambuddyPrinterDto> = get("/api/v1/printers/")
 

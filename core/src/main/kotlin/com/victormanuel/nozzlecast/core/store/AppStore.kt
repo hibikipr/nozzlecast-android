@@ -19,7 +19,13 @@ import com.victormanuel.nozzlecast.core.model.SpoolLocation
 import com.victormanuel.nozzlecast.core.model.SpoolUsageRecord
 import com.victormanuel.nozzlecast.core.network.BambuddyApiClient
 import com.victormanuel.nozzlecast.core.network.BambuddyApiException
+import com.victormanuel.nozzlecast.core.network.BambuddyAssignmentDto
+import com.victormanuel.nozzlecast.core.network.BambuddyEventStream
+import com.victormanuel.nozzlecast.core.network.BambuddyObicoStatusDto
+import com.victormanuel.nozzlecast.core.network.BambuddyPrinterDto
 import com.victormanuel.nozzlecast.core.network.BambuddySpoolUpdateBody
+import com.victormanuel.nozzlecast.core.network.BambuddyStatusDto
+import com.victormanuel.nozzlecast.core.network.BambuddyWsEvent
 import com.victormanuel.nozzlecast.core.network.InventoryBackend
 import com.victormanuel.nozzlecast.core.network.QueueStartFilamentHoldException
 import com.victormanuel.nozzlecast.core.network.RelayAlertClient
@@ -33,13 +39,17 @@ import com.victormanuel.nozzlecast.core.storage.InMemoryAlertPersistence
 import com.victormanuel.nozzlecast.core.storage.RelayConfig
 import com.victormanuel.nozzlecast.core.storage.RelayConfigStore
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
@@ -94,6 +104,7 @@ data class AppState(
     val alertFeedLastCheckedAt: Instant? = null,
     val unifiedPushEndpoint: String? = null,
     val unifiedPushDistributor: String? = null,
+    val liveStreamState: BambuddyEventStream.State = BambuddyEventStream.State.Idle,
     val actionError: String? = null,
 )
 
@@ -111,6 +122,17 @@ class AppStore(
         relayAlertClient = relayAlertClient,
         relayCoverClient = relayCoverClient,
     ),
+    private val eventStreamFactory: (
+        baseUrl: String,
+        fetchToken: suspend () -> String?,
+        onEvent: suspend (BambuddyWsEvent) -> Unit,
+    ) -> BambuddyEventStream = { baseUrl, fetchToken, onEvent ->
+        BambuddyEventStream(
+            baseUrl = baseUrl,
+            fetchToken = fetchToken,
+            onEvent = onEvent,
+        )
+    },
 ) {
     var onNewAlerts: ((List<AlertHistoryEntry>) -> Unit)? = null
     var onPushEvent: ((AlertSyncEngine.PushHandleResult) -> Unit)? = null
@@ -122,6 +144,7 @@ class AppStore(
     private val cacheMutex = Mutex()
     private val printsMutex = Mutex()
     private val alertCheckMutex = Mutex()
+    private val liveStateLock = Any()
 
     private var serverCacheKey: String? = null
     private var colorCatalog: Map<String, String> = emptyMap()
@@ -130,6 +153,21 @@ class AppStore(
     private var coverJobKeys: Map<String, String> = emptyMap()
     private val missingArchiveCovers = mutableSetOf<Int>()
     private val missingQueueThumbs = mutableSetOf<String>()
+
+    private var cachedPrinterDtos: Map<Int, BambuddyPrinterDto> = emptyMap()
+    private var cachedPrinterExtras: Map<Int, PrinterExtras> = emptyMap()
+    private var cachedObico: BambuddyObicoStatusDto? = null
+    private var cachedAssignmentsByPrinterSlot: Map<String, BambuddyAssignmentDto> = emptyMap()
+
+    private var liveStream: BambuddyEventStream? = null
+    private var liveStreamStateJob: Job? = null
+    private var liveStreamServerKey: String? = null
+    private var liveStreamScope: CoroutineScope? = null
+    private var isInForeground: Boolean = false
+    private var wasBackgrounded: Boolean = false
+    private var debouncedRefreshJob: Job? = null
+    private var debouncedPrintsJob: Job? = null
+    private val coverUpdateJobs = mutableMapOf<String, Job>()
 
     suspend fun initialize() {
         val bambuddy = bambuddyConfigStore.load()
@@ -149,12 +187,15 @@ class AppStore(
         if (bambuddy.isConfigured) {
             _state.update { it.copy(connectionStatus = ConnectionStatus.Connecting) }
             refresh()
+            if (isInForeground) {
+                liveStreamScope?.let { startLiveEventStream(it) }
+            }
         } else if (!bambuddy.storageWasUnavailable) {
             loadMockData()
         }
     }
 
-    suspend fun onForeground() {
+    suspend fun onForeground(streamScope: CoroutineScope? = null) {
         val wasBambuddyUnavailable = bambuddyConfigStore.state.value.storageWasUnavailable
         val wasRelayUnavailable = relayConfigStore.state.value.storageWasUnavailable
         val bambuddy = bambuddyConfigStore.reloadIfStorageWasUnavailable()
@@ -162,11 +203,35 @@ class AppStore(
 
         _state.update { it.copy(relayConfigured = relay.isConfigured) }
 
+        val shouldCatchUpRefresh = wasBackgrounded && bambuddy.isConfigured && !wasBambuddyUnavailable
+        synchronized(liveStateLock) {
+            if (streamScope != null) {
+                liveStreamScope = streamScope
+            }
+            isInForeground = true
+            wasBackgrounded = false
+        }
+
         if (wasBambuddyUnavailable && bambuddy.isConfigured) {
+            refresh()
+        } else if (shouldCatchUpRefresh) {
             refresh()
         } else if (wasRelayUnavailable && relay.isConfigured && bambuddy.isConfigured) {
             refreshRelayStatus(relay.config)
         }
+
+        if (bambuddy.isConfigured) {
+            val activeScope = synchronized(liveStateLock) { liveStreamScope }
+            activeScope?.let { startLiveEventStream(it) }
+        }
+    }
+
+    fun onBackground() {
+        synchronized(liveStateLock) {
+            isInForeground = false
+            wasBackgrounded = true
+        }
+        stopLiveEventStream()
     }
 
     fun loadMockData() {
@@ -265,6 +330,8 @@ class AppStore(
                 )
             }
             refresh()
+            val activeScope = synchronized(liveStateLock) { if (isInForeground) liveStreamScope else null }
+            activeScope?.let { startLiveEventStream(it) }
             Result.success(me.username)
         } catch (e: CancellationException) {
             throw e
@@ -274,6 +341,7 @@ class AppStore(
     }
 
     suspend fun disconnectBambuddy() {
+        stopLiveEventStream()
         bambuddyConfigStore.clear()
         resetServerCaches()
         loadMockData()
@@ -428,6 +496,13 @@ class AppStore(
                     obico = obico,
                     assignmentsByPrinterSlot = assignmentsByPrinterSlot,
                 )
+            }
+
+            synchronized(liveStateLock) {
+                cachedPrinterDtos = printerDtos.associateBy { it.id }
+                cachedPrinterExtras = extrasByPrinterId
+                cachedObico = obico
+                cachedAssignmentsByPrinterSlot = assignmentsByPrinterSlot
             }
 
             val allSpools = spoolDtos.orEmpty().map { dto ->
@@ -1664,14 +1739,213 @@ class AppStore(
         }
     }
 
-    private suspend fun resetServerCaches() = cacheMutex.withLock {
-        serverCacheKey = null
-        colorCatalog = emptyMap()
-        locationNames = emptyMap()
-        lowStockThreshold = 20.0
-        coverJobKeys = emptyMap()
-        missingArchiveCovers.clear()
-        missingQueueThumbs.clear()
+    private fun startLiveEventStream(scope: CoroutineScope) {
+        val cfg = bambuddyConfigStore.state.value
+        val baseUrl = cfg.normalizedServerUrl ?: run {
+            stopLiveEventStream()
+            return
+        }
+        val apiKey = cfg.apiKey.trim().takeIf { it.isNotEmpty() } ?: run {
+            stopLiveEventStream()
+            return
+        }
+        if (_state.value.isShowingDemoData) {
+            stopLiveEventStream()
+            return
+        }
+
+        val serverKey = "$baseUrl|$apiKey"
+        synchronized(liveStateLock) {
+            if (liveStream != null && liveStreamServerKey == serverKey) return
+        }
+
+        stopLiveEventStream()
+
+        val stream = eventStreamFactory(
+            baseUrl,
+            { currentClient()?.webSocketToken() },
+            { event -> handleLiveEvent(event, scope) },
+        )
+        val stateJob = scope.launch {
+            stream.state.collect { streamState ->
+                _state.update { it.copy(liveStreamState = streamState) }
+            }
+        }
+
+        synchronized(liveStateLock) {
+            liveStream = stream
+            liveStreamStateJob = stateJob
+            liveStreamServerKey = serverKey
+        }
+        stream.start(scope)
+    }
+
+    private fun stopLiveEventStream() {
+        val streamToStop: BambuddyEventStream?
+        val stateJobToCancel: Job?
+        val jobsToCancel: List<Job>
+        synchronized(liveStateLock) {
+            streamToStop = liveStream
+            liveStream = null
+            liveStreamServerKey = null
+            stateJobToCancel = liveStreamStateJob
+            liveStreamStateJob = null
+            jobsToCancel = buildList {
+                debouncedRefreshJob?.let(::add)
+                debouncedPrintsJob?.let(::add)
+                addAll(coverUpdateJobs.values)
+            }
+            debouncedRefreshJob = null
+            debouncedPrintsJob = null
+            coverUpdateJobs.clear()
+        }
+        jobsToCancel.forEach { it.cancel() }
+        stateJobToCancel?.cancel()
+        streamToStop?.stop()
+        _state.update { it.copy(liveStreamState = BambuddyEventStream.State.Idle) }
+    }
+
+    private suspend fun handleLiveEvent(event: BambuddyWsEvent, scope: CoroutineScope) {
+        when (event) {
+            is BambuddyWsEvent.PrinterStatus -> applyLivePrinterStatus(
+                printerId = event.printerId,
+                statusDto = event.status,
+                scope = scope,
+            )
+
+            is BambuddyWsEvent.PrintStart,
+            is BambuddyWsEvent.PrintComplete,
+            is BambuddyWsEvent.ArchiveChanged,
+            -> {
+                if (_state.value.hasLoadedPrints) {
+                    scheduleDebouncedPrintsRefresh(scope)
+                }
+            }
+
+            BambuddyWsEvent.InventoryChanged -> scheduleDebouncedFullRefresh(scope)
+            BambuddyWsEvent.Pong,
+            is BambuddyWsEvent.Other,
+            -> Unit
+        }
+    }
+
+    private fun applyLivePrinterStatus(
+        printerId: Int,
+        statusDto: BambuddyStatusDto,
+        scope: CoroutineScope,
+    ) {
+        val dto: BambuddyPrinterDto?
+        val mergedExtras: PrinterExtras?
+        val obico: BambuddyObicoStatusDto?
+        val assignments: Map<String, BambuddyAssignmentDto>
+        synchronized(liveStateLock) {
+            dto = cachedPrinterDtos[printerId]
+            if (dto == null) {
+                mergedExtras = null
+                obico = null
+                assignments = emptyMap()
+            } else {
+                val previousExtras = cachedPrinterExtras[printerId] ?: PrinterExtras()
+                mergedExtras = previousExtras.copy(status = statusDto)
+                cachedPrinterExtras = cachedPrinterExtras + (printerId to mergedExtras)
+                obico = cachedObico
+                assignments = cachedAssignmentsByPrinterSlot
+            }
+        }
+        if (dto == null || mergedExtras == null) {
+            scheduleDebouncedFullRefresh(scope)
+            return
+        }
+
+        val updatedPrinter = BambuddyMapper.mapPrinter(
+            dto = dto,
+            extras = mergedExtras,
+            obico = obico,
+            assignmentsByPrinterSlot = assignments,
+        )
+        val previousPrinter = _state.value.printers.firstOrNull { it.id == updatedPrinter.id }
+        _state.update { current ->
+            val exists = current.printers.any { it.id == updatedPrinter.id }
+            val nextPrinters = if (exists) {
+                current.printers.map { if (it.id == updatedPrinter.id) updatedPrinter else it }
+            } else {
+                current.printers + updatedPrinter
+            }
+            val nextCovers = if (updatedPrinter.jobFileName == null && current.coverImages.containsKey(updatedPrinter.id)) {
+                current.coverImages - updatedPrinter.id
+            } else {
+                current.coverImages
+            }
+            current.copy(
+                printers = nextPrinters,
+                coverImages = nextCovers,
+                lastRefreshedAt = Instant.now(),
+            )
+        }
+
+        val jobChanged = previousPrinter?.jobFileName != updatedPrinter.jobFileName
+        val jobName = updatedPrinter.jobFileName
+        if (jobName == null) {
+            synchronized(liveStateLock) {
+                coverUpdateJobs.remove(updatedPrinter.id)?.cancel()
+            }
+            coverJobKeys = coverJobKeys - updatedPrinter.id
+        } else if (jobChanged || !_state.value.coverImages.containsKey(updatedPrinter.id)) {
+            val relayConfig = relayConfigStore.state.value.config
+            val cacheKey = "${updatedPrinter.id}|$jobName|${relayConfig?.url.orEmpty()}"
+            if (coverJobKeys[updatedPrinter.id] != cacheKey) {
+                val client = currentClient() ?: return
+                val job = scope.launch {
+                    val bytes = fetchCoverBytes(updatedPrinter, client, relayConfig)
+                    if (bytes != null) {
+                        coverJobKeys = coverJobKeys + (updatedPrinter.id to cacheKey)
+                        _state.update { it.copy(coverImages = it.coverImages + (updatedPrinter.id to bytes)) }
+                    }
+                }
+                synchronized(liveStateLock) {
+                    coverUpdateJobs.remove(updatedPrinter.id)?.cancel()
+                    coverUpdateJobs[updatedPrinter.id] = job
+                }
+            }
+        }
+    }
+
+    private fun scheduleDebouncedFullRefresh(scope: CoroutineScope) {
+        synchronized(liveStateLock) {
+            debouncedRefreshJob?.cancel()
+            debouncedRefreshJob = scope.launch {
+                delay(1_500L)
+                refresh()
+            }
+        }
+    }
+
+    private fun scheduleDebouncedPrintsRefresh(scope: CoroutineScope) {
+        synchronized(liveStateLock) {
+            debouncedPrintsJob?.cancel()
+            debouncedPrintsJob = scope.launch {
+                delay(1_000L)
+                loadPrints()
+            }
+        }
+    }
+
+    private suspend fun resetServerCaches() {
+        cacheMutex.withLock {
+            serverCacheKey = null
+            colorCatalog = emptyMap()
+            locationNames = emptyMap()
+            lowStockThreshold = 20.0
+            coverJobKeys = emptyMap()
+            missingArchiveCovers.clear()
+            missingQueueThumbs.clear()
+        }
+        synchronized(liveStateLock) {
+            cachedPrinterDtos = emptyMap()
+            cachedPrinterExtras = emptyMap()
+            cachedObico = null
+            cachedAssignmentsByPrinterSlot = emptyMap()
+        }
     }
 
     private fun bambuddyId(id: String): Int? =

@@ -89,8 +89,14 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         val app = application as NozzleCastApplication
         lifecycleScope.launch {
-            app.appStore.onForeground()
+            app.appStore.onForeground(app.applicationScope)
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        val app = application as NozzleCastApplication
+        app.appStore.onBackground()
     }
 
     private fun handleIntentDeepLink(intent: Intent?) {
