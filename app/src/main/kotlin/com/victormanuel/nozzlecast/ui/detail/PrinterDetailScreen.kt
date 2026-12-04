@@ -67,6 +67,9 @@ import com.victormanuel.nozzlecast.core.model.AMSUnit
 import com.victormanuel.nozzlecast.core.model.BambuddyMapper
 import com.victormanuel.nozzlecast.core.model.MaintenanceTask
 import com.victormanuel.nozzlecast.core.model.Printer
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.PrinterState
 import com.victormanuel.nozzlecast.core.network.HmsCodeLookup
 import com.victormanuel.nozzlecast.core.store.AppState
@@ -119,14 +122,14 @@ fun PrinterDetailScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.action_back),
                         )
                     }
                 },
                 title = {
                     Column {
                         Text(
-                            text = printer?.name ?: "Printer",
+                            text = printer?.name ?: stringResource(R.string.printer_fallback_name),
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -148,7 +151,7 @@ fun PrinterDetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Refresh,
-                                contentDescription = "Refresh",
+                                contentDescription = stringResource(R.string.action_refresh),
                             )
                         }
                     }
@@ -164,7 +167,7 @@ fun PrinterDetailScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Printer not found.",
+                    text = stringResource(R.string.detail_printer_not_found),
                     color = NCColor.TextSecondary,
                 )
             }
@@ -230,9 +233,9 @@ fun PrinterDetailScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        SectionEyebrow(text = "AMS & Filament")
+                        SectionEyebrow(text = stringResource(R.string.detail_ams_filament))
                         Text(
-                            text = "Tap to assign · Hold to re-read RFID",
+                            text = stringResource(R.string.detail_ams_hint),
                             fontSize = 11.sp,
                             color = NCColor.TextTertiary,
                         )
@@ -261,7 +264,7 @@ fun PrinterDetailScreen(
                 item(key = "external-trays") {
                     AmsUnitCard(
                         unit = AMSUnit(index = -1, trays = printer.externalTrays),
-                        unitTitle = "External Spool",
+                        unitTitle = stringResource(R.string.detail_external_spool),
                         activeTrayId = printer.activeTrayId,
                         spoolResolver = appStore::spoolById,
                         isExternal = true,
@@ -294,7 +297,11 @@ fun PrinterDetailScreen(
                                         fontWeight = FontWeight.SemiBold,
                                     )
                                     val sub = buildList {
-                                        add(if (plug.isOn) "Smart plug on" else "Smart plug off")
+                                        add(
+                                            stringResource(
+                                                if (plug.isOn) R.string.detail_smart_plug_on else R.string.detail_smart_plug_off,
+                                            ),
+                                        )
                                         plug.watts?.let { add("${it.roundToInt()} W") }
                                     }.joinToString(" · ")
                                     Text(
@@ -363,8 +370,8 @@ fun PrinterDetailScreen(
     if (showStopConfirm && printer != null) {
         AlertDialog(
             onDismissRequest = { showStopConfirm = false },
-            title = { Text("Stop Print?") },
-            text = { Text("This will cancel the current print on ${printer.name} and cannot be undone.") },
+            title = { Text(stringResource(R.string.detail_stop_print_title)) },
+            text = { Text(stringResource(R.string.detail_stop_print_message, printer.name)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -372,12 +379,12 @@ fun PrinterDetailScreen(
                         scope.launch { appStore.stopPrinter(printer.id) }
                     },
                 ) {
-                    Text("Stop Print", color = NCColor.Destructive)
+                    Text(stringResource(R.string.detail_stop_print_confirm), color = NCColor.Destructive)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showStopConfirm = false }) {
-                    Text("Keep Printing", color = NCColor.TextSecondary)
+                    Text(stringResource(R.string.detail_keep_printing), color = NCColor.TextSecondary)
                 }
             },
             containerColor = NCColor.SheetBackground,
@@ -391,8 +398,8 @@ fun PrinterDetailScreen(
         val unitName = printer.amsUnitName(currentReread.amsIndex) ?: AMSUnit.fallbackName(currentReread.amsIndex)
         AlertDialog(
             onDismissRequest = { rereadSlot = null },
-            title = { Text("Re-read RFID?") },
-            text = { Text("Ask ${printer.name} to re-read the RFID tag in $unitName · Slot ${currentReread.trayIndex + 1}.") },
+            title = { Text(stringResource(R.string.detail_reread_rfid_title)) },
+            text = { Text(stringResource(R.string.detail_reread_rfid_message, printer.name, unitName, currentReread.trayIndex + 1)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -401,12 +408,12 @@ fun PrinterDetailScreen(
                         scope.launch { appStore.rereadRfid(printer.id, slot.amsIndex, slot.trayIndex) }
                     },
                 ) {
-                    Text("Re-read RFID", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.detail_reread_rfid_confirm), color = NCColor.AccentLight)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { rereadSlot = null }) {
-                    Text("Cancel", color = NCColor.TextSecondary)
+                    Text(stringResource(R.string.action_cancel), color = NCColor.TextSecondary)
                 }
             },
             containerColor = NCColor.SheetBackground,
@@ -419,8 +426,8 @@ fun PrinterDetailScreen(
     if (currentMaint != null && printer != null) {
         AlertDialog(
             onDismissRequest = { pendingMaintenance = null },
-            title = { Text("Mark Maintenance Done?") },
-            text = { Text("Record \"${currentMaint.name}\" as completed now on ${printer.name} and reset its interval.") },
+            title = { Text(stringResource(R.string.detail_mark_maintenance_title)) },
+            text = { Text(stringResource(R.string.detail_mark_maintenance_message, currentMaint.name, printer.name)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -429,12 +436,12 @@ fun PrinterDetailScreen(
                         scope.launch { appStore.performMaintenance(printer.id, task.id) }
                     },
                 ) {
-                    Text("Mark Done", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.detail_mark_maintenance_confirm), color = NCColor.AccentLight)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingMaintenance = null }) {
-                    Text("Cancel", color = NCColor.TextSecondary)
+                    Text(stringResource(R.string.action_cancel), color = NCColor.TextSecondary)
                 }
             },
             containerColor = NCColor.SheetBackground,
@@ -508,7 +515,7 @@ private fun HeroCard(
             )
             Spacer(modifier = Modifier.size(8.dp))
             Text(
-                text = if (isDemoMode) "Live Camera (Demo Unavailable)" else "Live Camera",
+                text = stringResource(if (isDemoMode) R.string.detail_live_camera_demo_unavailable else R.string.detail_live_camera),
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -533,7 +540,7 @@ private fun ControlsCard(
     val firmwareEnabled = !printer.lacksDeveloperMode
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        SectionEyebrow(text = "Controls")
+        SectionEyebrow(text = stringResource(R.string.detail_controls))
         Spacer(modifier = Modifier.height(10.dp))
 
         FlowRow(
@@ -545,7 +552,7 @@ private fun ControlsCard(
                 OutlinedButton(onClick = onPause, enabled = firmwareEnabled) {
                     Icon(Icons.Filled.Pause, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.size(6.dp))
-                    Text("Pause")
+                    Text(stringResource(R.string.detail_pause))
                 }
             } else if (printer.state == PrinterState.PAUSED) {
                 Button(
@@ -555,7 +562,7 @@ private fun ControlsCard(
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.size(6.dp))
-                    Text("Resume")
+                    Text(stringResource(R.string.detail_resume))
                 }
             }
 
@@ -567,7 +574,7 @@ private fun ControlsCard(
                 ) {
                     Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.size(6.dp))
-                    Text("Stop")
+                    Text(stringResource(R.string.detail_stop))
                 }
             }
 
@@ -578,7 +585,7 @@ private fun ControlsCard(
                 ) {
                     Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.size(6.dp))
-                    Text("Plate Cleared")
+                    Text(stringResource(R.string.detail_plate_cleared))
                 }
             }
 
@@ -586,7 +593,7 @@ private fun ControlsCard(
                 OutlinedButton(onClick = onHomeAxes, enabled = firmwareEnabled) {
                     Icon(Icons.Filled.Home, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.size(6.dp))
-                    Text("Home Axes")
+                    Text(stringResource(R.string.detail_home_axes))
                 }
             }
         }
@@ -611,7 +618,7 @@ private fun ControlsCard(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = "Chamber Light",
+                    text = stringResource(R.string.detail_chamber_light),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = NCColor.TextPrimary,
@@ -632,11 +639,11 @@ private fun ControlsCard(
 @Composable
 private fun ActiveJobCard(printer: Printer) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        SectionEyebrow(text = "Current Print")
+        SectionEyebrow(text = stringResource(R.string.detail_current_print))
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = BambuddyMapper.printDisplayName(printer.jobFileName) ?: "Active print",
+            text = BambuddyMapper.printDisplayName(printer.jobFileName) ?: stringResource(R.string.detail_active_print_fallback),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = NCColor.TextPrimary,
@@ -672,16 +679,18 @@ private fun ActiveJobCard(printer: Printer) {
                     fontWeight = FontWeight.Bold,
                     color = NCColor.TextPrimary,
                 )
-                if (printer.currentLayer != null && printer.totalLayers != null) {
+                val currentLayer = printer.currentLayer
+                val totalLayers = printer.totalLayers
+                if (currentLayer != null && totalLayers != null) {
                     Text(
-                        text = "Layer ${printer.currentLayer} / ${printer.totalLayers}",
+                        text = stringResource(R.string.detail_layer_counter, currentLayer, totalLayers),
                         fontSize = 13.sp,
                         color = NCColor.TextSecondary,
                     )
                 }
                 printer.etaDescription?.let { eta ->
                     Text(
-                        text = "$eta left",
+                        text = stringResource(R.string.detail_time_left, eta),
                         fontSize = 13.sp,
                         color = NCColor.TextSecondary,
                     )
@@ -692,7 +701,7 @@ private fun ActiveJobCard(printer: Printer) {
         if (printer.lacksDeveloperMode) {
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = "Developer LAN mode is off — printer control commands are refused by firmware.",
+                text = stringResource(R.string.detail_dev_lan_controls_warning),
                 fontSize = 12.sp,
                 color = NCColor.StatusWarning,
             )
@@ -726,7 +735,7 @@ private fun AlertsAndAiCard(
                     )
                     Column {
                         Text(
-                            text = "${printer.hmsErrors.size} HMS alert${if (printer.hmsErrors.size == 1) "" else "s"}",
+                            text = pluralStringResource(R.plurals.detail_hms_alert_count, printer.hmsErrors.size, printer.hmsErrors.size),
                             fontWeight = FontWeight.SemiBold,
                             color = worstColor,
                         )
@@ -740,7 +749,7 @@ private fun AlertsAndAiCard(
                     }
                 }
                 TextButton(onClick = onOpenHms) {
-                    Text("Inspect", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.detail_inspect), color = NCColor.AccentLight)
                 }
             }
         }
@@ -769,19 +778,19 @@ private fun AlertsAndAiCard(
                     )
                     Column {
                         Text(
-                            text = "AI Failure Detection",
+                            text = stringResource(R.string.detail_ai_failure_detection),
                             fontWeight = FontWeight.SemiBold,
                             color = NCColor.TextPrimary,
                         )
                         Text(
-                            text = if (printer.aiMonitoringActive) "Monitoring active print" else "Idle",
+                            text = stringResource(if (printer.aiMonitoringActive) R.string.detail_ai_monitoring_active else R.string.ai_status_idle),
                             fontSize = 12.sp,
                             color = if (printer.aiMonitoringActive) NCColor.StatusPrinting else NCColor.TextSecondary,
                         )
                     }
                 }
                 TextButton(onClick = onOpenAi) {
-                    Text("Details", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.detail_details), color = NCColor.AccentLight)
                 }
             }
         }
@@ -791,7 +800,7 @@ private fun AlertsAndAiCard(
 @Composable
 private fun TempsAndFansCard(printer: Printer) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        SectionEyebrow(text = "Temperatures & Fans")
+        SectionEyebrow(text = stringResource(R.string.detail_temperatures_fans))
         Spacer(modifier = Modifier.height(10.dp))
 
         Row(
@@ -799,28 +808,28 @@ private fun TempsAndFansCard(printer: Printer) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             MetricWell(
-                label = if (printer.rightNozzle != null) "Left Nozzle" else "Nozzle",
+                label = stringResource(if (printer.rightNozzle != null) R.string.detail_left_nozzle else R.string.detail_nozzle),
                 value = "${printer.nozzle.current}°C",
                 target = printer.nozzle.target?.let { "/ $it°" },
                 modifier = Modifier.weight(1f),
             )
             printer.rightNozzle?.let { right ->
                 MetricWell(
-                    label = "Right Nozzle",
+                    label = stringResource(R.string.detail_right_nozzle),
                     value = "${right.current}°C",
                     target = right.target?.let { "/ $it°" },
                     modifier = Modifier.weight(1f),
                 )
             }
             MetricWell(
-                label = "Bed",
+                label = stringResource(R.string.detail_bed),
                 value = "${printer.bed.current}°C",
                 target = printer.bed.target?.let { "/ $it°" },
                 modifier = Modifier.weight(1f),
             )
             printer.chamber?.let { chamber ->
                 MetricWell(
-                    label = "Chamber",
+                    label = stringResource(R.string.detail_chamber),
                     value = "${chamber.current}°C",
                     target = null,
                     modifier = Modifier.weight(1f),
@@ -829,11 +838,11 @@ private fun TempsAndFansCard(printer: Printer) {
         }
 
         val fanItems = buildList {
-            printer.fanSpeeds.partCooling?.let { add("Part $it%") }
-            printer.fanSpeeds.auxiliary?.let { add("Aux $it%") }
-            printer.fanSpeeds.chamber?.let { add("Chamber $it%") }
-            add(if (printer.lightOn) "Light On" else "Light Off")
-            if (printer.doorOpen) add("Door Open")
+            printer.fanSpeeds.partCooling?.let { add(stringResource(R.string.detail_fan_part, it)) }
+            printer.fanSpeeds.auxiliary?.let { add(stringResource(R.string.detail_fan_aux, it)) }
+            printer.fanSpeeds.chamber?.let { add(stringResource(R.string.detail_fan_chamber, it)) }
+            add(stringResource(if (printer.lightOn) R.string.detail_light_on else R.string.detail_light_off))
+            if (printer.doorOpen) add(stringResource(R.string.detail_door_open))
         }
         if (fanItems.isNotEmpty()) {
             Spacer(modifier = Modifier.height(10.dp))
@@ -904,11 +913,11 @@ private fun MaintenanceCard(
                     tint = NCColor.TextSecondary,
                     modifier = Modifier.size(16.dp),
                 )
-                SectionEyebrow(text = "Maintenance")
+                SectionEyebrow(text = stringResource(R.string.detail_maintenance))
             }
             printer.totalPrintHours?.let { hours ->
                 Text(
-                    text = String.format(Locale.US, "%.0f print hrs", hours),
+                    text = stringResource(R.string.detail_print_hours, hours),
                     fontSize = 12.sp,
                     color = NCColor.TextSecondary,
                 )
@@ -932,14 +941,15 @@ private fun MaintenanceCard(
                                 color = NCColor.TextPrimary,
                                 modifier = Modifier.weight(1f),
                             )
-                            val unit = when (task.interval) {
-                                is MaintenanceTask.Interval.Days -> "d"
-                                is MaintenanceTask.Interval.PrintHours -> "h"
-                            }
                             val statusText = if (task.isDue) {
-                                "Due"
+                                stringResource(R.string.detail_maint_due)
                             } else {
-                                "${task.remaining.roundToInt()}$unit left"
+                                when (task.interval) {
+                                    is MaintenanceTask.Interval.Days ->
+                                        stringResource(R.string.detail_maint_days_left, task.remaining.roundToInt())
+                                    is MaintenanceTask.Interval.PrintHours ->
+                                        stringResource(R.string.detail_maint_hours_left, task.remaining.roundToInt())
+                                }
                             }
                             Text(
                                 text = statusText,
@@ -957,7 +967,7 @@ private fun MaintenanceCard(
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                             ) {
                                 Text(
-                                    text = "Done",
+                                    text = stringResource(R.string.action_done),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = NCColor.AccentLight,
@@ -986,7 +996,7 @@ private fun MaintenanceCard(
                                 contentPadding = PaddingValues(0.dp),
                             ) {
                                 Text(
-                                    text = "Maintenance guide",
+                                    text = stringResource(R.string.detail_maintenance_guide),
                                     fontSize = 11.5.sp,
                                     color = NCColor.AccentLight,
                                 )

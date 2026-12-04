@@ -33,11 +33,14 @@ import com.victormanuel.nozzlecast.core.network.RelayCoverClient
 import com.victormanuel.nozzlecast.core.network.ShoppingListItemCreateBody
 import com.victormanuel.nozzlecast.core.network.SpoolCreateExtras
 import com.victormanuel.nozzlecast.core.network.TagLinkOrigin
+import com.victormanuel.nozzlecast.core.network.WebPushCrypto
 import com.victormanuel.nozzlecast.core.storage.AlertPersistence
 import com.victormanuel.nozzlecast.core.storage.BambuddyConfigStore
 import com.victormanuel.nozzlecast.core.storage.InMemoryAlertPersistence
+import com.victormanuel.nozzlecast.core.storage.InMemoryCredentialStore
 import com.victormanuel.nozzlecast.core.storage.RelayConfig
 import com.victormanuel.nozzlecast.core.storage.RelayConfigStore
+import com.victormanuel.nozzlecast.core.storage.WebPushKeyStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -104,6 +107,7 @@ data class AppState(
     val alertFeedLastCheckedAt: Instant? = null,
     val unifiedPushEndpoint: String? = null,
     val unifiedPushDistributor: String? = null,
+    val unifiedPushEncrypted: Boolean = false,
     val liveStreamState: BambuddyEventStream.State = BambuddyEventStream.State.Idle,
     val actionError: String? = null,
 )
@@ -122,6 +126,7 @@ class AppStore(
         relayAlertClient = relayAlertClient,
         relayCoverClient = relayCoverClient,
     ),
+    private val webPushKeyStore: WebPushKeyStore = WebPushKeyStore(InMemoryCredentialStore()),
     private val eventStreamFactory: (
         baseUrl: String,
         fetchToken: suspend () -> String?,
@@ -181,7 +186,12 @@ class AppStore(
                 unreadAlertCount = persistedAlerts.history.count { entry -> !entry.isRead },
                 unifiedPushEndpoint = persistedAlerts.unifiedPushEndpoint,
                 unifiedPushDistributor = persistedAlerts.unifiedPushDistributor,
+                unifiedPushEncrypted = persistedAlerts.unifiedPushEncrypted,
             )
+        }
+
+        if (persistedAlerts.unifiedPushEndpoint != null && !persistedAlerts.unifiedPushEncrypted) {
+            upgradeUnifiedPushEncryptionIfNeeded()
         }
 
         if (bambuddy.isConfigured) {
@@ -223,6 +233,9 @@ class AppStore(
         if (bambuddy.isConfigured) {
             val activeScope = synchronized(liveStateLock) { liveStreamScope }
             activeScope?.let { startLiveEventStream(it) }
+        }
+        if (_state.value.unifiedPushEndpoint != null && !_state.value.unifiedPushEncrypted) {
+            upgradeUnifiedPushEncryptionIfNeeded()
         }
     }
 
@@ -352,6 +365,9 @@ class AppStore(
             val saved = relayConfigStore.save(urlString, authSecret)
             _state.update { it.copy(relayConfigured = true) }
             refreshRelayStatus(saved)
+            if (_state.value.unifiedPushEndpoint != null && !_state.value.unifiedPushEncrypted) {
+                upgradeUnifiedPushEncryptionIfNeeded()
+            }
             if (bambuddyConfigStore.state.value.isConfigured) {
                 refresh()
             }
@@ -1661,6 +1677,17 @@ class AppStore(
 
     suspend fun loadAlertPhoto(entryId: String): ByteArray? = alertSyncEngine.loadPhoto(entryId)
 
+    suspend fun handleIncomingPushBytes(rawBytes: ByteArray): AlertSyncEngine.PushHandleResult {
+        if (WebPushCrypto.looksLikePlaintextJson(rawBytes)) {
+            return handleIncomingPush(rawBytes.toString(Charsets.UTF_8))
+        }
+        val keyPair = webPushKeyStore.currentKeyPair() ?: return AlertSyncEngine.PushHandleResult.Ignored
+        val decrypted = runCatching {
+            WebPushCrypto.decryptAes128Gcm(rawBytes, keyPair)
+        }.getOrNull() ?: return AlertSyncEngine.PushHandleResult.Ignored
+        return handleIncomingPush(decrypted.toString(Charsets.UTF_8))
+    }
+
     suspend fun handleIncomingPush(rawJson: String): AlertSyncEngine.PushHandleResult {
         val relayConfig = relayConfigStore.state.value.config
         val result = alertSyncEngine.handlePushPayload(rawJson, relayConfig)
@@ -1672,15 +1699,54 @@ class AppStore(
     }
 
     suspend fun onUnifiedPushEndpoint(endpoint: String, distributor: String?): Boolean {
-        val feedState = alertSyncEngine.setUnifiedPushRegistration(endpoint, distributor)
-        applyAlertFeedState(feedState)
-        val deviceKey = feedState.deviceKey ?: return false
+        val keys = webPushKeyStore.getOrCreateKeyPair()
+        val initialState = alertSyncEngine.setUnifiedPushRegistration(
+            endpoint = endpoint,
+            distributor = distributor,
+            encrypted = false,
+        )
+        applyAlertFeedState(initialState)
+        val deviceKey = initialState.deviceKey ?: return false
         val relayConfig = relayConfigStore.state.value.config ?: return false
-        return relayAlertClient.registerUnifiedPush(
+        val registered = relayAlertClient.registerUnifiedPush(
             config = relayConfig,
             endpoint = endpoint,
             deviceKey = deviceKey,
+            p256dh = keys?.p256dhBase64Url,
+            auth = keys?.authBase64Url,
         )
+        if (registered && keys != null) {
+            val encryptedState = alertSyncEngine.setUnifiedPushRegistration(
+                endpoint = endpoint,
+                distributor = distributor,
+                encrypted = true,
+            )
+            applyAlertFeedState(encryptedState)
+        }
+        return registered
+    }
+
+    private suspend fun upgradeUnifiedPushEncryptionIfNeeded() {
+        val currentFeed = alertSyncEngine.currentState()
+        val endpoint = currentFeed.unifiedPushEndpoint ?: return
+        val deviceKey = currentFeed.deviceKey ?: return
+        val relayConfig = relayConfigStore.state.value.config ?: return
+        val keys = webPushKeyStore.getOrCreateKeyPair() ?: return
+        val registered = relayAlertClient.registerUnifiedPush(
+            config = relayConfig,
+            endpoint = endpoint,
+            deviceKey = deviceKey,
+            p256dh = keys.p256dhBase64Url,
+            auth = keys.authBase64Url,
+        )
+        if (registered) {
+            val updated = alertSyncEngine.setUnifiedPushRegistration(
+                endpoint = endpoint,
+                distributor = currentFeed.unifiedPushDistributor,
+                encrypted = true,
+            )
+            applyAlertFeedState(updated)
+        }
     }
 
     suspend fun onUnifiedPushUnregistered() {
@@ -1690,7 +1756,11 @@ class AppStore(
         if (relayConfig != null && !deviceKey.isNullOrBlank()) {
             relayAlertClient.unregisterUnifiedPush(relayConfig, deviceKey)
         }
-        val next = alertSyncEngine.setUnifiedPushRegistration(endpoint = null, distributor = null)
+        val next = alertSyncEngine.setUnifiedPushRegistration(
+            endpoint = null,
+            distributor = null,
+            encrypted = false,
+        )
         applyAlertFeedState(next)
     }
 
@@ -1725,6 +1795,7 @@ class AppStore(
                 unreadAlertCount = feedState.history.count { !it.isRead },
                 unifiedPushEndpoint = feedState.unifiedPushEndpoint,
                 unifiedPushDistributor = feedState.unifiedPushDistributor,
+                unifiedPushEncrypted = feedState.unifiedPushEncrypted,
             )
         }
     }

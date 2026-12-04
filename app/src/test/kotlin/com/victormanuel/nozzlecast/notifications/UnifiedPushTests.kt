@@ -166,4 +166,46 @@ class UnifiedPushTests {
         }
         assertFalse(app.notificationHelper.hasActiveLivePrint("vic-h2c"))
     }
+
+    @Test
+    fun `UnifiedPushReceiver decrypts RFC 8291 binary bytesMessage alert using stored WebPushKeyStore keys`() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<TestNozzleCastApplication>()
+        Shadows.shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val notificationManager = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val keyPair = app.webPushKeyStore.getOrCreateKeyPair()
+            ?: error("Expected WebPushKeyStore to create and persist keypair")
+        val payload = """
+            {"type":"alert","id":"up-e2e-alert-1","title":"Nozzle Clog Detected","body":"Extruder stalled on layer 18","printerName":"Vic H2C","timeSensitive":true}
+        """.trimIndent().toByteArray(Charsets.UTF_8)
+        val ciphertext = com.victormanuel.nozzlecast.core.network.WebPushCrypto.encryptAes128Gcm(
+            plaintext = payload,
+            recipientP256dhBase64Url = keyPair.p256dhBase64Url,
+            recipientAuthBase64Url = keyPair.authBase64Url,
+        )
+
+        val receiver = UnifiedPushReceiver()
+        receiver.onReceive(
+            app,
+            Intent("org.unifiedpush.android.connector.MESSAGE").apply {
+                putExtra("bytesMessage", ciphertext)
+            },
+        )
+
+        withTimeout(5_000) {
+            while (
+                app.appStore.state.value.alertHistory.none { it.id == "up-e2e-alert-1" } ||
+                Shadows.shadowOf(notificationManager).allNotifications.none {
+                    it.extras.getString(Notification.EXTRA_TITLE) == "Nozzle Clog Detected"
+                }
+            ) {
+                Shadows.shadowOf(Looper.getMainLooper()).idle()
+                delay(20)
+            }
+        }
+        assertEquals(
+            "Extruder stalled on layer 18",
+            app.appStore.state.value.alertHistory.first { it.id == "up-e2e-alert-1" }.body,
+        )
+    }
 }

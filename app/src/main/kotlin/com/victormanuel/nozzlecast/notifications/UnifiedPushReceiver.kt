@@ -33,10 +33,13 @@ class UnifiedPushReceiver : BroadcastReceiver() {
 
                     ACTION_MESSAGE -> {
                         val rawBytes = intent.getByteArrayExtra(EXTRA_BYTES_MESSAGE)
-                        val rawPayload = rawBytes?.toString(Charsets.UTF_8)
-                            ?: intent.getStringExtra(EXTRA_MESSAGE)
-                            ?: return@launch
-                        when (val handled = app.appStore.handleIncomingPush(rawPayload)) {
+                        val handled = if (rawBytes != null) {
+                            app.appStore.handleIncomingPushBytes(rawBytes)
+                        } else {
+                            val rawPayload = intent.getStringExtra(EXTRA_MESSAGE) ?: return@launch
+                            app.appStore.handleIncomingPush(rawPayload)
+                        }
+                        when (handled) {
                             is AlertSyncEngine.PushHandleResult.Alert -> {
                                 app.notificationHelper.postAlerts(
                                     alerts = listOf(handled.entry),

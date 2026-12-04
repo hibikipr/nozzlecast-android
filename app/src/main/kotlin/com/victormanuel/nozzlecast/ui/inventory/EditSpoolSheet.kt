@@ -31,10 +31,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.FilamentMaterial
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.model.SpoolUsageRecord
@@ -100,7 +102,7 @@ fun EditSpoolSheet(
                     size = 28.dp,
                 )
                 Text(
-                    text = if (existingSpool == null) "Add Spool" else "Edit Spool",
+                    text = stringResource(if (existingSpool == null) R.string.edit_spool_add_title else R.string.edit_spool_edit_title),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -126,7 +128,7 @@ fun EditSpoolSheet(
             OutlinedTextField(
                 value = material,
                 onValueChange = { material = it },
-                label = { Text("Material") },
+                label = { Text(stringResource(R.string.edit_spool_material_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -134,7 +136,7 @@ fun EditSpoolSheet(
             OutlinedTextField(
                 value = subtype,
                 onValueChange = { subtype = it },
-                label = { Text("Profile / Subtype (e.g. Basic, Matte)") },
+                label = { Text(stringResource(R.string.edit_spool_subtype_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -146,14 +148,14 @@ fun EditSpoolSheet(
                 OutlinedTextField(
                     value = colorName,
                     onValueChange = { colorName = it },
-                    label = { Text("Color Name") },
+                    label = { Text(stringResource(R.string.edit_spool_color_name_label)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
                 OutlinedTextField(
                     value = colorHex,
                     onValueChange = { colorHex = it },
-                    label = { Text("Hex") },
+                    label = { Text(stringResource(R.string.edit_spool_hex_label)) },
                     singleLine = true,
                     modifier = Modifier.weight(0.7f),
                 )
@@ -166,14 +168,14 @@ fun EditSpoolSheet(
                 OutlinedTextField(
                     value = brand,
                     onValueChange = { brand = it },
-                    label = { Text("Brand") },
+                    label = { Text(stringResource(R.string.edit_spool_brand_label)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
                 OutlinedTextField(
                     value = netWeightText,
                     onValueChange = { netWeightText = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("Net Weight (g)") },
+                    label = { Text(stringResource(R.string.edit_spool_net_weight_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(0.8f),
@@ -187,7 +189,7 @@ fun EditSpoolSheet(
                 OutlinedTextField(
                     value = tempMinText,
                     onValueChange = { tempMinText = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("Min °C") },
+                    label = { Text(stringResource(R.string.edit_spool_min_temp_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f),
@@ -195,7 +197,7 @@ fun EditSpoolSheet(
                 OutlinedTextField(
                     value = tempMaxText,
                     onValueChange = { tempMaxText = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("Max °C") },
+                    label = { Text(stringResource(R.string.edit_spool_max_temp_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f),
@@ -204,7 +206,7 @@ fun EditSpoolSheet(
                     OutlinedTextField(
                         value = costText,
                         onValueChange = { costText = it },
-                        label = { Text("$/kg") },
+                        label = { Text(stringResource(R.string.edit_spool_cost_label)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f),
@@ -216,7 +218,7 @@ fun EditSpoolSheet(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("Notes") },
+                    label = { Text(stringResource(R.string.edit_spool_notes_label)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -270,7 +272,7 @@ fun EditSpoolSheet(
                 ),
             ) {
                 Text(
-                    text = if (existingSpool == null) "Add Spool" else "Save Changes",
+                    text = stringResource(if (existingSpool == null) R.string.edit_spool_add_title else R.string.edit_spool_save_changes),
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -279,7 +281,7 @@ fun EditSpoolSheet(
                 Spacer(modifier = Modifier.height(6.dp))
                 HorizontalDivider(color = NCColor.Divider)
                 Spacer(modifier = Modifier.height(6.dp))
-                SectionEyebrow(text = "Recent Usage")
+                SectionEyebrow(text = stringResource(R.string.edit_spool_recent_usage))
                 usageRecords.orEmpty().take(8).forEach { usage ->
                     Row(
                         modifier = Modifier
@@ -294,7 +296,7 @@ fun EditSpoolSheet(
                             modifier = Modifier.weight(1f),
                         )
                         Text(
-                            text = "${usage.grams.roundToInt()}g",
+                            text = stringResource(R.string.edit_spool_usage_grams, usage.grams.roundToInt()),
                             fontSize = 12.5.sp,
                             color = NCColor.TextSecondary,
                         )

@@ -388,11 +388,13 @@ class AlertSyncEngine(
     suspend fun setUnifiedPushRegistration(
         endpoint: String?,
         distributor: String?,
+        encrypted: Boolean = false,
     ): AlertFeedState = mutex.withLock {
         val state = loadOrCreateDeviceKeyLocked()
         val next = state.copy(
             unifiedPushEndpoint = endpoint,
             unifiedPushDistributor = distributor,
+            unifiedPushEncrypted = encrypted,
         )
         persistence.saveState(next)
         next

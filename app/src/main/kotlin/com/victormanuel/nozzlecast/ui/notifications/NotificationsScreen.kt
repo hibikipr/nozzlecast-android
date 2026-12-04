@@ -63,6 +63,8 @@ import com.victormanuel.nozzlecast.core.network.RelayAlertClient
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.components.GlassCard
+import androidx.compose.ui.res.stringResource
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -97,14 +99,14 @@ fun NotificationsScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.action_back),
                             tint = NCColor.TextPrimary,
                         )
                     }
                 },
                 title = {
                     Text(
-                        text = "Notifications",
+                        text = stringResource(R.string.notifications_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
@@ -112,7 +114,7 @@ fun NotificationsScreen(
                 actions = {
                     if (state.alertHistory.isNotEmpty()) {
                         TextButton(onClick = { scope.launch { appStore.clearAlertHistory() } }) {
-                            Text("Clear", color = NCColor.AccentLight)
+                            Text(stringResource(R.string.notifications_clear), color = NCColor.AccentLight)
                         }
                     }
                 },
@@ -147,13 +149,13 @@ fun NotificationsScreen(
                                     tint = NCColor.TextTertiary,
                                 )
                                 Text(
-                                    text = "Muted Alerts (${state.mutedAlerts.size})",
+                                    text = stringResource(R.string.notifications_muted_count, state.mutedAlerts.size),
                                     fontWeight = FontWeight.SemiBold,
                                     color = NCColor.TextPrimary,
                                 )
                             }
                             Text(
-                                text = "Manage",
+                                text = stringResource(R.string.notifications_manage),
                                 color = NCColor.AccentLight,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -179,13 +181,13 @@ fun NotificationsScreen(
                             )
                             Column {
                                 Text(
-                                    text = "No notifications yet.",
+                                    text = stringResource(R.string.notifications_empty_title),
                                     fontWeight = FontWeight.SemiBold,
                                     color = NCColor.TextPrimary,
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Alerts from UnifiedPush, your relay, or Bambuddy's notification log will appear here.",
+                                    text = stringResource(R.string.notifications_empty_body),
                                     fontSize = 12.5.sp,
                                     color = NCColor.TextSecondary,
                                 )
@@ -253,7 +255,7 @@ private fun AlertHistoryCard(
             thumbnail?.let { bmp ->
                 Image(
                     bitmap = bmp,
-                    contentDescription = "Alert attachment",
+                    contentDescription = stringResource(R.string.notifications_attachment_cd),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(64.dp)
@@ -326,7 +328,7 @@ private fun AlertHistoryCard(
             IconButton(onClick = onMute) {
                 Icon(
                     imageVector = Icons.Outlined.NotificationsOff,
-                    contentDescription = "Mute alerts like this",
+                    contentDescription = stringResource(R.string.notifications_mute_cd),
                     tint = NCColor.TextTertiary,
                 )
             }
@@ -356,19 +358,19 @@ private fun MutedAlertsSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Muted Alerts",
+                text = stringResource(R.string.notifications_muted_sheet_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "Alerts matching both title and message arrive silently and stay out of Notifications.",
+                text = stringResource(R.string.notifications_muted_sheet_desc),
                 fontSize = 12.5.sp,
                 color = NCColor.TextSecondary,
             )
 
             if (mutedAlerts.isEmpty()) {
                 Text(
-                    text = "No muted alerts.",
+                    text = stringResource(R.string.notifications_no_muted),
                     color = NCColor.TextTertiary,
                     modifier = Modifier.padding(vertical = 8.dp),
                 )
@@ -392,7 +394,7 @@ private fun MutedAlertsSheet(
                                 )
                             }
                             TextButton(onClick = { onUnmute(muted) }) {
-                                Text("Unmute", color = NCColor.AccentLight)
+                                Text(stringResource(R.string.notifications_unmute), color = NCColor.AccentLight)
                             }
                         }
                     }
@@ -428,7 +430,7 @@ private fun FullScreenAlertPhotoDialog(
             image?.let { bmp ->
                 Image(
                     bitmap = bmp,
-                    contentDescription = "Alert attachment full size",
+                    contentDescription = stringResource(R.string.notifications_attachment_full_cd),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
@@ -443,7 +445,7 @@ private fun FullScreenAlertPhotoDialog(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Close,
-                    contentDescription = "Close image",
+                    contentDescription = stringResource(R.string.notifications_close_image_cd),
                     tint = Color.White,
                 )
             }

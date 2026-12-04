@@ -53,7 +53,10 @@ import androidx.compose.ui.unit.sp
 import com.victormanuel.nozzlecast.core.model.AMSTray
 import com.victormanuel.nozzlecast.core.model.AMSUnit
 import com.victormanuel.nozzlecast.core.model.HMSError
+import androidx.compose.ui.res.stringResource
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.PrinterState
+import com.victormanuel.nozzlecast.ui.theme.localizedLabel
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import com.victormanuel.nozzlecast.ui.theme.accentColor
@@ -122,7 +125,7 @@ fun PrinterStatusPill(
                 .background(color),
         )
         Text(
-            text = state.label,
+            text = state.localizedLabel(),
             color = color,
             fontSize = 11.5.sp,
             fontWeight = FontWeight.SemiBold,
@@ -307,18 +310,19 @@ fun AmsUnitCard(
                     color = NCColor.TextPrimary,
                 )
                 val meta = buildList {
-                    unit.humidity?.let { add("$it% RH") }
-                    unit.temperature?.let { add("${it.toInt()}°C") }
+                    unit.humidity?.let { add(stringResource(R.string.ams_humidity_rh, it)) }
+                    unit.temperature?.let { add(stringResource(R.string.ams_temp_c, it.toInt())) }
                     if (unit.isDrying) {
+                        val dryPrefix = stringResource(R.string.ams_drying_prefix)
                         val dryLabel = buildString {
-                            append("Drying")
+                            append(dryPrefix)
                             unit.dryFilament?.let { append(" $it") }
                             unit.dryTargetTemp?.let { append(" · ${it}°C") }
                         }
                         add(dryLabel)
                     }
                     unit.feedsRightNozzle?.let { right ->
-                        add(if (right) "Right nozzle" else "Left nozzle")
+                        add(stringResource(if (right) R.string.ams_right_nozzle else R.string.ams_left_nozzle))
                     }
                 }
                 if (meta.isNotEmpty()) {
@@ -404,7 +408,7 @@ private fun AmsSlotTile(
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = material ?: if (isEmpty) "Empty" else "Loaded",
+            text = material ?: stringResource(if (isEmpty) R.string.tray_empty else R.string.tray_loaded),
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
             color = if (isEmpty) NCColor.TextTertiary else NCColor.TextPrimary,
@@ -413,7 +417,7 @@ private fun AmsSlotTile(
         )
         val sub = when {
             spool != null -> "${spool.remainingPercent}%"
-            tray.needsAssignment -> "Unassigned"
+            tray.needsAssignment -> stringResource(R.string.tray_unassigned)
             else -> slotLabel
         }
         Text(

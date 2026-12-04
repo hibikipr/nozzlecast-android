@@ -1,4 +1,432 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NozzleCast</string>
+
+    <!-- Common actions -->
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+    <string name="action_save">Save</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_back">Back</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="action_select">Select</string>
+    <string name="action_allow">Allow</string>
+    <string name="error_dialog_title">Couldn\'t Complete That</string>
+
+    <!-- Navigation tabs -->
+    <string name="nav_monitor">Monitor</string>
+    <string name="nav_prints">Prints</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_inventory">Inventory</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Core states & enums -->
+    <string name="printer_state_printing">Printing</string>
+    <string name="printer_state_paused">Paused</string>
+    <string name="printer_state_idle">Idle</string>
+    <string name="printer_state_finished">Finished</string>
+    <string name="printer_state_failed">Failed</string>
+    <string name="printer_state_offline">Offline</string>
+
+    <string name="hms_level_error">Error · stopped the print</string>
+    <string name="hms_level_warning">Warning · paused the print</string>
+    <string name="hms_level_notification">Notification</string>
+    <string name="hms_level_unknown">Unknown level</string>
+
+    <string name="print_outcome_completed">Completed</string>
+    <string name="print_outcome_failed">Failed</string>
+    <string name="print_outcome_cancelled">Cancelled</string>
+
+    <string name="shopping_status_pending">To Buy</string>
+    <string name="shopping_status_purchased">Ordered</string>
+    <string name="shopping_status_received">Received</string>
+
+    <string name="spool_location_archived">Archived</string>
+    <string name="spool_location_archived_date">Archived · %1$s</string>
+    <string name="spool_location_storage_named">In storage · %1$s</string>
+    <string name="spool_location_storage">In storage</string>
+    <string name="spool_location_ams">%1$s · %2$s · Slot %3$d</string>
+    <string name="printer_fallback_name">Printer</string>
+
+    <string name="effect_none">None</string>
+    <string name="effect_sparkle">Sparkle</string>
+    <string name="effect_wood">Wood</string>
+    <string name="effect_marble">Marble</string>
+    <string name="effect_glow">Glow</string>
+    <string name="effect_matte">Matte</string>
+    <string name="effect_silk">Silk</string>
+    <string name="effect_galaxy">Galaxy</string>
+    <string name="effect_rainbow">Rainbow</string>
+    <string name="effect_metal">Metal</string>
+    <string name="effect_translucent">Translucent</string>
+    <string name="effect_gradient">Gradient</string>
+    <string name="effect_dual_color">Dual Color</string>
+    <string name="effect_tri_color">Tri Color</string>
+    <string name="effect_multicolor">Multicolor</string>
+
+    <!-- Durations -->
+    <string name="duration_hours_minutes_left">%1$dh %2$dm left</string>
+    <string name="duration_minutes_left">%1$dm left</string>
+    <string name="duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="duration_minutes">%1$dm</string>
+
+    <!-- Notifications & channels -->
+    <string name="channel_alerts_name">Printer Alerts</string>
+    <string name="channel_alerts_desc">Print started, print completed, and status alerts from Bambuddy.</string>
+    <string name="channel_alerts_urgent_name">Urgent Printer Alerts</string>
+    <string name="channel_alerts_urgent_desc">Failures, HMS errors, AI detections, and printer offline alerts.</string>
+    <string name="channel_live_prints_name">Live Print Progress</string>
+    <string name="channel_live_prints_desc">Live progress and sliced plate cover updates while a print runs.</string>
+    <string name="notification_more_alerts_title">More printer alerts</string>
+    <plurals name="notification_more_alerts_body">
+        <item quantity="one">%1$d more alert arrived. Open NozzleCast to view.</item>
+        <item quantity="other">%1$d more alerts arrived. Open NozzleCast to view.</item>
+    </plurals>
+    <string name="notification_print_job_updated">Print job updated.</string>
+    <string name="notification_live_title">%1$s · %2$s</string>
+    <string name="notification_live_title_hms">%1$s · %2$s · %3$d HMS</string>
+    <string name="notification_layer_progress">Layer %1$d/%2$d</string>
+    <string name="notification_percent">%1$d%%</string>
+
+    <!-- Components & Monitor -->
+    <string name="ams_drying_prefix">Drying</string>
+    <string name="ams_drying_filament">Drying %1$s</string>
+    <string name="ams_drying_temp">%1$d°C</string>
+    <string name="ams_humidity_rh">%1$d%% RH</string>
+    <string name="ams_temp_c">%1$d°C</string>
+    <string name="ams_right_nozzle">Right nozzle</string>
+    <string name="ams_left_nozzle">Left nozzle</string>
+    <string name="tray_empty">Empty</string>
+    <string name="tray_loaded">Loaded</string>
+    <string name="tray_unassigned">Unassigned</string>
+    <string name="ams_fallback_name">AMS</string>
+    <string name="monitor_demo_mode">Demo mode</string>
+    <string name="monitor_live_suffix">\u0020· Live</string>
+    <string name="monitor_connecting_suffix">\u0020· Connecting…</string>
+    <string name="monitor_connected_as">Connected as %1$s%2$s</string>
+    <string name="monitor_notifications_cd">Notifications</string>
+    <string name="monitor_refresh_printers_cd">Refresh printers</string>
+    <string name="monitor_no_printers">No printers found on this server.</string>
+    <string name="monitor_demo_title">Showing sample printers</string>
+    <string name="monitor_demo_subtitle">Connect your Bambuddy server in Settings to monitor live status.</string>
+    <string name="monitor_temp_nozzle">N %1$d°</string>
+    <string name="monitor_temp_right_nozzle">/ %1$d°</string>
+    <string name="monitor_temp_bed">B %1$d°</string>
+    <string name="monitor_temp_chamber">C %1$d°</string>
+
+    <!-- Printer Detail & Sheets -->
+    <string name="detail_printer_not_found">Printer not found.</string>
+    <string name="detail_ams_filament">AMS &amp; Filament</string>
+    <string name="detail_ams_hint">Tap to assign · Hold to re-read RFID</string>
+    <string name="detail_stop_print_title">Stop Print?</string>
+    <string name="detail_stop_print_message">This will cancel the current print on %1$s and cannot be undone.</string>
+    <string name="detail_stop_print_confirm">Stop Print</string>
+    <string name="detail_keep_printing">Keep Printing</string>
+    <string name="detail_reread_rfid_title">Re-read RFID?</string>
+    <string name="detail_reread_rfid_message">Ask %1$s to re-read the RFID tag in %2$s · Slot %3$d.</string>
+    <string name="detail_reread_rfid_confirm">Re-read RFID</string>
+    <string name="detail_mark_maintenance_title">Mark Maintenance Done?</string>
+    <string name="detail_mark_maintenance_message">Record \"%1$s\" as completed now on %2$s and reset its interval.</string>
+    <string name="detail_mark_maintenance_confirm">Mark Done</string>
+    <string name="detail_live_camera_demo_unavailable">Live Camera (Demo Unavailable)</string>
+    <string name="detail_live_camera">Live Camera</string>
+    <string name="detail_controls">Controls</string>
+    <string name="detail_pause">Pause</string>
+    <string name="detail_resume">Resume</string>
+    <string name="detail_stop">Stop</string>
+    <string name="detail_plate_cleared">Plate Cleared</string>
+    <string name="detail_home_axes">Home Axes</string>
+    <string name="detail_chamber_light">Chamber Light</string>
+    <string name="detail_current_print">Current Print</string>
+    <string name="detail_active_print_fallback">Active print</string>
+    <string name="detail_layer_counter">Layer %1$d / %2$d</string>
+    <string name="detail_time_left">%1$s left</string>
+    <string name="detail_dev_lan_controls_warning">Developer LAN mode is off — printer control commands are refused by firmware.</string>
+    <plurals name="detail_hms_alert_count">
+        <item quantity="one">%1$d HMS alert</item>
+        <item quantity="other">%1$d HMS alerts</item>
+    </plurals>
+    <string name="detail_inspect">Inspect</string>
+    <string name="detail_ai_failure_detection">AI Failure Detection</string>
+    <string name="detail_ai_monitoring_active">Monitoring active print</string>
+    <string name="detail_details">Details</string>
+    <string name="detail_temperatures_fans">Temperatures &amp; Fans</string>
+    <string name="detail_left_nozzle">Left Nozzle</string>
+    <string name="detail_nozzle">Nozzle</string>
+    <string name="detail_right_nozzle">Right Nozzle</string>
+    <string name="detail_bed">Bed</string>
+    <string name="detail_chamber">Chamber</string>
+    <string name="detail_fan_part">Part %1$d%%</string>
+    <string name="detail_fan_aux">Aux %1$d%%</string>
+    <string name="detail_fan_chamber">Chamber %1$d%%</string>
+    <string name="detail_light_on">Light On</string>
+    <string name="detail_light_off">Light Off</string>
+    <string name="detail_door_open">Door Open</string>
+    <string name="detail_maintenance">Maintenance</string>
+    <string name="detail_print_hours">%1$.0f print hrs</string>
+    <string name="detail_maint_due">Due</string>
+    <string name="detail_maint_days_left">%1$dd left</string>
+    <string name="detail_maint_hours_left">%1$dh left</string>
+    <string name="detail_maintenance_guide">Maintenance guide</string>
+
+    <string name="detail_external_spool">External Spool</string>
+    <string name="detail_smart_plug_on">Smart plug on</string>
+    <string name="detail_smart_plug_off">Smart plug off</string>
+    <string name="ams_assign_slot_empty_desc">This slot is reported empty.</string>
+    <string name="ams_assign_slot_mismatch_desc">The printer reports %1$s in this slot, which doesn\'t match %2$s.</string>
+    <string name="ams_assign_slot_header">%1$s · %2$sSlot %3$d</string>
+    <string name="ams_assign_unknown_material">Unknown material</string>
+    <string name="ams_assign_unmatched_slot">%1$s · loaded on printer, not matched to inventory yet</string>
+    <string name="ams_assign_empty_slot">Empty slot — assign a spool from inventory</string>
+    <string name="ams_assign_dev_lan_warning">Developer LAN mode is off on this printer. Assigning still saves, but the printer will reject slot settings sent by your server.</string>
+    <string name="ams_assign_search_placeholder">Search spools…</string>
+    <string name="ams_assign_no_matches">No spools match \"%1$s\".</string>
+    <string name="ams_assign_mismatch_title">Material Mismatch</string>
+    <string name="ams_assign_mismatch_message">%1$s Assign %2$s (%3$s) anyway?</string>
+    <string name="ams_assign_anyway">Assign Anyway</string>
+    <string name="ams_assign_spool_weight">%1$s · %2$dg (%3$d%%)</string>
+
+    <string name="hms_sheet_title">%1$s · Alerts</string>
+    <string name="hms_view_bambu_wiki">View on Bambu Wiki</string>
+
+    <string name="ai_sheet_title">%1$s · AI Failure Detection</string>
+    <string name="ai_status_label">Status</string>
+    <string name="ai_status_monitoring">Monitoring</string>
+    <string name="ai_status_idle">Idle</string>
+    <string name="ai_desc_monitoring">This print is being watched for failures.</string>
+    <string name="ai_desc_idle">No print is being monitored right now. Monitoring starts automatically with the next print.</string>
+    <string name="ai_last_error">Last error</string>
+
+    <string name="live_camera_error">Couldn\'t start the live camera.</string>
+    <string name="live_camera_close_cd">Close live camera</string>
+
+    <!-- Prints -->
+    <string name="prints_segment_queue">Queue</string>
+    <string name="prints_segment_history">History</string>
+    <string name="prints_filter_all">All</string>
+    <string name="prints_filter_needs_verdict">Needs Verdict</string>
+    <string name="prints_filter_rejected">Rejected</string>
+    <string name="prints_filter_completed">Completed</string>
+    <string name="prints_filter_failed">Failed</string>
+    <string name="prints_refresh_cd">Refresh prints</string>
+    <string name="prints_load_error">Couldn\'t load prints: %1$s</string>
+    <string name="prints_empty_queue">Nothing queued. Jobs added to your server\'s print queue show up here.</string>
+    <string name="prints_empty_history">No matching print history.</string>
+    <string name="prints_loading_more">Loading…</string>
+    <string name="prints_load_more">Load More (%1$d/%2$d)</string>
+    <string name="prints_remove_title">Remove from Queue?</string>
+    <string name="prints_remove_message">Remove \"%1$s\" from the print queue?</string>
+    <string name="prints_filament_hold_title">Print anyway?</string>
+    <string name="prints_filament_not_loaded">%1$s will print %2$s with whatever is loaded.</string>
+    <string name="prints_filament_too_short">%1$s may run out partway through %2$s.</string>
+    <string name="prints_print_anyway">Print Anyway</string>
+    <string name="prints_keep_waiting">Keep Waiting</string>
+    <string name="prints_move_up_cd">Move up</string>
+    <string name="prints_move_down_cd">Move down</string>
+    <string name="prints_remove_from_queue_cd">Remove from queue</string>
+    <string name="prints_start">Start</string>
+    <string name="prints_verdict_good">Good</string>
+    <string name="prints_verdict_reject">Reject</string>
+    <string name="prints_status_staged">Staged · Waiting to Start</string>
+    <plurals name="prints_queued_jobs">
+        <item quantity="one">%1$d job queued</item>
+        <item quantity="other">%1$d jobs queued</item>
+    </plurals>
+    <string name="prints_summary_with_unrated">%1$s · %2$d to rate</string>
+
+    <!-- Inventory, Edit Spool, Shopping List -->
+    <string name="inventory_title">Filament</string>
+    <string name="inventory_scan_spool_cd">Scan spool</string>
+    <string name="inventory_shopping_list_cd">Shopping list</string>
+    <string name="inventory_add_spool_cd">Add spool</string>
+    <string name="inventory_search_placeholder">Search color, brand, material…</string>
+    <string name="inventory_filter_all">All</string>
+    <string name="inventory_filter_in_ams">In AMS</string>
+    <string name="inventory_filter_in_storage">In Storage</string>
+    <string name="inventory_filter_low_stock">Low Stock</string>
+    <string name="inventory_filter_archived">Archived</string>
+    <string name="inventory_empty">No spools match the current filter.</string>
+    <string name="inventory_summary_archived_filtered">%1$d of %2$d archived</string>
+    <string name="inventory_summary_archived">%1$d archived</string>
+    <string name="inventory_summary_filtered">%1$d of %2$d spools · %3$d g on hand</string>
+    <string name="inventory_summary_with_low">%1$d spools · %2$d g on hand · %3$d low</string>
+    <string name="inventory_summary_all">%1$d spools · %2$d g on hand</string>
+    <string name="inventory_delete_title">Delete Spool Permanently?</string>
+    <string name="inventory_delete_message">Delete %1$s %2$s (%3$s) permanently? This cannot be undone.</string>
+    <string name="inventory_low_badge">Low</string>
+    <string name="inventory_spool_weight">%1$dg (%2$d%%)</string>
+    <string name="inventory_edit_spool_cd">Edit spool</string>
+    <string name="inventory_add_to_shopping_cd">Add to shopping list</string>
+    <string name="inventory_restore_spool_cd">Restore spool</string>
+    <string name="inventory_archive_spool_cd">Archive spool</string>
+    <string name="inventory_delete_spool_cd">Delete spool</string>
+
+    <string name="edit_spool_add_title">Add Spool</string>
+    <string name="edit_spool_edit_title">Edit Spool</string>
+    <string name="edit_spool_material_label">Material</string>
+    <string name="edit_spool_subtype_label">Profile / Subtype (e.g. Basic, Matte)</string>
+    <string name="edit_spool_color_name_label">Color Name</string>
+    <string name="edit_spool_hex_label">Hex</string>
+    <string name="edit_spool_brand_label">Brand</string>
+    <string name="edit_spool_net_weight_label">Net Weight (g)</string>
+    <string name="edit_spool_min_temp_label">Min °C</string>
+    <string name="edit_spool_max_temp_label">Max °C</string>
+    <string name="edit_spool_cost_label">$/kg</string>
+    <string name="edit_spool_notes_label">Notes</string>
+    <string name="edit_spool_save_changes">Save Changes</string>
+    <string name="edit_spool_recent_usage">Recent Usage</string>
+    <string name="edit_spool_usage_grams">%1$dg</string>
+
+    <string name="shopping_list_title">Shopping List</string>
+    <string name="shopping_running_low">Running Low</string>
+    <string name="shopping_percent_left">%1$d%% left</string>
+    <string name="shopping_qty">Qty: %1$d</string>
+    <string name="shopping_remove_item_cd">Remove item</string>
+    <string name="shopping_empty">Nothing to buy. Tap \"Shop\" on a spool in your inventory to add it here.</string>
+
+    <!-- Scan & NFC -->
+    <string name="scan_title">Scan Spool</string>
+    <string name="scan_reset_cd">Reset</string>
+    <string name="scan_mode_barcode">Barcode</string>
+    <string name="scan_mode_label">Label</string>
+    <string name="scan_mode_nfc">NFC</string>
+    <string name="scan_mode_manual">Manual</string>
+    <string name="scan_no_camera">No camera detected on this device. Use manual code entry or pick a label photo below.</string>
+    <string name="scan_camera_permission_needed">Camera permission is needed to scan spool barcodes and labels.</string>
+    <string name="scan_allow_camera">Allow Camera</string>
+    <string name="scan_capture_label">Capture Label</string>
+    <string name="scan_camera_start_failed">Unable to start camera.</string>
+    <string name="scan_photo_capture_failed">Photo capture failed.</string>
+    <string name="scan_barcode_hint">Point your camera at a spool EAN/UPC or SKU barcode. Lookups query OFD and SpoolmanDB-Community directly.</string>
+    <string name="scan_enter_code_manually">Enter Code Manually</string>
+    <string name="scan_pick_photo">Pick Photo</string>
+    <string name="scan_paste_text">Paste Text</string>
+    <string name="scan_nfc_no_hardware_title">No NFC Hardware</string>
+    <string name="scan_nfc_no_hardware_body">This device or emulator does not have an NFC reader. Switch to Barcode, Label, or Manual mode.</string>
+    <string name="scan_nfc_off_title">NFC is Turned Off</string>
+    <string name="scan_nfc_off_body">Enable NFC in Android Settings, then hold the back of your phone against a Bambu spool tag.</string>
+    <string name="scan_nfc_ready_title">Ready to Scan NFC Tag</string>
+    <string name="scan_nfc_ready_body">Hold your phone against the spool\'s RFID tag. Bambu Lab 1K MIFARE Classic blocks are decoded automatically on supported hardware; other tags capture their UID.</string>
+    <string name="scan_open_nfc_settings">Open NFC Settings</string>
+    <string name="scan_simulate_bambu_tag">Simulate Bambu Tag</string>
+    <string name="scan_reading_details">Reading spool details…</string>
+    <string name="scan_new_spool_fallback">New Filament Spool</string>
+    <string name="scan_tag_prefix">Tag %1$s</string>
+    <string name="scan_also_matches">Also matches: %1$s</string>
+    <string name="scan_subtype_label">Subtype</string>
+    <string name="scan_color_hex_label">Color #Hex</string>
+    <string name="scan_finish_effect">Finish / Effect</string>
+    <string name="scan_weight_label">Weight (g)</string>
+    <string name="scan_quantity_label">Quantity</string>
+    <string name="scan_decrease_qty_cd">Decrease quantity</string>
+    <string name="scan_increase_qty_cd">Increase quantity</string>
+    <string name="scan_adding">Adding…</string>
+    <plurals name="scan_add_spools">
+        <item quantity="one">Add to Inventory</item>
+        <item quantity="other">Add %1$d Spools to Inventory</item>
+    </plurals>
+    <string name="scan_link_existing_spool">Link Tag to Existing Spool</string>
+    <string name="scan_done_linked">NFC Tag Linked</string>
+    <plurals name="scan_done_added">
+        <item quantity="one">Spool Added to Inventory</item>
+        <item quantity="other">Added %1$d Spools</item>
+    </plurals>
+    <string name="scan_done_linked_subtitle">Tag %1$s linked to %2$s.</string>
+    <string name="scan_view_inventory">View Inventory</string>
+    <string name="scan_scan_another">Scan Another</string>
+    <string name="scan_barcode_or_sku">Barcode or SKU</string>
+    <string name="scan_look_up">Look Up</string>
+    <string name="scan_parse_label_title">Parse Label or Product Title</string>
+    <string name="scan_parse_label_hint">e.g. eSUN PLA+ Black 1kg 190-220C</string>
+    <string name="scan_analyze">Analyze</string>
+    <string name="scan_notice_title">Scan Notice</string>
+    <string name="scan_barcode_not_found">No match in OFD or SpoolmanDB-Community for \"%1$s\". Enter the details below.</string>
+    <string name="scan_photo_read_error">Couldn\'t read that photo.</string>
+    <string name="scan_link_tag_title">Link Tag %1$s</string>
+    <string name="scan_link_tag_subtitle">Choose an existing spool in inventory:</string>
+
+    <string name="nfc_no_readable_uid">NFC tag has no readable UID.</string>
+    <string name="nfc_mifare_unavailable">MIFARE Classic is unavailable for this tag or device; linking UID only.</string>
+    <string name="nfc_not_bambu_tag">Tag is not a formatted Bambu spool tag; captured UID only.</string>
+    <string name="nfc_read_failed_uid_only">Couldn\'t read tag blocks; captured UID only.</string>
+
+    <!-- Notifications screen -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_clear">Clear</string>
+    <string name="notifications_muted_count">Muted Alerts (%1$d)</string>
+    <string name="notifications_manage">Manage</string>
+    <string name="notifications_empty_title">No notifications yet.</string>
+    <string name="notifications_empty_body">Alerts from UnifiedPush, your relay, or Bambuddy\'s notification log will appear here.</string>
+    <string name="notifications_attachment_cd">Alert attachment</string>
+    <string name="notifications_mute_cd">Mute alerts like this</string>
+    <string name="notifications_muted_sheet_title">Muted Alerts</string>
+    <string name="notifications_muted_sheet_desc">Alerts matching both title and message arrive silently and stay out of Notifications.</string>
+    <string name="notifications_no_muted">No muted alerts.</string>
+    <string name="notifications_unmute">Unmute</string>
+    <string name="notifications_attachment_full_cd">Alert attachment full size</string>
+    <string name="notifications_close_image_cd">Close image</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_printer_server">Printer Server</string>
+    <string name="settings_bambuddy">Bambuddy</string>
+    <string name="settings_key_masked">Key %1$s</string>
+    <string name="settings_set_up">Set Up</string>
+    <string name="settings_section_relay_covers">Relay &amp; Covers</string>
+    <string name="settings_relay_name">nozzlecast-relay</string>
+    <string name="settings_section_alerts">Alerts &amp; Live Updates</string>
+    <string name="settings_delivery_demo">Demo mode (3 sample alerts)</string>
+    <string name="settings_delivery_unifiedpush_encrypted">UnifiedPush (E2E encrypted) via %1$s</string>
+    <string name="settings_delivery_unifiedpush">UnifiedPush via %1$s</string>
+    <string name="settings_delivery_distributor_fallback">distributor</string>
+    <string name="settings_delivery_relay_feed">Relay alert feed (WorkManager sync)</string>
+    <string name="settings_delivery_bambuddy_log">Bambuddy notification log (WorkManager sync)</string>
+    <string name="settings_delivery_path">Delivery Path</string>
+    <string name="settings_last_checked">Last checked %1$s</string>
+    <string name="settings_notifications_allowed">Notifications allowed</string>
+    <string name="settings_notifications_blocked">Notifications blocked</string>
+    <string name="settings_enable_live">Enable Live</string>
+    <string name="settings_unifiedpush">UnifiedPush</string>
+    <string name="settings_set_up_push">Set Up Push</string>
+    <string name="settings_checking">Checking…</string>
+    <string name="settings_check_now">Check Now</string>
+    <string name="settings_dismiss_live_preview">Dismiss Live Notification Preview</string>
+    <string name="settings_preview_live">Preview Live Print Notification</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_version_line">NozzleCast for Android · v%1$s</string>
+    <string name="settings_about_body">Direct connection to your self-hosted Bambuddy server. No NozzleCast backend, account system, or analytics. Credentials are encrypted with Google Tink and Android Keystore.</string>
+    <string name="settings_up_registered_encrypted">Registered via %1$s (E2E encrypted with RFC 8291)</string>
+    <string name="settings_up_registered">Registered via %1$s</string>
+    <string name="settings_up_unregister">Unregister UnifiedPush</string>
+    <string name="settings_up_no_distributor">No UnifiedPush distributor (such as ntfy or Sunup) was found on this device. NozzleCast will fall back to periodic WorkManager sync via your relay or Bambuddy notification log.</string>
+    <string name="settings_up_choose_distributor">Choose a distributor app to receive instant alerts and live print updates from your relay:</string>
+    <string name="settings_connect_bambuddy_title">Connect Bambuddy Server</string>
+    <string name="settings_server_url_label">Server URL</string>
+    <string name="settings_server_url_placeholder">https://bambuddy.example.com</string>
+    <string name="settings_api_key_label">API Key</string>
+    <string name="settings_api_key_hint">Find your API key in Bambuddy under Settings → API Keys. Read Status is required.</string>
+    <string name="settings_connected_as">Connected as %1$s</string>
+    <string name="settings_save_and_test">Save &amp; Test Connection</string>
+    <string name="settings_relay_url_label">Relay URL</string>
+    <string name="settings_relay_url_placeholder">https://relay.example.com</string>
+    <string name="settings_registration_secret_label">Registration Secret</string>
+    <string name="settings_relay_hint">Provides cover renders for HTTPS-dispatched prints and push-driven alerts.</string>
+    <string name="settings_not_configured_demo">Not configured (demo mode)</string>
+    <string name="settings_connecting">Connecting…</string>
+    <string name="settings_live_ws_connected">Live WebSocket connected</string>
+    <string name="settings_live_ws_connecting">Connecting live stream…</string>
+    <string name="settings_live_ws_retrying">Live stream retrying (attempt %1$d)…</string>
+    <string name="settings_relay_alerts_active">%1$s · Alerts active</string>
+    <string name="settings_not_configured_optional">Not configured (optional)</string>
+    <string name="settings_live_updates_promoted">Android 16 Live Updates promoted</string>
+    <string name="settings_live_updates_disabled">Live Updates promotion disabled in system settings</string>
+    <string name="settings_connection_failed">Connection failed</string>
+    <string name="settings_failed_save_relay">Failed to save relay</string>
 </resources>

@@ -37,12 +37,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.victormanuel.nozzlecast.R
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.theme.NCColor
@@ -137,7 +139,7 @@ fun LiveCameraScreen(
                         modifier = Modifier.size(38.dp),
                     )
                     Text(
-                        text = "Couldn't start the live camera.",
+                        text = stringResource(R.string.live_camera_error),
                         fontSize = 14.sp,
                         color = Color.White.copy(alpha = 0.7f),
                     )
@@ -154,7 +156,7 @@ fun LiveCameraScreen(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.size(6.dp))
-                        Text("Retry", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.action_retry), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -196,7 +198,7 @@ fun LiveCameraScreen(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Close,
-                    contentDescription = "Close live camera",
+                    contentDescription = stringResource(R.string.live_camera_close_cd),
                     tint = Color.White,
                 )
             }

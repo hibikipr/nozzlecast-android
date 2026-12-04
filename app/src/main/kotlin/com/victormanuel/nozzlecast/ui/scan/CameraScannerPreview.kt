@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -52,6 +53,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -108,7 +110,7 @@ fun CameraScannerPreview(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "No camera detected on this device. Use manual code entry or pick a label photo below.",
+                    text = stringResource(R.string.scan_no_camera),
                     color = NCColor.TextSecondary,
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
@@ -137,7 +139,7 @@ fun CameraScannerPreview(
                     modifier = Modifier.size(34.dp),
                 )
                 Text(
-                    text = "Camera permission is needed to scan spool barcodes and labels.",
+                    text = stringResource(R.string.scan_camera_permission_needed),
                     color = NCColor.TextSecondary,
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
@@ -149,7 +151,7 @@ fun CameraScannerPreview(
                         contentColor = NCColor.OnAccent,
                     ),
                 ) {
-                    Text("Allow Camera", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.scan_allow_camera), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -220,7 +222,7 @@ fun CameraScannerPreview(
                     imageCapture = capture
                 }
             }.onFailure { err ->
-                latestErrorCallback(err.message ?: "Unable to start camera.")
+                latestErrorCallback(err.message ?: context.getString(R.string.scan_camera_start_failed))
             }
         }
         cameraProviderFuture.addListener(listener, ContextCompat.getMainExecutor(context))
@@ -260,7 +262,7 @@ fun CameraScannerPreview(
             ) {
                 Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.size(8.dp))
-                Text("Capture Label", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.scan_capture_label), fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -282,7 +284,7 @@ private fun capturePhoto(
             }
 
             override fun onError(exception: ImageCaptureException) {
-                onError(exception.message ?: "Photo capture failed.")
+                onError(exception.message ?: context.getString(R.string.scan_photo_capture_failed))
             }
         },
     )
