@@ -3,10 +3,12 @@ package com.victormanuel.nozzlecast.ui.components
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -287,6 +289,8 @@ fun AmsUnitCard(
     activeTrayId: Int?,
     spoolResolver: (String?) -> Spool?,
     isExternal: Boolean = false,
+    onSlotClick: ((AMSTray) -> Unit)? = null,
+    onSlotLongClick: ((AMSTray) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     GlassCard(modifier = modifier.fillMaxWidth()) {
@@ -342,18 +346,23 @@ fun AmsUnitCard(
                     spool = spool,
                     isFeeding = isFeeding,
                     slotLabel = if (isExternal) "Ext ${tray.trayIndex + 1}" else "Slot ${tray.trayIndex + 1}",
+                    onClick = if (onSlotClick != null) ({ onSlotClick(tray) }) else null,
+                    onLongClick = if (onSlotLongClick != null) ({ onSlotLongClick(tray) }) else null,
                 )
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AmsSlotTile(
     tray: AMSTray,
     spool: Spool?,
     isFeeding: Boolean,
     slotLabel: String,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val hex = spool?.colorHex ?: tray.rawColorHex
     val alpha = spool?.colorAlpha ?: 1.0
@@ -370,6 +379,16 @@ private fun AmsSlotTile(
                 width = if (isFeeding) 1.5.dp else 1.dp,
                 color = if (isFeeding) NCColor.Accent else NCColor.CardBorder,
                 shape = RoundedCornerShape(12.dp),
+            )
+            .then(
+                if (onClick != null || onLongClick != null) {
+                    Modifier.combinedClickable(
+                        onClick = { onClick?.invoke() },
+                        onLongClick = onLongClick,
+                    )
+                } else {
+                    Modifier
+                },
             )
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

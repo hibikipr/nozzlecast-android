@@ -1,0 +1,673 @@
+package com.victormanuel.nozzlecast.ui.prints
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.ThumbDown
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.victormanuel.nozzlecast.core.model.PrintRecord
+import com.victormanuel.nozzlecast.core.model.PrintVerdict
+import com.victormanuel.nozzlecast.core.model.QueuedPrint
+import com.victormanuel.nozzlecast.core.network.QueueStartFilamentHoldException
+import com.victormanuel.nozzlecast.core.store.AppState
+import com.victormanuel.nozzlecast.core.store.AppStore
+import com.victormanuel.nozzlecast.ui.components.CoverImage
+import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
+import com.victormanuel.nozzlecast.ui.components.GlassCard
+import com.victormanuel.nozzlecast.ui.theme.NCColor
+import kotlinx.coroutines.launch
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.roundToInt
+
+private enum class PrintsSegment(val title: String) {
+    QUEUE("Queue"),
+    HISTORY("History"),
+}
+
+private enum class HistoryFilter(val title: String) {
+    ALL("All"),
+    NEEDS_VERDICT("Needs Verdict"),
+    GOOD("Good"),
+    REJECTED("Rejected"),
+    FAILED("Failed"),
+    ;
+
+    fun matches(record: PrintRecord): Boolean = when (this) {
+        ALL -> true
+        NEEDS_VERDICT -> record.isAwaitingVerdict()
+        GOOD -> record.verdict == PrintVerdict.GOOD
+        REJECTED -> record.verdict == PrintVerdict.REJECT
+        FAILED -> record.outcome == PrintRecord.Outcome.Failed ||
+            record.outcome == PrintRecord.Outcome.Cancelled
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PrintsScreen(
+    state: AppState,
+    appStore: AppStore,
+) {
+    val scope = rememberCoroutineScope()
+    var segment by remember { mutableStateOf(PrintsSegment.QUEUE) }
+    var historyFilter by remember { mutableStateOf(HistoryFilter.ALL) }
+    var pendingRemoval by remember { mutableStateOf<QueuedPrint?>(null) }
+    var isLoadingMore by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.isShowingDemoData, state.connectionStatus) {
+        if (!state.isShowingDemoData) {
+            appStore.loadPrints()
+        }
+    }
+
+    val unratedCount = remember(state.printHistory) {
+        state.printHistory.count { it.isAwaitingVerdict() }
+    }
+    val filteredHistory = remember(state.printHistory, historyFilter) {
+        state.printHistory.filter { historyFilter.matches(it) }
+    }
+
+    Scaffold(
+        containerColor = NCColor.CanvasBackground,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = NCColor.CanvasBackground,
+                    titleContentColor = NCColor.TextPrimary,
+                ),
+                title = {
+                    Column {
+                        Text(
+                            text = "Prints",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        val queuedLabel = "${state.queue.size} job${if (state.queue.size == 1) "" else "s"} queued"
+                        val summary = if (unratedCount > 0) {
+                            "$queuedLabel · $unratedCount to rate"
+                        } else {
+                            queuedLabel
+                        }
+                        Text(
+                            text = summary,
+                            fontSize = 12.sp,
+                            color = NCColor.TextSecondary,
+                        )
+                    }
+                },
+                actions = {
+                    if (!state.isShowingDemoData) {
+                        IconButton(
+                            onClick = { scope.launch { appStore.loadPrints() } },
+                            enabled = !state.isLoadingPrints,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Refresh,
+                                contentDescription = "Refresh prints",
+                            )
+                        }
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        val contentBlock: @Composable () -> Unit = {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item(key = "segment-picker") {
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        PrintsSegment.entries.forEachIndexed { index, item ->
+                            SegmentedButton(
+                                selected = segment == item,
+                                onClick = { segment = item },
+                                shape = SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = PrintsSegment.entries.size,
+                                ),
+                                colors = SegmentedButtonDefaults.colors(
+                                    activeContainerColor = NCColor.Accent.copy(alpha = 0.24f),
+                                    activeContentColor = NCColor.TextPrimary,
+                                    inactiveContainerColor = NCColor.WellAlt,
+                                    inactiveContentColor = NCColor.TextSecondary,
+                                ),
+                            ) {
+                                Text(item.title, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+
+                if (!state.hasLoadedPrints && state.isLoadingPrints && !state.isShowingDemoData) {
+                    item(key = "loading") {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 48.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator(color = NCColor.AccentLight)
+                        }
+                    }
+                } else if (state.printsLoadError != null && !state.hasLoadedPrints) {
+                    item(key = "error") {
+                        GlassCard(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = "Couldn't load prints: ${state.printsLoadError}",
+                                color = NCColor.TextSecondary,
+                            )
+                        }
+                    }
+                } else {
+                    when (segment) {
+                        PrintsSegment.QUEUE -> {
+                            if (state.queue.isEmpty()) {
+                                item(key = "empty-queue") {
+                                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                                        Text(
+                                            text = "Nothing queued. Jobs added to your server's print queue show up here.",
+                                            color = NCColor.TextSecondary,
+                                        )
+                                    }
+                                }
+                            } else {
+                                items(state.queue, key = { it.id }) { item ->
+                                    LaunchedEffect(item.id) {
+                                        appStore.loadQueueThumbnail(item)
+                                    }
+                                    QueuedPrintCard(
+                                        item = item,
+                                        thumbnailBytes = state.queueThumbnails[item.id],
+                                        canMoveUp = appStore.canMoveQueuedPrint(item.id, -1),
+                                        canMoveDown = appStore.canMoveQueuedPrint(item.id, 1),
+                                        onStart = {
+                                            scope.launch {
+                                                appStore.startQueuedPrint(
+                                                    item.id,
+                                                    skipFilamentCheck = item.waitsForShortFilament,
+                                                )
+                                            }
+                                        },
+                                        onMoveUp = { scope.launch { appStore.moveQueuedPrint(item.id, -1) } },
+                                        onMoveDown = { scope.launch { appStore.moveQueuedPrint(item.id, 1) } },
+                                        onRemove = { pendingRemoval = item },
+                                    )
+                                }
+                            }
+                        }
+
+                        PrintsSegment.HISTORY -> {
+                            item(key = "history-filters") {
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    items(HistoryFilter.entries) { filter ->
+                                        FilterChip(
+                                            selected = historyFilter == filter,
+                                            onClick = { historyFilter = filter },
+                                            label = { Text(filter.title) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = NCColor.Accent.copy(alpha = 0.24f),
+                                                selectedLabelColor = NCColor.TextPrimary,
+                                                containerColor = NCColor.WellAlt,
+                                                labelColor = NCColor.TextSecondary,
+                                            ),
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (filteredHistory.isEmpty()) {
+                                item(key = "empty-history") {
+                                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                                        Text(
+                                            text = "No matching print history.",
+                                            color = NCColor.TextSecondary,
+                                        )
+                                    }
+                                }
+                            } else {
+                                items(filteredHistory, key = { it.id }) { record ->
+                                    LaunchedEffect(record.id) {
+                                        appStore.loadArchiveCover(record)
+                                    }
+                                    PrintHistoryCard(
+                                        record = record,
+                                        coverBytes = state.archiveCovers[record.logId],
+                                        onSetVerdict = { verdict ->
+                                            val next = if (record.verdict == verdict) null else verdict
+                                            scope.launch { appStore.setVerdict(record.id, next) }
+                                        },
+                                    )
+                                }
+
+                                if (state.printHistory.size < state.printHistoryTotal) {
+                                    item(key = "load-more") {
+                                        OutlinedButton(
+                                            onClick = {
+                                                scope.launch {
+                                                    isLoadingMore = true
+                                                    appStore.loadMoreHistory()
+                                                    isLoadingMore = false
+                                                }
+                                            },
+                                            enabled = !isLoadingMore,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            Text(
+                                                text = if (isLoadingMore) "Loading…" else "Load More (${state.printHistory.size}/${state.printHistoryTotal})",
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (state.isShowingDemoData) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                contentBlock()
+            }
+        } else {
+            PullToRefreshBox(
+                isRefreshing = state.isLoadingPrints,
+                onRefresh = { scope.launch { appStore.loadPrints() } },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                contentBlock()
+            }
+        }
+    }
+
+    pendingRemoval?.let { item ->
+        AlertDialog(
+            onDismissRequest = { pendingRemoval = null },
+            title = { Text("Remove from Queue?") },
+            text = { Text("Remove \"${item.name}\" from the print queue?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val target = item
+                        pendingRemoval = null
+                        scope.launch { appStore.removeQueuedPrint(target.id) }
+                    },
+                ) {
+                    Text("Remove", color = NCColor.Destructive)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRemoval = null }) {
+                    Text("Cancel", color = NCColor.TextSecondary)
+                }
+            },
+            containerColor = NCColor.SheetBackground,
+            titleContentColor = NCColor.TextPrimary,
+            textContentColor = NCColor.TextSecondary,
+        )
+    }
+
+    state.filamentHold?.let { prompt ->
+        val reason = prompt.hold.message.orEmpty()
+        val details = prompt.hold.problems.joinToString("\n")
+        val consequence = when (prompt.hold.kind) {
+            QueueStartFilamentHoldException.Kind.NOT_LOADED ->
+                "${prompt.destination} will print ${prompt.name} with whatever is loaded."
+            QueueStartFilamentHoldException.Kind.TOO_SHORT ->
+                "${prompt.destination} may run out partway through ${prompt.name}."
+        }
+        val msg = listOf(reason, details, consequence).filter { it.isNotEmpty() }.joinToString("\n\n")
+
+        AlertDialog(
+            onDismissRequest = { appStore.dismissFilamentHold() },
+            title = { Text("Print anyway?") },
+            text = { Text(msg) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val id = prompt.itemId
+                        appStore.dismissFilamentHold()
+                        scope.launch { appStore.startQueuedPrintByBambuddyId(id, skipFilamentCheck = true) }
+                    },
+                ) {
+                    Text("Print Anyway", color = NCColor.AccentLight)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { appStore.dismissFilamentHold() }) {
+                    Text("Keep Waiting", color = NCColor.TextSecondary)
+                }
+            },
+            containerColor = NCColor.SheetBackground,
+            titleContentColor = NCColor.TextPrimary,
+            textContentColor = NCColor.TextSecondary,
+        )
+    }
+}
+
+@Composable
+private fun QueuedPrintCard(
+    item: QueuedPrint,
+    thumbnailBytes: ByteArray?,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onStart: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CoverImage(
+                bytes = thumbnailBytes,
+                fallbackLabel = item.name,
+                size = 52.dp,
+                cornerRadius = 10.dp,
+            )
+            Spacer(modifier = Modifier.size(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = NCColor.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                val meta = buildList {
+                    add(item.destination)
+                    item.estimatedDurationSeconds?.let { add(formatDuration(it)) }
+                    item.filamentGrams?.let { add("${it.roundToInt()}g") }
+                }
+                Text(
+                    text = meta.joinToString(" · "),
+                    fontSize = 12.sp,
+                    color = NCColor.TextSecondary,
+                )
+            }
+            item.filamentColorHex?.let { hex ->
+                FilamentSwatch(colorHex = hex, size = 18.dp)
+            }
+        }
+
+        val statusLabel = when {
+            item.status == QueuedPrint.Status.PRINTING -> "Printing"
+            item.isStaged -> "Staged · Waiting to Start"
+            item.waitingReason != null -> item.waitingReason
+            else -> null
+        }
+        statusLabel?.let { label ->
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = label,
+                fontSize = 12.sp,
+                color = if (item.waitsForShortFilament) NCColor.StatusWarning else NCColor.AccentLight,
+            )
+        }
+
+        if (item.status == QueuedPrint.Status.PENDING) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    IconButton(onClick = onMoveUp, enabled = canMoveUp) {
+                        Icon(
+                            imageVector = Icons.Filled.ArrowUpward,
+                            contentDescription = "Move up",
+                            tint = if (canMoveUp) NCColor.TextPrimary else NCColor.TextTertiary,
+                        )
+                    }
+                    IconButton(onClick = onMoveDown, enabled = canMoveDown) {
+                        Icon(
+                            imageVector = Icons.Filled.ArrowDownward,
+                            contentDescription = "Move down",
+                            tint = if (canMoveDown) NCColor.TextPrimary else NCColor.TextTertiary,
+                        )
+                    }
+                    IconButton(onClick = onRemove) {
+                        Icon(
+                            imageVector = Icons.Filled.Delete,
+                            contentDescription = "Remove from queue",
+                            tint = NCColor.Destructive,
+                        )
+                    }
+                }
+
+                if (item.isStaged || item.waitsForShortFilament) {
+                    Button(
+                        onClick = onStart,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (item.waitsForShortFilament) NCColor.StatusWarning else NCColor.Accent,
+                            contentColor = NCColor.OnAccent,
+                        ),
+                    ) {
+                        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.size(4.dp))
+                        Text(if (item.waitsForShortFilament) "Print Anyway" else "Start")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PrintHistoryCard(
+    record: PrintRecord,
+    coverBytes: ByteArray?,
+    onSetVerdict: (PrintVerdict) -> Unit,
+) {
+    val outcomeLabel = when (val outcome = record.outcome) {
+        PrintRecord.Outcome.Completed -> "Completed"
+        PrintRecord.Outcome.Failed -> "Failed"
+        PrintRecord.Outcome.Cancelled -> "Cancelled"
+        is PrintRecord.Outcome.Other -> outcome.raw
+    }
+    val outcomeColor = when (record.outcome) {
+        PrintRecord.Outcome.Completed -> NCColor.StatusPrinting
+        PrintRecord.Outcome.Failed -> NCColor.StatusError
+        PrintRecord.Outcome.Cancelled -> NCColor.StatusWarning
+        is PrintRecord.Outcome.Other -> NCColor.TextSecondary
+    }
+
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CoverImage(
+                bytes = coverBytes,
+                fallbackLabel = record.name,
+                size = 52.dp,
+                cornerRadius = 10.dp,
+            )
+            Spacer(modifier = Modifier.size(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = record.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = NCColor.TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text(
+                        text = outcomeLabel,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = outcomeColor,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(outcomeColor.copy(alpha = 0.14f))
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(3.dp))
+                val meta = buildList {
+                    record.printerName?.let { add(it) }
+                    record.finishedAt?.let {
+                        val fmt = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US)
+                            .withZone(ZoneId.systemDefault())
+                        add(fmt.format(it))
+                    }
+                }
+                if (meta.isNotEmpty()) {
+                    Text(
+                        text = meta.joinToString(" · "),
+                        fontSize = 12.sp,
+                        color = NCColor.TextSecondary,
+                    )
+                }
+
+                val stats = buildList {
+                    record.durationSeconds?.let { add(formatDuration(it)) }
+                    record.filamentGrams?.let { add("${it.roundToInt()}g") }
+                    record.filamentType?.let { add(it) }
+                    record.cost?.let { add(String.format(Locale.US, "$%.2f", it)) }
+                }
+                if (stats.isNotEmpty()) {
+                    Text(
+                        text = stats.joinToString(" · "),
+                        fontSize = 12.sp,
+                        color = NCColor.TextTertiary,
+                    )
+                }
+            }
+        }
+
+        record.failureReason?.takeIf { it.isNotBlank() }?.let { reason ->
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = reason,
+                fontSize = 12.sp,
+                color = NCColor.StatusError,
+            )
+        }
+
+        if (record.acceptsVerdict) {
+            Spacer(modifier = Modifier.height(10.dp))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val isGood = record.verdict == PrintVerdict.GOOD
+                val isReject = record.verdict == PrintVerdict.REJECT
+
+                OutlinedButton(
+                    onClick = { onSetVerdict(PrintVerdict.GOOD) },
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (isGood) NCColor.StatusPrinting.copy(alpha = 0.2f) else NCColor.WellAlt,
+                        contentColor = if (isGood) NCColor.StatusPrinting else NCColor.TextSecondary,
+                    ),
+                ) {
+                    Icon(Icons.Filled.ThumbUp, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text("Good")
+                }
+
+                OutlinedButton(
+                    onClick = { onSetVerdict(PrintVerdict.REJECT) },
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (isReject) NCColor.StatusError.copy(alpha = 0.2f) else NCColor.WellAlt,
+                        contentColor = if (isReject) NCColor.StatusError else NCColor.TextSecondary,
+                    ),
+                ) {
+                    Icon(Icons.Filled.ThumbDown, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text("Reject")
+                }
+            }
+        }
+    }
+}
+
+private fun formatDuration(seconds: Long): String {
+    val totalMinutes = (seconds / 60).coerceAtLeast(0)
+    val h = totalMinutes / 60
+    val m = totalMinutes % 60
+    return if (h > 0) "${h}h ${m}m" else "${m}m"
+}

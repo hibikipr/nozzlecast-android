@@ -117,13 +117,7 @@ fun MonitorScreen(
             )
         },
     ) { innerPadding ->
-        PullToRefreshBox(
-            isRefreshing = state.isRefreshing,
-            onRefresh = { scope.launch { appStore.refresh() } },
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
+        val listContent: @Composable () -> Unit = {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -155,6 +149,26 @@ fun MonitorScreen(
                         onClick = { onPrinterClick(printer.id) },
                     )
                 }
+            }
+        }
+
+        if (state.isShowingDemoData) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                listContent()
+            }
+        } else {
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = { scope.launch { appStore.refresh() } },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                listContent()
             }
         }
     }
