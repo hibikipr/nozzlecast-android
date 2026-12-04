@@ -16,7 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,6 +64,7 @@ fun MonitorScreen(
     appStore: AppStore,
     onPrinterClick: (String) -> Unit,
     onConnectClick: () -> Unit,
+    onNotificationsClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -101,6 +105,29 @@ fun MonitorScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onNotificationsClick) {
+                        BadgedBox(
+                            badge = {
+                                if (state.unreadAlertCount > 0) {
+                                    Badge(
+                                        containerColor = NCColor.StatusError,
+                                        contentColor = NCColor.TextPrimary,
+                                    ) {
+                                        Text(
+                                            text = if (state.unreadAlertCount > 99) "99+" else state.unreadAlertCount.toString(),
+                                            fontSize = 10.sp,
+                                        )
+                                    }
+                                }
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Notifications,
+                                contentDescription = "Notifications",
+                                tint = NCColor.TextPrimary,
+                            )
+                        }
+                    }
                     if (!state.isShowingDemoData) {
                         IconButton(
                             onClick = { scope.launch { appStore.refresh() } },

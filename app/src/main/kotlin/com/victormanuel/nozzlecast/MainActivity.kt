@@ -1,5 +1,6 @@
 package com.victormanuel.nozzlecast
 
+import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Bundle
@@ -25,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,10 +41,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.victormanuel.nozzlecast.notifications.NotificationHelper
 import com.victormanuel.nozzlecast.ui.camera.LiveCameraScreen
 import com.victormanuel.nozzlecast.ui.detail.PrinterDetailScreen
 import com.victormanuel.nozzlecast.ui.inventory.InventoryScreen
 import com.victormanuel.nozzlecast.ui.monitor.MonitorScreen
+import com.victormanuel.nozzlecast.ui.notifications.NotificationsScreen
 import com.victormanuel.nozzlecast.ui.prints.PrintsScreen
 import com.victormanuel.nozzlecast.ui.settings.SettingsScreen
 import com.victormanuel.nozzlecast.ui.theme.NCColor
@@ -50,20 +54,33 @@ import com.victormanuel.nozzlecast.ui.theme.NozzleCastTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private var pendingDeepLink by mutableStateOf<DeepLinkTarget?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
         )
+        handleIntentDeepLink(intent)
 
         val app = application as NozzleCastApplication
 
         setContent {
             NozzleCastTheme {
-                NozzleCastAppShell(app = app)
+                NozzleCastAppShell(
+                    app = app,
+                    pendingDeepLink = pendingDeepLink,
+                    onDeepLinkConsumed = { pendingDeepLink = null },
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntentDeepLink(intent)
     }
 
     override fun onResume() {
@@ -73,6 +90,24 @@ class MainActivity : ComponentActivity() {
             app.appStore.onForeground()
         }
     }
+
+    private fun handleIntentDeepLink(intent: Intent?) {
+        if (intent == null) return
+        val printerId = intent.getStringExtra(NotificationHelper.EXTRA_OPEN_PRINTER_ID)
+        if (!printerId.isNullOrBlank()) {
+            pendingDeepLink = DeepLinkTarget.Printer(printerId)
+            return
+        }
+        val route = intent.getStringExtra(NotificationHelper.EXTRA_OPEN_ROUTE)
+        if (route == NotificationHelper.ROUTE_NOTIFICATIONS) {
+            pendingDeepLink = DeepLinkTarget.Notifications
+        }
+    }
+}
+
+private sealed interface DeepLinkTarget {
+    data object Notifications : DeepLinkTarget
+    data class Printer(val printerId: String) : DeepLinkTarget
 }
 
 private object Routes {
@@ -80,6 +115,7 @@ private object Routes {
     const val PRINTS = "prints"
     const val INVENTORY = "inventory"
     const val SETTINGS = "settings"
+    const val NOTIFICATIONS = "notifications"
     const val PRINTER_DETAIL = "printer/{printerId}"
     const val LIVE_CAMERA = "camera/{printerId}"
 
@@ -101,12 +137,36 @@ private val TopTabs = listOf(
 )
 
 @Composable
-private fun NozzleCastAppShell(app: NozzleCastApplication) {
+private fun NozzleCastAppShell(
+    app: NozzleCastApplication,
+    pendingDeepLink: DeepLinkTarget?,
+    onDeepLinkConsumed: () -> Unit,
+) {
     val navController = rememberNavController()
     val appState by app.appStore.state.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     var openServerSheetOnSettings by remember { mutableStateOf(false) }
+
+    LaunchedEffect(pendingDeepLink) {
+        when (pendingDeepLink) {
+            DeepLinkTarget.Notifications -> {
+                navController.navigate(Routes.NOTIFICATIONS) {
+                    launchSingleTop = true
+                }
+                onDeepLinkConsumed()
+            }
+
+            is DeepLinkTarget.Printer -> {
+                navController.navigate(Routes.printerDetail(pendingDeepLink.printerId)) {
+                    launchSingleTop = true
+                }
+                onDeepLinkConsumed()
+            }
+
+            null -> Unit
+        }
+    }
 
     val showBottomBar = TopTabs.any { it.route == currentRoute }
 
@@ -163,6 +223,17 @@ private fun NozzleCastAppShell(app: NozzleCastApplication) {
                                 launchSingleTop = true
                             }
                         },
+                        onNotificationsClick = {
+                            navController.navigate(Routes.NOTIFICATIONS)
+                        },
+                    )
+                }
+
+                composable(Routes.NOTIFICATIONS) {
+                    NotificationsScreen(
+                        state = appState,
+                        appStore = app.appStore,
+                        onBack = { navController.popBackStack() },
                     )
                 }
 

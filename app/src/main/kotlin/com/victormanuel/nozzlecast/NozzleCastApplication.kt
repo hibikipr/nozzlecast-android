@@ -2,14 +2,23 @@ package com.victormanuel.nozzlecast
 
 import android.app.Application
 import com.victormanuel.nozzlecast.core.network.HmsCodeLookup
+import com.victormanuel.nozzlecast.core.network.RelayAlertClient
+import com.victormanuel.nozzlecast.core.network.RelayCoverClient
+import com.victormanuel.nozzlecast.core.storage.AlertPersistence
 import com.victormanuel.nozzlecast.core.storage.BambuddyConfigStore
 import com.victormanuel.nozzlecast.core.storage.CredentialStore
 import com.victormanuel.nozzlecast.core.storage.RelayConfigStore
+import com.victormanuel.nozzlecast.core.store.AlertSyncEngine
 import com.victormanuel.nozzlecast.core.store.AppStore
+import com.victormanuel.nozzlecast.notifications.AlertSyncWorker
+import com.victormanuel.nozzlecast.notifications.NotificationHelper
+import com.victormanuel.nozzlecast.storage.FileAlertPersistence
 import com.victormanuel.nozzlecast.storage.TinkEncryptedCredentialStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class NozzleCastApplication : Application() {
@@ -31,17 +40,54 @@ class NozzleCastApplication : Application() {
         HmsCodeLookup()
     }
 
+    val alertPersistence: AlertPersistence by lazy {
+        FileAlertPersistence(applicationContext)
+    }
+
+    val notificationHelper: NotificationHelper by lazy {
+        NotificationHelper(applicationContext)
+    }
+
+    val alertSyncEngine: AlertSyncEngine by lazy {
+        AlertSyncEngine(
+            persistence = alertPersistence,
+            relayAlertClient = RelayAlertClient(),
+            relayCoverClient = RelayCoverClient(),
+        )
+    }
+
     val appStore: AppStore by lazy {
         AppStore(
             bambuddyConfigStore = bambuddyConfigStore,
             relayConfigStore = relayConfigStore,
-        )
+            alertSyncEngine = alertSyncEngine,
+        ).apply {
+            onNewAlerts = { alerts ->
+                applicationScope.launch {
+                    notificationHelper.postAlerts(
+                        alerts = alerts,
+                        photoLoader = { entryId -> loadAlertPhoto(entryId) },
+                    )
+                }
+            }
+        }
     }
 
     override fun onCreate() {
         super.onCreate()
+        notificationHelper.ensureChannels()
         applicationScope.launch {
             appStore.initialize()
+        }
+        applicationScope.launch {
+            appStore.state
+                .map { state ->
+                    bambuddyConfigStore.state.value.isConfigured && state.unifiedPushEndpoint == null
+                }
+                .distinctUntilChanged()
+                .collect { shouldSync ->
+                    AlertSyncWorker.scheduleOrCancel(this@NozzleCastApplication, shouldSync)
+                }
         }
     }
 }
