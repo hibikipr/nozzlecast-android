@@ -17,9 +17,9 @@ adapted for Android. Update this file in the same change whenever you alter one 
   Ktor API clients live in `:core` with zero Android framework dependencies so `./gradlew :core:test`
   runs in seconds on any JVM without an emulator or Android SDK:
   - `core/model`: `PrinterModels`, `PrinterArtSpec`, `SpoolModels`, `PrintJobModels`, `AlertModels`, `BambuddyMapper`, `MockData`.
-  - `core/network`: `BambuddyApiClient`, `BambuddyEventStream`, `RelayCoverClient`, `RelayAlertClient`, `HmsCodeLookup`, `BambuddyDtos`, `BambuddyApiError`.
+  - `core/network`: `BambuddyApiClient`, `BambuddyEventStream`, `RelayCoverClient`, `RelayAlertClient`, `HmsCodeLookup`, `WebPushCrypto`, `BambuddyDtos`, `BambuddyApiError`.
   - `core/scan`: `FilamentCode`, `FilamentLabelReader`, `FilamentTitleParser`, `FilamentDatabaseClients` (`OfdClient`, `SpoolmanDbCommunityClient`, `FilamentLookupService`), `BambuRfidParser`.
-  - `core/storage`: `CredentialStore`, `BambuddyConfigStore`, `RelayConfigStore`, `AlertPersistence`.
+  - `core/storage`: `CredentialStore`, `BambuddyConfigStore`, `RelayConfigStore`, `WebPushKeyStore`, `AlertPersistence`.
   - `core/store`: `AppStore`, `AlertSyncEngine`.
 - **Thin Android `:app` shell (`minSdk = 31`, `compileSdk = 36`, `targetSdk = 36`).**
   - Root (`NozzleCastApplication`, `MainActivity`): Application-scoped dependency graph, 5-tab
@@ -29,7 +29,7 @@ adapted for Android. Update this file in the same change whenever you alter one 
   - `notifications`: `UnifiedPushManager`, `UnifiedPushReceiver`, `NotificationHelper`, `AlertSyncWorker`.
   - `scan`: `LabelImageAnalyzer`, `NfcSpoolReader`.
   - `storage`: `TinkEncryptedCredentialStore`, `FileAlertPersistence`, `FileLookupCacheStorage`.
-  - `ui/*`: Jetpack Compose screens and sheets (`monitor`, `prints`, `scan`, `inventory`, `settings`, `detail`, `camera`, `notifications`, `components`, `theme`).
+  - `ui/*`: Jetpack Compose screens and sheets (`monitor`, `prints`, `scan`, `inventory`, `settings`, `detail`, `camera`, `notifications`, `components`, `theme` including `LocalizedStrings`), backed by 16-locale Android string resources (`values`, `values-*`, `res/xml/locales_config.xml`).
 - **No backend of NozzleCast's own.** Every API call goes straight to the user's Bambuddy server,
   their own self-hosted [nozzlecast-relay](https://github.com/hibikipr/nozzlecast-relay), or
   read-only public filament catalogs during scanning.
@@ -94,6 +94,13 @@ adapted for Android. Update this file in the same change whenever you alter one 
   `AiDetectionSheet`) and smart plug state/controls (`/api/v1/smart-plugs/{id}/control`).
 
 ## Alerts & Live Print Updates
+
+UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are end-to-end encrypted using RFC 8291 (`aes128gcm` + RFC 8188):
+
+- `WebPushCrypto` generates P-256 ECDH keypairs and 16-byte `auth` secrets, validates keys, and decrypts incoming `aes128gcm` push byte payloads in pure JVM (`javax.crypto` + `java.security`), with plaintext JSON fallback for older relays.
+- `WebPushKeyStore` persists the device P-256 keypair and `auth` secret through `CredentialStore` (Tink + `AndroidKeyStore`), preserving existing keys on transient `ReadResult.Unavailable`.
+- `AppStore` sends `p256dh` and `auth` to `POST /unifiedpush/register` and automatically upgrades an existing unencrypted registration on launch, foreground, or relay reconfiguration.
+- `UnifiedPushReceiver` passes `EXTRA_BYTES_MESSAGE` through `AppStore.handleIncomingPushBytes`, which decrypts ciphertext before JSON parsing.
 
 - **Push-driven via UnifiedPush, never a polling Foreground Service.** Android 12+ blocks starting
   Foreground Services from the background, Android 15+ enforces a 6-hour/24h cap on `dataSync`

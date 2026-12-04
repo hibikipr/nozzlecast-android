@@ -33,12 +33,15 @@ there is no NozzleCast backend, account system, or analytics of any kind.
   filament holds), paginated print history with relay archive covers, and Good/Reject post-print
   verdicts.
 - **Alerts & Live Print Notifications** — in-app notification history, per-device alert muting,
-  notification deep-linking to the relevant printer or notifications screen, instant alerts and
-  live print progress notifications via UnifiedPush through
-  [nozzlecast-relay](https://github.com/hibikipr/nozzlecast-relay) `v1.9.0+` (rendering with
+  notification deep-linking to the relevant printer or notifications screen, instant RFC 8291
+  (`aes128gcm`) end-to-end encrypted alerts and live print progress notifications via UnifiedPush
+  through [nozzlecast-relay](https://github.com/hibikipr/nozzlecast-relay) (rendering with
   `Notification.ProgressStyle` promoted Live Updates on Android 16+ / API 36+ and ongoing
   `NotificationCompat` progress notifications on Android 12–15), and automatic `WorkManager`
   periodic fallback (every 15 minutes while connected) when no UnifiedPush distributor is registered.
+- **16-Language Localization** — full Android string resource and plural translations matching
+  NozzleCast iOS (`de`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `nl`, `pl`, `pt-BR`, `ru`, `sv`, `tr`,
+  `uk`, `zh-Hans`, `zh-Hant`) with Android 13+ per-app language selection via `locales_config.xml`.
 
 ## Setting up the app
 
@@ -61,11 +64,11 @@ excluded from Android Auto Backup and device transfer.
 
 ### 2. Push & Live Print Notifications (optional)
 
-Connect your self-hosted [nozzlecast-relay](https://github.com/hibikipr/nozzlecast-relay)
-(`v1.9.0+` for UnifiedPush) URL and registration secret, then choose an installed UnifiedPush
-distributor (such as ntfy or NextPush) in **Settings** to receive instant alerts, server-side
-alert muting, cover renders for HTTPS-dispatched prints and archive history, and live print
-progress notifications without background polling.
+Connect your self-hosted [nozzlecast-relay](https://github.com/hibikipr/nozzlecast-relay) URL and
+registration secret, then choose an installed UnifiedPush distributor (such as ntfy or NextPush) in
+**Settings** to receive instant RFC 8291 end-to-end encrypted alerts, server-side alert muting,
+cover renders for HTTPS-dispatched prints and archive history, and live print progress
+notifications without background polling.
 
 When no UnifiedPush distributor is configured, NozzleCast falls back to periodic `WorkManager`
 checks against relay `GET /alerts` (when a relay is connected) or Bambuddy's notification log.
@@ -112,8 +115,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and PR guidelines.
 
 | Module | Type | Role |
 |---|---|---|
-| `:core` | Pure Kotlin/JVM library | Packages `model`, `network` (`BambuddyApiClient`, `RelayCoverClient`, `RelayAlertClient`, `HmsCodeLookup`), `scan` (`FilamentCode`, `FilamentLabelReader`, `FilamentTitleParser`, `FilamentDatabaseClients`, `BambuRfidParser`), `storage`, `store` (`AppStore`, `AlertSyncEngine`), and 11 JUnit 5 test suites (`54` tests). Zero Android SDK dependencies. |
-| `:app` | Android application (`minSdk 31`, `targetSdk 36`) | Tink + `AndroidKeyStore` encrypted DataStore, file-backed alert persistence (`FileAlertPersistence`) and catalog cache (`FileLookupCacheStorage`), `AlertSyncWorker`, `UnifiedPushManager`/`UnifiedPushReceiver`, `NotificationHelper` (Android 16 `ProgressStyle` Live Updates), CameraX + bundled ML Kit (`LabelImageAnalyzer`), direct `MifareClassic` `NfcSpoolReader`, LAN-friendly `network_security_config.xml`, backup exclusions, and Jetpack Compose UI (`Monitor`, `Prints`, `Scan`, `Inventory`, `Settings`, `PrinterDetail`, `LiveCamera`, `Notifications`). Zero Google Play Services hard dependencies. |
+| `:core` | Pure Kotlin/JVM library | Packages `model`, `network` (`BambuddyApiClient`, `RelayCoverClient`, `RelayAlertClient`, `HmsCodeLookup`, `WebPushCrypto`), `scan` (`FilamentCode`, `FilamentLabelReader`, `FilamentTitleParser`, `FilamentDatabaseClients`, `BambuRfidParser`), `storage` (`CredentialStore`, `WebPushKeyStore`, `AlertPersistence`), `store` (`AppStore`, `AlertSyncEngine`), and JUnit 5 test suites. Zero Android SDK dependencies. |
+| `:app` | Android application (`minSdk 31`, `targetSdk 36`) | Tink + `AndroidKeyStore` encrypted DataStore, file-backed alert persistence (`FileAlertPersistence`) and catalog cache (`FileLookupCacheStorage`), `AlertSyncWorker`, `UnifiedPushManager`/`UnifiedPushReceiver`, `NotificationHelper` (Android 16 `ProgressStyle` Live Updates), CameraX + bundled ML Kit (`LabelImageAnalyzer`), direct `MifareClassic` `NfcSpoolReader`, LAN-friendly `network_security_config.xml`, 16-language `strings.xml` + `locales_config.xml`, backup exclusions, and Jetpack Compose UI (`Monitor`, `Prints`, `Scan`, `Inventory`, `Settings`, `PrinterDetail`, `LiveCamera`, `Notifications`). Zero Google Play Services hard dependencies. |
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the reasoning behind these design decisions.
 

@@ -59,6 +59,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.victormanuel.nozzlecast.NozzleCastApplication
+import androidx.compose.ui.res.stringResource
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.PrinterState
 import com.victormanuel.nozzlecast.core.network.BambuddyEventStream
 import com.victormanuel.nozzlecast.core.store.AppState
@@ -116,7 +118,7 @@ fun SettingsScreen(
                 ),
                 title = {
                     Text(
-                        text = "Settings",
+                        text = stringResource(R.string.settings_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
@@ -133,7 +135,7 @@ fun SettingsScreen(
         ) {
             item(key = "server-section") {
                 SectionEyebrow(
-                    text = "Printer Server",
+                    text = stringResource(R.string.settings_section_printer_server),
                     modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
                 )
                 GlassCard(
@@ -147,13 +149,13 @@ fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Bambuddy",
+                                text = stringResource(R.string.settings_bambuddy),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             val detail = when (val status = state.connectionStatus) {
-                                ConnectionStatus.NotConfigured -> "Not configured (demo mode)"
-                                ConnectionStatus.Connecting -> "Connecting…"
+                                ConnectionStatus.NotConfigured -> stringResource(R.string.settings_not_configured_demo)
+                                ConnectionStatus.Connecting -> stringResource(R.string.settings_connecting)
                                 is ConnectionStatus.Connected ->
                                     "${status.username} · ${bambuddyConfig.normalizedServerUrl.orEmpty()}"
                                 is ConnectionStatus.Error -> status.message
@@ -171,17 +173,17 @@ fun SettingsScreen(
                             if (bambuddyConfig.maskedApiKey.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Key ${bambuddyConfig.maskedApiKey}",
+                                    text = stringResource(R.string.settings_key_masked, bambuddyConfig.maskedApiKey),
                                     fontSize = 12.sp,
                                     color = NCColor.TextTertiary,
                                 )
                             }
                             if (state.connectionStatus is ConnectionStatus.Connected) {
                                 val streamText = when (val live = state.liveStreamState) {
-                                    BambuddyEventStream.State.Connected -> "Live WebSocket connected"
-                                    BambuddyEventStream.State.Connecting -> "Connecting live stream…"
+                                    BambuddyEventStream.State.Connected -> stringResource(R.string.settings_live_ws_connected)
+                                    BambuddyEventStream.State.Connecting -> stringResource(R.string.settings_live_ws_connecting)
                                     is BambuddyEventStream.State.Retrying ->
-                                        "Live stream retrying (attempt ${live.attempt})…"
+                                        stringResource(R.string.settings_live_ws_retrying, live.attempt)
                                     BambuddyEventStream.State.Idle -> null
                                 }
                                 if (streamText != null) {
@@ -199,7 +201,7 @@ fun SettingsScreen(
                             }
                         }
                         Text(
-                            text = if (bambuddyConfig.isConfigured) "Edit" else "Connect",
+                            text = stringResource(if (bambuddyConfig.isConfigured) R.string.action_edit else R.string.action_connect),
                             color = NCColor.AccentLight,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -230,7 +232,7 @@ fun SettingsScreen(
 
             item(key = "relay-section") {
                 SectionEyebrow(
-                    text = "Relay & Covers",
+                    text = stringResource(R.string.settings_section_relay_covers),
                     modifier = Modifier.padding(top = 6.dp, start = 4.dp, bottom = 4.dp),
                 )
                 GlassCard(
@@ -244,7 +246,7 @@ fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "nozzlecast-relay",
+                                text = stringResource(R.string.settings_relay_name),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -252,11 +254,11 @@ fun SettingsScreen(
                             val relaySummary = relayConfig.config?.let { cfg ->
                                 val delivery = state.relayAlertsDelivery
                                 if (delivery?.active == true) {
-                                    "${cfg.url} · Alerts active"
+                                    stringResource(R.string.settings_relay_alerts_active, cfg.url)
                                 } else {
                                     cfg.url
                                 }
-                            } ?: "Not configured (optional)"
+                            } ?: stringResource(R.string.settings_not_configured_optional)
                             Text(
                                 text = relaySummary,
                                 fontSize = 13.sp,
@@ -264,7 +266,7 @@ fun SettingsScreen(
                             )
                         }
                         Text(
-                            text = if (relayConfig.isConfigured) "Edit" else "Set Up",
+                            text = stringResource(if (relayConfig.isConfigured) R.string.action_edit else R.string.settings_set_up),
                             color = NCColor.AccentLight,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -274,22 +276,27 @@ fun SettingsScreen(
 
             item(key = "alerts-section") {
                 SectionEyebrow(
-                    text = "Alerts & Live Updates",
+                    text = stringResource(R.string.settings_section_alerts),
                     modifier = Modifier.padding(top = 6.dp, start = 4.dp, bottom = 4.dp),
                 )
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    val distributorName = state.unifiedPushDistributor
+                        ?: stringResource(R.string.settings_delivery_distributor_fallback)
                     val deliverySource = when {
-                        state.isShowingDemoData -> "Demo mode (3 sample alerts)"
+                        state.isShowingDemoData -> stringResource(R.string.settings_delivery_demo)
+                        state.unifiedPushEndpoint != null && state.unifiedPushEncrypted ->
+                            stringResource(R.string.settings_delivery_unifiedpush_encrypted, distributorName)
+
                         state.unifiedPushEndpoint != null ->
-                            "UnifiedPush via ${state.unifiedPushDistributor ?: "distributor"}"
+                            stringResource(R.string.settings_delivery_unifiedpush, distributorName)
 
                         state.relayAlertsDelivery?.active == true ->
-                            "Relay alert feed (WorkManager sync)"
+                            stringResource(R.string.settings_delivery_relay_feed)
 
-                        else -> "Bambuddy notification log (WorkManager sync)"
+                        else -> stringResource(R.string.settings_delivery_bambuddy_log)
                     }
                     Text(
-                        text = "Delivery Path",
+                        text = stringResource(R.string.settings_delivery_path),
                         fontSize = 12.sp,
                         color = NCColor.TextTertiary,
                     )
@@ -308,7 +315,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Last checked $rel",
+                            text = stringResource(R.string.settings_last_checked, rel),
                             fontSize = 12.sp,
                             color = NCColor.TextTertiary,
                         )
@@ -332,18 +339,20 @@ fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (notificationsGranted) "Notifications allowed" else "Notifications blocked",
+                                text = stringResource(if (notificationsGranted) R.string.settings_notifications_allowed else R.string.settings_notifications_blocked),
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 13.5.sp,
                                 color = if (notificationsGranted) NCColor.TextPrimary else NCColor.StatusWarning,
                             )
                             if (Build.VERSION.SDK_INT >= 36) {
                                 Text(
-                                    text = if (promotedAllowed) {
-                                        "Android 16 Live Updates promoted"
-                                    } else {
-                                        "Live Updates promotion disabled in system settings"
-                                    },
+                                    text = stringResource(
+                                        if (promotedAllowed) {
+                                            R.string.settings_live_updates_promoted
+                                        } else {
+                                            R.string.settings_live_updates_disabled
+                                        },
+                                    ),
                                     fontSize = 12.sp,
                                     color = NCColor.TextSecondary,
                                 )
@@ -362,7 +371,7 @@ fun SettingsScreen(
                                     }
                                 },
                             ) {
-                                Text("Allow")
+                                Text(stringResource(R.string.action_allow))
                             }
                         } else if (Build.VERSION.SDK_INT >= 36 && !promotedAllowed) {
                             OutlinedButton(
@@ -378,7 +387,7 @@ fun SettingsScreen(
                                     }
                                 },
                             ) {
-                                Text("Enable Live")
+                                Text(stringResource(R.string.settings_enable_live))
                             }
                         }
                     }
@@ -394,7 +403,7 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f),
                         ) {
                             Text(
-                                text = if (state.unifiedPushEndpoint != null) "UnifiedPush" else "Set Up Push",
+                                text = stringResource(if (state.unifiedPushEndpoint != null) R.string.settings_unifiedpush else R.string.settings_set_up_push),
                                 maxLines = 1,
                             )
                         }
@@ -411,7 +420,7 @@ fun SettingsScreen(
                                 enabled = !isCheckingAlerts,
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text(if (isCheckingAlerts) "Checking…" else "Check Now", maxLines = 1)
+                                Text(stringResource(if (isCheckingAlerts) R.string.settings_checking else R.string.settings_check_now), maxLines = 1)
                             }
                         }
                     }
@@ -427,7 +436,7 @@ fun SettingsScreen(
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("Dismiss Live Notification Preview")
+                            Text(stringResource(R.string.settings_dismiss_live_preview))
                         }
                     } else {
                         Button(
@@ -448,7 +457,7 @@ fun SettingsScreen(
                                 contentColor = NCColor.OnAccent,
                             ),
                         ) {
-                            Text("Preview Live Print Notification", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.settings_preview_live), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -456,18 +465,18 @@ fun SettingsScreen(
 
             item(key = "about-section") {
                 SectionEyebrow(
-                    text = "About",
+                    text = stringResource(R.string.settings_section_about),
                     modifier = Modifier.padding(top = 6.dp, start = 4.dp, bottom = 4.dp),
                 )
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "NozzleCast for Android · v${BuildConfig.VERSION_NAME}",
+                        text = stringResource(R.string.settings_version_line, BuildConfig.VERSION_NAME),
                         fontWeight = FontWeight.SemiBold,
                         color = NCColor.TextPrimary,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Direct connection to your self-hosted Bambuddy server. No NozzleCast backend, account system, or analytics. Credentials are encrypted with Google Tink and Android Keystore.",
+                        text = stringResource(R.string.settings_about_body),
                         fontSize = 12.5.sp,
                         color = NCColor.TextSecondary,
                     )
@@ -500,6 +509,7 @@ fun SettingsScreen(
         UnifiedPushSheet(
             endpoint = state.unifiedPushEndpoint,
             distributor = state.unifiedPushDistributor,
+            isEncrypted = state.unifiedPushEncrypted,
             onRegister = { pkg ->
                 UnifiedPushManager.register(context, pkg)
                 showUnifiedPushSheet = false
@@ -519,6 +529,7 @@ fun SettingsScreen(
 private fun UnifiedPushSheet(
     endpoint: String?,
     distributor: String?,
+    isEncrypted: Boolean,
     onRegister: (String) -> Unit,
     onUnregister: () -> Unit,
     onDismiss: () -> Unit,
@@ -541,15 +552,19 @@ private fun UnifiedPushSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "UnifiedPush",
+                text = stringResource(R.string.settings_unifiedpush),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
 
             if (endpoint != null) {
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    val distributorLabel = distributor ?: stringResource(R.string.settings_delivery_distributor_fallback)
                     Text(
-                        text = "Registered via ${distributor ?: "distributor"}",
+                        text = stringResource(
+                            if (isEncrypted) R.string.settings_up_registered_encrypted else R.string.settings_up_registered,
+                            distributorLabel,
+                        ),
                         fontWeight = FontWeight.SemiBold,
                         color = NCColor.TextPrimary,
                     )
@@ -564,17 +579,17 @@ private fun UnifiedPushSheet(
                     onClick = onUnregister,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Unregister UnifiedPush", color = NCColor.Destructive)
+                    Text(stringResource(R.string.settings_up_unregister), color = NCColor.Destructive)
                 }
             } else if (distributors.isEmpty()) {
                 Text(
-                    text = "No UnifiedPush distributor (such as ntfy or Sunup) was found on this device. NozzleCast will fall back to periodic WorkManager sync via your relay or Bambuddy notification log.",
+                    text = stringResource(R.string.settings_up_no_distributor),
                     fontSize = 13.sp,
                     color = NCColor.TextSecondary,
                 )
             } else {
                 Text(
-                    text = "Choose a distributor app to receive instant alerts and live print updates from your relay:",
+                    text = stringResource(R.string.settings_up_choose_distributor),
                     fontSize = 13.sp,
                     color = NCColor.TextSecondary,
                 )
@@ -601,7 +616,7 @@ private fun UnifiedPushSheet(
                                 )
                             }
                             Text(
-                                text = "Select",
+                                text = stringResource(R.string.action_select),
                                 color = NCColor.AccentLight,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -645,7 +660,7 @@ private fun BambuddyConnectionSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "Connect Bambuddy Server",
+                text = stringResource(R.string.settings_connect_bambuddy_title),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -653,8 +668,8 @@ private fun BambuddyConnectionSheet(
             OutlinedTextField(
                 value = serverUrl,
                 onValueChange = { serverUrl = it },
-                label = { Text("Server URL") },
-                placeholder = { Text("https://bambuddy.example.com") },
+                label = { Text(stringResource(R.string.settings_server_url_label)) },
+                placeholder = { Text(stringResource(R.string.settings_server_url_placeholder)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth(),
@@ -663,14 +678,14 @@ private fun BambuddyConnectionSheet(
             OutlinedTextField(
                 value = apiKey,
                 onValueChange = { apiKey = it },
-                label = { Text("API Key") },
+                label = { Text(stringResource(R.string.settings_api_key_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
             )
 
             Text(
-                text = "Find your API key in Bambuddy under Settings → API Keys. Read Status is required.",
+                text = stringResource(R.string.settings_api_key_hint),
                 fontSize = 12.sp,
                 color = NCColor.TextSecondary,
             )
@@ -686,7 +701,7 @@ private fun BambuddyConnectionSheet(
                         tint = NCColor.StatusPrinting,
                         modifier = Modifier.size(18.dp),
                     )
-                    Text("Connected as $user", color = NCColor.StatusPrinting, fontSize = 13.5.sp)
+                    Text(stringResource(R.string.settings_connected_as, user), color = NCColor.StatusPrinting, fontSize = 13.5.sp)
                 }
             }
 
@@ -705,6 +720,7 @@ private fun BambuddyConnectionSheet(
                 }
             }
 
+            val connectionFailedMsg = stringResource(R.string.settings_connection_failed)
             Button(
                 onClick = {
                     scope.launch {
@@ -720,7 +736,7 @@ private fun BambuddyConnectionSheet(
                                 onDismiss()
                             }
                             .onFailure { err ->
-                                errorMsg = err.message ?: "Connection failed"
+                                errorMsg = err.message ?: connectionFailedMsg
                             }
                     }
                 },
@@ -738,7 +754,7 @@ private fun BambuddyConnectionSheet(
                         color = NCColor.OnAccent,
                     )
                 } else {
-                    Text("Save & Test Connection", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.settings_save_and_test), fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -753,7 +769,7 @@ private fun BambuddyConnectionSheet(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = NCColor.Destructive),
                 ) {
-                    Text("Disconnect")
+                    Text(stringResource(R.string.action_disconnect))
                 }
             }
         }
@@ -791,7 +807,7 @@ private fun RelayConnectionSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "nozzlecast-relay",
+                text = stringResource(R.string.settings_relay_name),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -799,8 +815,8 @@ private fun RelayConnectionSheet(
             OutlinedTextField(
                 value = url,
                 onValueChange = { url = it },
-                label = { Text("Relay URL") },
-                placeholder = { Text("https://relay.example.com") },
+                label = { Text(stringResource(R.string.settings_relay_url_label)) },
+                placeholder = { Text(stringResource(R.string.settings_relay_url_placeholder)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth(),
@@ -809,14 +825,14 @@ private fun RelayConnectionSheet(
             OutlinedTextField(
                 value = secret,
                 onValueChange = { secret = it },
-                label = { Text("Registration Secret") },
+                label = { Text(stringResource(R.string.settings_registration_secret_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
             )
 
             Text(
-                text = "Provides cover renders for HTTPS-dispatched prints and push-driven alerts.",
+                text = stringResource(R.string.settings_relay_hint),
                 fontSize = 12.sp,
                 color = NCColor.TextSecondary,
             )
@@ -825,6 +841,7 @@ private fun RelayConnectionSheet(
                 Text(text = msg, color = NCColor.StatusError, fontSize = 13.sp)
             }
 
+            val failedSaveRelayMsg = stringResource(R.string.settings_failed_save_relay)
             Button(
                 onClick = {
                     scope.launch {
@@ -834,7 +851,7 @@ private fun RelayConnectionSheet(
                         isSaving = false
                         result
                             .onSuccess { onDismiss() }
-                            .onFailure { err -> errorMsg = err.message ?: "Failed to save relay" }
+                            .onFailure { err -> errorMsg = err.message ?: failedSaveRelayMsg }
                     }
                 },
                 enabled = url.isNotBlank() && secret.isNotBlank() && !isSaving,
@@ -844,7 +861,7 @@ private fun RelayConnectionSheet(
                     contentColor = NCColor.OnAccent,
                 ),
             ) {
-                Text("Save", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_save), fontWeight = FontWeight.SemiBold)
             }
 
             if (isConfigured) {
@@ -857,7 +874,7 @@ private fun RelayConnectionSheet(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Disconnect", color = NCColor.Destructive)
+                    Text(stringResource(R.string.action_disconnect), color = NCColor.Destructive)
                 }
             }
         }

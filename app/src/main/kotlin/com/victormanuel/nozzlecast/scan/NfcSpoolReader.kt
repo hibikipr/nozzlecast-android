@@ -1,7 +1,9 @@
 package com.victormanuel.nozzlecast.scan
 
+import android.content.Context
 import android.nfc.Tag
 import android.nfc.tech.MifareClassic
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.scan.BambuRfidParser
 import com.victormanuel.nozzlecast.core.scan.BambuRfidTagData
 
@@ -14,16 +16,16 @@ sealed interface NfcReadOutcome {
 object NfcSpoolReader {
     private val TARGET_BLOCKS = listOf(1, 2, 4, 5, 6, 9, 16)
 
-    fun readTag(tag: Tag): NfcReadOutcome {
+    fun readTag(context: Context, tag: Tag): NfcReadOutcome {
         val uidBytes = tag.id
         if (uidBytes == null || uidBytes.isEmpty()) {
-            return NfcReadOutcome.Error("NFC tag has no readable UID.")
+            return NfcReadOutcome.Error(context.getString(R.string.nfc_no_readable_uid))
         }
         val uidHex = BambuRfidParser.formatUid(uidBytes)
         val mifare = MifareClassic.get(tag)
             ?: return NfcReadOutcome.GenericTag(
                 tagUid = uidHex,
-                note = "MIFARE Classic is unavailable for this tag or device; linking UID only.",
+                note = context.getString(R.string.nfc_mifare_unavailable),
             )
 
         return try {
@@ -51,13 +53,13 @@ object NfcSpoolReader {
             } else {
                 NfcReadOutcome.GenericTag(
                     tagUid = uidHex,
-                    note = "Tag is not a formatted Bambu spool tag; captured UID only.",
+                    note = context.getString(R.string.nfc_not_bambu_tag),
                 )
             }
         } catch (t: Throwable) {
             NfcReadOutcome.GenericTag(
                 tagUid = uidHex,
-                note = t.message ?: "Couldn't read tag blocks; captured UID only.",
+                note = t.message ?: context.getString(R.string.nfc_read_failed_uid_only),
             )
         } finally {
             runCatching { mifare.close() }

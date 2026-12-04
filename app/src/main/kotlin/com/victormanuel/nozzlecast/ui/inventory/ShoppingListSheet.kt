@@ -29,9 +29,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.ShoppingListItem
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.store.AppState
@@ -39,6 +41,7 @@ import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
 import com.victormanuel.nozzlecast.ui.components.SectionEyebrow
 import com.victormanuel.nozzlecast.ui.theme.NCColor
+import com.victormanuel.nozzlecast.ui.theme.localizedTitle
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,12 +89,12 @@ fun ShoppingListSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Shopping List",
+                    text = stringResource(R.string.shopping_list_title),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                 )
                 TextButton(onClick = onDismiss) {
-                    Text("Done", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.action_done), color = NCColor.AccentLight)
                 }
             }
             HorizontalDivider(color = NCColor.Divider)
@@ -105,7 +108,7 @@ fun ShoppingListSheet(
             ) {
                 if (lowStockSuggestions.isNotEmpty()) {
                     item(key = "low-header") {
-                        SectionEyebrow(text = "Running Low")
+                        SectionEyebrow(text = stringResource(R.string.shopping_running_low))
                     }
                     items(lowStockSuggestions, key = { "suggest-${it.id}" }) { spool ->
                         Row(
@@ -128,7 +131,7 @@ fun ShoppingListSheet(
                                     color = NCColor.TextPrimary,
                                 )
                                 Text(
-                                    text = "${spool.remainingPercent}% left",
+                                    text = stringResource(R.string.shopping_percent_left, spool.remainingPercent),
                                     fontSize = 12.sp,
                                     color = NCColor.StatusWarning,
                                 )
@@ -136,7 +139,7 @@ fun ShoppingListSheet(
                             IconButton(onClick = { scope.launch { appStore.addToShoppingList(spool) } }) {
                                 Icon(
                                     imageVector = Icons.Filled.AddShoppingCart,
-                                    contentDescription = "Add to shopping list",
+                                    contentDescription = stringResource(R.string.inventory_add_to_shopping_cd),
                                     tint = NCColor.AccentLight,
                                 )
                             }
@@ -149,7 +152,7 @@ fun ShoppingListSheet(
                     if (itemsForStatus.isNotEmpty()) {
                         item(key = "header-${status.rawValue}") {
                             SectionEyebrow(
-                                text = status.title,
+                                text = status.localizedTitle(),
                                 modifier = Modifier.padding(top = 6.dp),
                             )
                         }
@@ -171,7 +174,7 @@ fun ShoppingListSheet(
                                         color = NCColor.TextPrimary,
                                     )
                                     Text(
-                                        text = "Qty: ${item.quantity}",
+                                        text = stringResource(R.string.shopping_qty, item.quantity),
                                         fontSize = 12.sp,
                                         color = NCColor.TextSecondary,
                                     )
@@ -182,7 +185,7 @@ fun ShoppingListSheet(
                                             scope.launch { appStore.setShoppingListStatus(item.id, nextStatus) }
                                         },
                                     ) {
-                                        Text(nextStatus.title, color = NCColor.AccentLight, fontSize = 12.sp)
+                                        Text(nextStatus.localizedTitle(), color = NCColor.AccentLight, fontSize = 12.sp)
                                         Spacer(modifier = Modifier.size(4.dp))
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -199,7 +202,7 @@ fun ShoppingListSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Filled.Delete,
-                                        contentDescription = "Remove item",
+                                        contentDescription = stringResource(R.string.shopping_remove_item_cd),
                                         tint = NCColor.Destructive,
                                         modifier = Modifier.size(18.dp),
                                     )
@@ -212,7 +215,7 @@ fun ShoppingListSheet(
                 if (state.shoppingList.isEmpty() && lowStockSuggestions.isEmpty()) {
                     item(key = "empty-shopping") {
                         Text(
-                            text = "Nothing to buy. Tap \"Shop\" on a spool in your inventory to add it here.",
+                            text = stringResource(R.string.shopping_empty),
                             fontSize = 13.sp,
                             color = NCColor.TextTertiary,
                             modifier = Modifier.padding(vertical = 16.dp),

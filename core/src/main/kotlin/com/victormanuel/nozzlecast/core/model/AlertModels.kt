@@ -30,6 +30,7 @@ data class AlertFeedState(
     val deviceKey: String? = null,
     val unifiedPushEndpoint: String? = null,
     val unifiedPushDistributor: String? = null,
+    val unifiedPushEncrypted: Boolean = false,
 )
 
 @Serializable

@@ -11,6 +11,7 @@ import com.victormanuel.nozzlecast.core.storage.AlertPersistence
 import com.victormanuel.nozzlecast.core.storage.BambuddyConfigStore
 import com.victormanuel.nozzlecast.core.storage.CredentialStore
 import com.victormanuel.nozzlecast.core.storage.RelayConfigStore
+import com.victormanuel.nozzlecast.core.storage.WebPushKeyStore
 import com.victormanuel.nozzlecast.core.store.AlertSyncEngine
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.notifications.AlertSyncWorker
@@ -63,6 +64,10 @@ open class NozzleCastApplication : Application() {
         NotificationHelper(applicationContext)
     }
 
+    val webPushKeyStore: WebPushKeyStore by lazy {
+        WebPushKeyStore(credentialStore)
+    }
+
     val alertSyncEngine: AlertSyncEngine by lazy {
         AlertSyncEngine(
             persistence = alertPersistence,
@@ -76,6 +81,7 @@ open class NozzleCastApplication : Application() {
             bambuddyConfigStore = bambuddyConfigStore,
             relayConfigStore = relayConfigStore,
             alertSyncEngine = alertSyncEngine,
+            webPushKeyStore = webPushKeyStore,
         ).apply {
             onNewAlerts = { alerts ->
                 applicationScope.launch {

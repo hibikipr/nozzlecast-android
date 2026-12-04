@@ -69,12 +69,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.annotation.StringRes
 import com.victormanuel.nozzlecast.NozzleCastApplication
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.network.TagLinkOrigin
 import com.victormanuel.nozzlecast.core.scan.BambuRfidParser
@@ -90,15 +94,16 @@ import com.victormanuel.nozzlecast.scan.NfcSpoolReader
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
 import com.victormanuel.nozzlecast.ui.components.GlassCard
 import com.victormanuel.nozzlecast.ui.theme.NCColor
+import com.victormanuel.nozzlecast.ui.theme.localizedSpoolEffectLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class ScanMode(val label: String) {
-    BARCODE("Barcode"),
-    LABEL("Label"),
-    NFC("NFC"),
-    MANUAL("Manual"),
+private enum class ScanMode(@StringRes val labelRes: Int) {
+    BARCODE(R.string.scan_mode_barcode),
+    LABEL(R.string.scan_mode_label),
+    NFC(R.string.scan_mode_nfc),
+    MANUAL(R.string.scan_mode_manual),
 }
 
 private enum class ScanStep {
@@ -209,7 +214,7 @@ fun ScanScreen(
             if (outcome.lookupError != null) {
                 noticeMessage = outcome.lookupError
             } else if (!outcome.found && notifyMissing) {
-                noticeMessage = "No match in OFD or SpoolmanDB-Community for \"$code\". Enter the details below."
+                noticeMessage = context.getString(R.string.scan_barcode_not_found, code)
             }
         }
     }
@@ -235,7 +240,7 @@ fun ScanScreen(
             val reading = LabelImageAnalyzer.analyzeUri(context, uri)
             if (reading == null) {
                 step = ScanStep.CAPTURE
-                noticeMessage = "Couldn't read that photo."
+                noticeMessage = context.getString(R.string.scan_photo_read_error)
             } else {
                 val outcome = app.filamentLookupService.analyze(reading)
                 applyScannedResult(outcome.result, outcome.source)
@@ -258,7 +263,7 @@ fun ScanScreen(
                 { tag ->
                     scope.launch {
                         step = ScanStep.LOADING
-                        val outcome = withContext(Dispatchers.IO) { NfcSpoolReader.readTag(tag) }
+                        val outcome = withContext(Dispatchers.IO) { NfcSpoolReader.readTag(context, tag) }
                         when (outcome) {
                             is NfcReadOutcome.BambuTag -> {
                                 nfcStatusNote = null
@@ -311,7 +316,7 @@ fun ScanScreen(
                 ),
                 title = {
                     Text(
-                        text = "Scan Spool",
+                        text = stringResource(R.string.scan_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
@@ -319,7 +324,7 @@ fun ScanScreen(
                 actions = {
                     if (step == ScanStep.REVIEW) {
                         IconButton(onClick = { resetToCapture(if (mode == ScanMode.MANUAL) ScanMode.BARCODE else mode) }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Reset", tint = NCColor.TextPrimary)
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.scan_reset_cd), tint = NCColor.TextPrimary)
                         }
                     }
                 },
@@ -350,7 +355,7 @@ fun ScanScreen(
                                 inactiveContentColor = NCColor.TextSecondary,
                             ),
                         ) {
-                            Text(entry.label, fontSize = 12.5.sp, maxLines = 1)
+                            Text(stringResource(entry.labelRes), fontSize = 12.5.sp, maxLines = 1)
                         }
                     }
                 }
@@ -374,7 +379,7 @@ fun ScanScreen(
                                     .weight(1f),
                             )
                             Text(
-                                text = "Point your camera at a spool EAN/UPC or SKU barcode. Lookups query OFD and SpoolmanDB-Community directly.",
+                                text = stringResource(R.string.scan_barcode_hint),
                                 fontSize = 12.sp,
                                 color = NCColor.TextSecondary,
                             )
@@ -384,7 +389,7 @@ fun ScanScreen(
                             ) {
                                 Icon(Icons.Filled.QrCode2, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.size(8.dp))
-                                Text("Enter Code Manually")
+                                Text(stringResource(R.string.scan_enter_code_manually))
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                         }
@@ -419,13 +424,13 @@ fun ScanScreen(
                                 ) {
                                     Icon(Icons.Filled.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.size(6.dp))
-                                    Text("Pick Photo")
+                                    Text(stringResource(R.string.scan_pick_photo))
                                 }
                                 OutlinedButton(
                                     onClick = { showPasteLabelDialog = true },
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Text("Paste Text")
+                                    Text(stringResource(R.string.scan_paste_text))
                                 }
                             }
                             Spacer(modifier = Modifier.height(6.dp))
@@ -452,13 +457,13 @@ fun ScanScreen(
                                         )
                                         val (nfcHeadline, nfcBody) = when {
                                             nfcAdapter == null ->
-                                                "No NFC Hardware" to "This device or emulator does not have an NFC reader. Switch to Barcode, Label, or Manual mode."
+                                                stringResource(R.string.scan_nfc_no_hardware_title) to stringResource(R.string.scan_nfc_no_hardware_body)
 
                                             !nfcAdapter.isEnabled ->
-                                                "NFC is Turned Off" to "Enable NFC in Android Settings, then hold the back of your phone against a Bambu spool tag."
+                                                stringResource(R.string.scan_nfc_off_title) to stringResource(R.string.scan_nfc_off_body)
 
                                             else ->
-                                                "Ready to Scan NFC Tag" to "Hold your phone against the spool's RFID tag. Bambu Lab 1K MIFARE Classic blocks are decoded automatically on supported hardware; other tags capture their UID."
+                                                stringResource(R.string.scan_nfc_ready_title) to stringResource(R.string.scan_nfc_ready_body)
                                         }
                                         Text(
                                             text = nfcHeadline,
@@ -477,7 +482,7 @@ fun ScanScreen(
                                                     runCatching { context.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }
                                                 },
                                             ) {
-                                                Text("Open NFC Settings")
+                                                Text(stringResource(R.string.scan_open_nfc_settings))
                                             }
                                         }
                                     }
@@ -498,7 +503,7 @@ fun ScanScreen(
                                             contentColor = NCColor.OnAccent,
                                         ),
                                     ) {
-                                        Text("Simulate Bambu Tag", fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(R.string.scan_simulate_bambu_tag), fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -520,9 +525,9 @@ fun ScanScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             CircularProgressIndicator(color = NCColor.Accent)
-                            Text("Reading spool details…", color = NCColor.TextSecondary)
+                            Text(stringResource(R.string.scan_reading_details), color = NCColor.TextSecondary)
                             TextButton(onClick = { resetToCapture(ScanMode.BARCODE) }) {
-                                Text("Cancel", color = NCColor.AccentLight)
+                                Text(stringResource(R.string.action_cancel), color = NCColor.AccentLight)
                             }
                         }
                     }
@@ -552,7 +557,7 @@ fun ScanScreen(
                                         .map { it.trim() }
                                         .filter { it.isNotEmpty() }
                                         .joinToString(" · ")
-                                        .ifEmpty { "New Filament Spool" }
+                                        .ifEmpty { stringResource(R.string.scan_new_spool_fallback) }
                                     Text(
                                         text = summaryTitle,
                                         fontWeight = FontWeight.SemiBold,
@@ -561,7 +566,7 @@ fun ScanScreen(
                                     val metaParts = buildList {
                                         sourceLabel?.let { add(it.uppercase()) }
                                         matchedCode?.let { add(it) }
-                                        tagUid?.let { add("Tag $it") }
+                                        tagUid?.let { add(stringResource(R.string.scan_tag_prefix, it)) }
                                     }
                                     if (metaParts.isNotEmpty()) {
                                         Text(
@@ -572,7 +577,7 @@ fun ScanScreen(
                                     }
                                     alsoMatches?.let { alt ->
                                         Text(
-                                            text = "Also matches: $alt",
+                                            text = stringResource(R.string.scan_also_matches, alt),
                                             fontSize = 11.5.sp,
                                             color = NCColor.TextTertiary,
                                         )
@@ -609,14 +614,14 @@ fun ScanScreen(
                             OutlinedTextField(
                                 value = material,
                                 onValueChange = { material = it },
-                                label = { Text("Material") },
+                                label = { Text(stringResource(R.string.edit_spool_material_label)) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f),
                             )
                             OutlinedTextField(
                                 value = subtype,
                                 onValueChange = { subtype = it },
-                                label = { Text("Subtype") },
+                                label = { Text(stringResource(R.string.scan_subtype_label)) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f),
                             )
@@ -625,7 +630,7 @@ fun ScanScreen(
                         OutlinedTextField(
                             value = brand,
                             onValueChange = { brand = it },
-                            label = { Text("Brand") },
+                            label = { Text(stringResource(R.string.edit_spool_brand_label)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -634,21 +639,21 @@ fun ScanScreen(
                             OutlinedTextField(
                                 value = colorName,
                                 onValueChange = { colorName = it },
-                                label = { Text("Color Name") },
+                                label = { Text(stringResource(R.string.edit_spool_color_name_label)) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1.3f),
                             )
                             OutlinedTextField(
                                 value = colorHex,
                                 onValueChange = { colorHex = it },
-                                label = { Text("Color #Hex") },
+                                label = { Text(stringResource(R.string.scan_color_hex_label)) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f),
                             )
                         }
 
                         Text(
-                            text = "Finish / Effect",
+                            text = stringResource(R.string.scan_finish_effect),
                             fontSize = 12.sp,
                             color = NCColor.TextTertiary,
                         )
@@ -658,12 +663,12 @@ fun ScanScreen(
                                 .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            SpoolEffectOptions.all.forEach { (value, label) ->
+                            SpoolEffectOptions.all.forEach { (value, _) ->
                                 val selected = (effectType.orEmpty()) == value
                                 FilterChip(
                                     selected = selected,
                                     onClick = { effectType = value.takeIf { it.isNotEmpty() } },
-                                    label = { Text(label, fontSize = 12.sp) },
+                                    label = { Text(localizedSpoolEffectLabel(value), fontSize = 12.sp) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = NCColor.Accent.copy(alpha = 0.24f),
                                         selectedLabelColor = NCColor.AccentLight,
@@ -676,7 +681,7 @@ fun ScanScreen(
                             OutlinedTextField(
                                 value = weightText,
                                 onValueChange = { weightText = it },
-                                label = { Text("Weight (g)") },
+                                label = { Text(stringResource(R.string.scan_weight_label)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(1f),
@@ -684,7 +689,7 @@ fun ScanScreen(
                             OutlinedTextField(
                                 value = minTempText,
                                 onValueChange = { minTempText = it },
-                                label = { Text("Min °C") },
+                                label = { Text(stringResource(R.string.edit_spool_min_temp_label)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.75f),
@@ -692,7 +697,7 @@ fun ScanScreen(
                             OutlinedTextField(
                                 value = maxTempText,
                                 onValueChange = { maxTempText = it },
-                                label = { Text("Max °C") },
+                                label = { Text(stringResource(R.string.edit_spool_max_temp_label)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.75f),
@@ -704,13 +709,13 @@ fun ScanScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Quantity", color = NCColor.TextSecondary, fontSize = 14.sp)
+                            Text(stringResource(R.string.scan_quantity_label), color = NCColor.TextSecondary, fontSize = 14.sp)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(
                                     onClick = { if (quantity > 1) quantity -= 1 },
                                     enabled = quantity > 1,
                                 ) {
-                                    Icon(Icons.Filled.Remove, contentDescription = "Decrease quantity")
+                                    Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.scan_decrease_qty_cd))
                                 }
                                 Text(
                                     text = quantity.toString(),
@@ -722,7 +727,7 @@ fun ScanScreen(
                                     onClick = { if (quantity < 10) quantity += 1 },
                                     enabled = quantity < 10,
                                 ) {
-                                    Icon(Icons.Filled.Add, contentDescription = "Increase quantity")
+                                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.scan_increase_qty_cd))
                                 }
                             }
                         }
@@ -788,7 +793,11 @@ fun ScanScreen(
                             ),
                         ) {
                             Text(
-                                text = if (isSaving) "Adding…" else if (quantity > 1) "Add $quantity Spools to Inventory" else "Add to Inventory",
+                                text = if (isSaving) {
+                                    stringResource(R.string.scan_adding)
+                                } else {
+                                    pluralStringResource(R.plurals.scan_add_spools, quantity, quantity)
+                                },
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }
@@ -799,7 +808,7 @@ fun ScanScreen(
                                 enabled = !isSaving,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("Link Tag to Existing Spool")
+                                Text(stringResource(R.string.scan_link_existing_spool))
                             }
                         }
 
@@ -827,11 +836,9 @@ fun ScanScreen(
                                     modifier = Modifier.size(48.dp),
                                 )
                                 val doneTitle = if (linkedExistingSpoolName != null) {
-                                    "NFC Tag Linked"
-                                } else if (addedCount > 1) {
-                                    "Added $addedCount Spools"
+                                    stringResource(R.string.scan_done_linked)
                                 } else {
-                                    "Spool Added to Inventory"
+                                    pluralStringResource(R.plurals.scan_done_added, addedCount, addedCount)
                                 }
                                 Text(
                                     text = doneTitle,
@@ -840,7 +847,7 @@ fun ScanScreen(
                                     color = NCColor.TextPrimary,
                                 )
                                 val subtitle = linkedExistingSpoolName?.let {
-                                    "Tag $tagUid linked to $it."
+                                    stringResource(R.string.scan_done_linked_subtitle, tagUid.orEmpty(), it)
                                 } ?: listOf(brand, material, colorName.ifBlank { null })
                                     .filterNotNull()
                                     .filter { it.isNotBlank() }
@@ -860,13 +867,13 @@ fun ScanScreen(
                                         contentColor = NCColor.OnAccent,
                                     ),
                                 ) {
-                                    Text("View Inventory", fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.scan_view_inventory), fontWeight = FontWeight.SemiBold)
                                 }
                                 OutlinedButton(
                                     onClick = { resetToCapture(if (mode == ScanMode.MANUAL) ScanMode.BARCODE else mode) },
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text("Scan Another")
+                                    Text(stringResource(R.string.scan_scan_another))
                                 }
                             }
                         }
@@ -882,12 +889,12 @@ fun ScanScreen(
                 showManualCodeDialog = false
                 manualCodeText = ""
             },
-            title = { Text("Enter Code Manually") },
+            title = { Text(stringResource(R.string.scan_enter_code_manually)) },
             text = {
                 OutlinedTextField(
                     value = manualCodeText,
                     onValueChange = { manualCodeText = it },
-                    label = { Text("Barcode or SKU") },
+                    label = { Text(stringResource(R.string.scan_barcode_or_sku)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                     modifier = Modifier.fillMaxWidth(),
@@ -902,7 +909,7 @@ fun ScanScreen(
                         if (code.isNotEmpty()) runBarcodeLookup(code, notifyMissing = true)
                     },
                 ) {
-                    Text("Look Up", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.scan_look_up), color = NCColor.AccentLight)
                 }
             },
             dismissButton = {
@@ -912,7 +919,7 @@ fun ScanScreen(
                         manualCodeText = ""
                     },
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
             containerColor = NCColor.SheetBackground,
@@ -927,12 +934,12 @@ fun ScanScreen(
                 showPasteLabelDialog = false
                 pasteLabelText = ""
             },
-            title = { Text("Parse Label or Product Title") },
+            title = { Text(stringResource(R.string.scan_parse_label_title)) },
             text = {
                 OutlinedTextField(
                     value = pasteLabelText,
                     onValueChange = { pasteLabelText = it },
-                    label = { Text("e.g. eSUN PLA+ Black 1kg 190-220C") },
+                    label = { Text(stringResource(R.string.scan_parse_label_hint)) },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -946,7 +953,7 @@ fun ScanScreen(
                         if (text.isNotEmpty()) runLabelReading(FilamentLabelReader.Reading(text = text))
                     },
                 ) {
-                    Text("Analyze", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.scan_analyze), color = NCColor.AccentLight)
                 }
             },
             dismissButton = {
@@ -956,7 +963,7 @@ fun ScanScreen(
                         pasteLabelText = ""
                     },
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
             containerColor = NCColor.SheetBackground,
@@ -968,11 +975,11 @@ fun ScanScreen(
     noticeMessage?.let { msg ->
         AlertDialog(
             onDismissRequest = { noticeMessage = null },
-            title = { Text("Scan Notice") },
+            title = { Text(stringResource(R.string.scan_notice_title)) },
             text = { Text(msg) },
             confirmButton = {
                 TextButton(onClick = { noticeMessage = null }) {
-                    Text("OK", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.action_ok), color = NCColor.AccentLight)
                 }
             },
             containerColor = NCColor.SheetBackground,
@@ -1032,12 +1039,12 @@ private fun LinkTagToExistingSheet(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Link Tag $tagUid",
+                text = stringResource(R.string.scan_link_tag_title, tagUid),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "Choose an existing spool in inventory:",
+                text = stringResource(R.string.scan_link_tag_subtitle),
                 fontSize = 13.sp,
                 color = NCColor.TextSecondary,
             )

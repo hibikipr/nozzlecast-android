@@ -21,9 +21,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,7 +52,7 @@ fun AiDetectionSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = "$printerName · AI Failure Detection",
+                text = stringResource(R.string.ai_sheet_title, printerName),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 color = NCColor.TextPrimary,
@@ -62,12 +64,12 @@ fun AiDetectionSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Status",
+                    text = stringResource(R.string.ai_status_label),
                     fontSize = 14.sp,
                     color = NCColor.TextSecondary,
                 )
                 Text(
-                    text = if (isMonitoring) "Monitoring" else "Idle",
+                    text = if (isMonitoring) stringResource(R.string.ai_status_monitoring) else stringResource(R.string.ai_status_idle),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (isMonitoring) NCColor.StatusPrinting else NCColor.TextPrimary,
@@ -76,9 +78,9 @@ fun AiDetectionSheet(
 
             Text(
                 text = if (isMonitoring) {
-                    "This print is being watched for failures."
+                    stringResource(R.string.ai_desc_monitoring)
                 } else {
-                    "No print is being monitored right now. Monitoring starts automatically with the next print."
+                    stringResource(R.string.ai_desc_idle)
                 },
                 fontSize = 13.sp,
                 color = NCColor.TextTertiary,
@@ -104,7 +106,7 @@ fun AiDetectionSheet(
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = "Last error",
+                            text = stringResource(R.string.ai_last_error),
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = NCColor.StatusError,

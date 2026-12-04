@@ -29,14 +29,16 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.HMSError
 import com.victormanuel.nozzlecast.core.network.HmsCodeLookup
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import com.victormanuel.nozzlecast.ui.theme.accentColor
-import com.victormanuel.nozzlecast.ui.theme.caption
+import com.victormanuel.nozzlecast.ui.theme.localizedCaption
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,7 +59,7 @@ fun HmsWarningsSheet(
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = "$printerName · Alerts",
+                text = stringResource(R.string.hms_sheet_title, printerName),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 color = NCColor.TextPrimary,
@@ -131,7 +133,7 @@ private fun HmsWarningRow(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = hms.level.caption(),
+                    text = hms.level.localizedCaption(),
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = levelColor,
@@ -169,7 +171,7 @@ private fun HmsWarningRow(
                 },
             ) {
                 Text(
-                    text = "View on Bambu Wiki",
+                    text = stringResource(R.string.hms_view_bambu_wiki),
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = NCColor.AccentLight,

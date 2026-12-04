@@ -51,6 +51,9 @@ import com.victormanuel.nozzlecast.ui.notifications.NotificationsScreen
 import com.victormanuel.nozzlecast.ui.prints.PrintsScreen
 import com.victormanuel.nozzlecast.ui.scan.ScanScreen
 import com.victormanuel.nozzlecast.ui.settings.SettingsScreen
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import com.victormanuel.nozzlecast.ui.theme.NozzleCastTheme
 import kotlinx.coroutines.launch
@@ -134,16 +137,16 @@ private object Routes {
 
 private data class TopTab(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
 )
 
 private val TopTabs = listOf(
-    TopTab(Routes.MONITOR, "Monitor", Icons.Filled.GridView),
-    TopTab(Routes.PRINTS, "Prints", Icons.AutoMirrored.Filled.ListAlt),
-    TopTab(Routes.SCAN, "Scan", Icons.Filled.QrCodeScanner),
-    TopTab(Routes.INVENTORY, "Inventory", Icons.Filled.Inventory2),
-    TopTab(Routes.SETTINGS, "Settings", Icons.Filled.Settings),
+    TopTab(Routes.MONITOR, R.string.nav_monitor, Icons.Filled.GridView),
+    TopTab(Routes.PRINTS, R.string.nav_prints, Icons.AutoMirrored.Filled.ListAlt),
+    TopTab(Routes.SCAN, R.string.nav_scan, Icons.Filled.QrCodeScanner),
+    TopTab(Routes.INVENTORY, R.string.nav_inventory, Icons.Filled.Inventory2),
+    TopTab(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings),
 )
 
 @Composable
@@ -195,8 +198,8 @@ private fun NozzleCastAppShell(
                                     launchSingleTop = true
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) },
+                            icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
+                            label = { Text(stringResource(tab.labelRes)) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = NCColor.Accent,
                                 selectedTextColor = NCColor.Accent,
@@ -327,11 +330,11 @@ private fun NozzleCastAppShell(
     appState.actionError?.let { message ->
         AlertDialog(
             onDismissRequest = { app.appStore.clearActionError() },
-            title = { Text("Couldn't Complete That") },
+            title = { Text(stringResource(R.string.error_dialog_title)) },
             text = { Text(message) },
             confirmButton = {
                 TextButton(onClick = { app.appStore.clearActionError() }) {
-                    Text("OK", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.action_ok), color = NCColor.AccentLight)
                 }
             },
             containerColor = NCColor.SheetBackground,

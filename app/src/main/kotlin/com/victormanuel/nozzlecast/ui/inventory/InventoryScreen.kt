@@ -51,11 +51,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.annotation.StringRes
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.FilamentMaterial
 import com.victormanuel.nozzlecast.core.model.MaterialFamily
 import com.victormanuel.nozzlecast.core.model.Spool
@@ -65,18 +69,23 @@ import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
 import com.victormanuel.nozzlecast.ui.components.GlassCard
 import com.victormanuel.nozzlecast.ui.theme.NCColor
+import com.victormanuel.nozzlecast.ui.theme.localizedLocationCaption
 import kotlinx.coroutines.launch
 
-private enum class InventoryFilter(val title: String) {
-    ALL("All"),
-    IN_AMS("In AMS"),
-    IN_STORAGE("In Storage"),
-    LOW_STOCK("Low Stock"),
-    PLA("PLA"),
-    PETG("PETG"),
-    ABS("ABS"),
-    TPU("TPU"),
-    ARCHIVED("Archived"),
+private enum class InventoryFilter(@StringRes val titleRes: Int?, val rawTitle: String = "") {
+    ALL(R.string.inventory_filter_all),
+    IN_AMS(R.string.inventory_filter_in_ams),
+    IN_STORAGE(R.string.inventory_filter_in_storage),
+    LOW_STOCK(R.string.inventory_filter_low_stock),
+    PLA(null, "PLA"),
+    PETG(null, "PETG"),
+    ABS(null, "ABS"),
+    TPU(null, "TPU"),
+    ARCHIVED(R.string.inventory_filter_archived),
+    ;
+
+    @Composable
+    fun localizedTitle(): String = titleRes?.let { stringResource(it) } ?: rawTitle
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,24 +126,28 @@ fun InventoryScreen(
         }
     }
 
-    val headerSummary = remember(filtered, state.spools, state.archivedSpools, filter, searchText) {
+    val headerSummary = run {
         val grams = filtered.sumOf { (it.netWeightGrams * it.remainingPercent / 100.0).toInt() }
         val lowCount = state.spools.count { it.isLowStock }
         val narrowed = searchText.trim().isNotEmpty()
         when {
             filter == InventoryFilter.ARCHIVED -> {
                 val total = state.archivedSpools.size
-                if (narrowed) "${filtered.size} of $total archived" else "$total archived"
+                if (narrowed) {
+                    stringResource(R.string.inventory_summary_archived_filtered, filtered.size, total)
+                } else {
+                    stringResource(R.string.inventory_summary_archived, total)
+                }
             }
 
             filter != InventoryFilter.ALL || narrowed ->
-                "${filtered.size} of ${state.spools.size} spools · $grams g on hand"
+                stringResource(R.string.inventory_summary_filtered, filtered.size, state.spools.size, grams)
 
             lowCount > 0 ->
-                "${state.spools.size} spools · $grams g on hand · $lowCount low"
+                stringResource(R.string.inventory_summary_with_low, state.spools.size, grams, lowCount)
 
             else ->
-                "${state.spools.size} spools · $grams g on hand"
+                stringResource(R.string.inventory_summary_all, state.spools.size, grams)
         }
     }
 
@@ -149,7 +162,7 @@ fun InventoryScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Filament",
+                            text = stringResource(R.string.inventory_title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
@@ -164,25 +177,26 @@ fun InventoryScreen(
                     IconButton(onClick = onOpenScan) {
                         Icon(
                             imageVector = Icons.Filled.QrCodeScanner,
-                            contentDescription = "Scan spool",
+                            contentDescription = stringResource(R.string.inventory_scan_spool_cd),
                         )
                     }
                     IconButton(onClick = { showShoppingList = true }) {
                         Icon(
                             imageVector = Icons.Filled.ShoppingCart,
-                            contentDescription = "Shopping list",
+                            contentDescription = stringResource(R.string.inventory_shopping_list_cd),
                         )
                     }
                     IconButton(onClick = { showAddSheet = true }) {
                         Icon(
                             imageVector = Icons.Filled.Add,
-                            contentDescription = "Add spool",
+                            contentDescription = stringResource(R.string.inventory_add_spool_cd),
                         )
                     }
                 },
             )
         },
     ) { innerPadding ->
+        val context = LocalContext.current
         val listBlock: @Composable () -> Unit = {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -193,7 +207,7 @@ fun InventoryScreen(
                     OutlinedTextField(
                         value = searchText,
                         onValueChange = { searchText = it },
-                        placeholder = { Text("Search color, brand, material…") },
+                        placeholder = { Text(stringResource(R.string.inventory_search_placeholder)) },
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -206,7 +220,7 @@ fun InventoryScreen(
                             FilterChip(
                                 selected = filter == f,
                                 onClick = { filter = f },
-                                label = { Text(f.title) },
+                                label = { Text(f.localizedTitle()) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = NCColor.Accent.copy(alpha = 0.24f),
                                     selectedLabelColor = NCColor.TextPrimary,
@@ -222,14 +236,15 @@ fun InventoryScreen(
                     item(key = "empty-spools") {
                         GlassCard(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "No spools match the current filter.",
+                                text = stringResource(R.string.inventory_empty),
                                 color = NCColor.TextSecondary,
                             )
                         }
                     }
                 } else {
                     items(filtered, key = { it.id }) { spool ->
-                        val caption = spool.locationCaption(
+                        val caption = spool.localizedLocationCaption(
+                            context = context,
                             printerName = { id -> appStore.printerById(id)?.name },
                             amsUnitName = { id, unitIdx -> appStore.printerById(id)?.amsUnitName(unitIdx) },
                         )
@@ -302,8 +317,17 @@ fun InventoryScreen(
     spoolPendingDeletion?.let { target ->
         AlertDialog(
             onDismissRequest = { spoolPendingDeletion = null },
-            title = { Text("Delete Spool Permanently?") },
-            text = { Text("Delete ${target.brand} ${target.materialWithSubtype} (${target.colorName}) permanently? This cannot be undone.") },
+            title = { Text(stringResource(R.string.inventory_delete_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.inventory_delete_message,
+                        target.brand,
+                        target.materialWithSubtype,
+                        target.colorName,
+                    ),
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -311,12 +335,12 @@ fun InventoryScreen(
                         scope.launch { appStore.deleteSpool(target.id) }
                     },
                 ) {
-                    Text("Delete", color = NCColor.Destructive)
+                    Text(stringResource(R.string.action_delete), color = NCColor.Destructive)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { spoolPendingDeletion = null }) {
-                    Text("Cancel", color = NCColor.TextSecondary)
+                    Text(stringResource(R.string.action_cancel), color = NCColor.TextSecondary)
                 }
             },
             containerColor = NCColor.SheetBackground,
@@ -370,7 +394,7 @@ private fun SpoolCard(
                     if (spool.isLowStock) {
                         Spacer(modifier = Modifier.size(6.dp))
                         Text(
-                            text = "Low",
+                            text = stringResource(R.string.inventory_low_badge),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = NCColor.StatusWarning,
@@ -409,7 +433,7 @@ private fun SpoolCard(
                 )
                 Spacer(modifier = Modifier.size(10.dp))
                 Text(
-                    text = "${spool.remainingGrams}g (${spool.remainingPercent}%)",
+                    text = stringResource(R.string.inventory_spool_weight, spool.remainingGrams, spool.remainingPercent),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = if (spool.isLowStock) NCColor.StatusWarning else NCColor.TextSecondary,
@@ -427,7 +451,7 @@ private fun SpoolCard(
                 IconButton(onClick = onEdit) {
                     Icon(
                         imageVector = Icons.Filled.Edit,
-                        contentDescription = "Edit spool",
+                        contentDescription = stringResource(R.string.inventory_edit_spool_cd),
                         tint = NCColor.TextSecondary,
                         modifier = Modifier.size(18.dp),
                     )
@@ -435,7 +459,7 @@ private fun SpoolCard(
                 IconButton(onClick = onAddToShoppingList) {
                     Icon(
                         imageVector = Icons.Filled.AddShoppingCart,
-                        contentDescription = "Add to shopping list",
+                        contentDescription = stringResource(R.string.inventory_add_to_shopping_cd),
                         tint = NCColor.AccentLight,
                         modifier = Modifier.size(18.dp),
                     )
@@ -444,7 +468,7 @@ private fun SpoolCard(
             IconButton(onClick = onArchiveToggle) {
                 Icon(
                     imageVector = if (spool.isArchived) Icons.Filled.Unarchive else Icons.Filled.Archive,
-                    contentDescription = if (spool.isArchived) "Restore spool" else "Archive spool",
+                    contentDescription = stringResource(if (spool.isArchived) R.string.inventory_restore_spool_cd else R.string.inventory_archive_spool_cd),
                     tint = NCColor.TextSecondary,
                     modifier = Modifier.size(18.dp),
                 )
@@ -452,7 +476,7 @@ private fun SpoolCard(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Filled.Delete,
-                    contentDescription = "Delete spool",
+                    contentDescription = stringResource(R.string.inventory_delete_spool_cd),
                     tint = NCColor.Destructive,
                     modifier = Modifier.size(18.dp),
                 )

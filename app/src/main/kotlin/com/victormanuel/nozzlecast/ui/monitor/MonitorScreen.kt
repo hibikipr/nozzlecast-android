@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.victormanuel.nozzlecast.core.model.BambuddyMapper
 import com.victormanuel.nozzlecast.core.model.Printer
+import androidx.compose.ui.res.stringResource
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.PrinterState
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.network.BambuddyEventStream
@@ -87,15 +89,15 @@ fun MonitorScreen(
                             fontWeight = FontWeight.Bold,
                         )
                         val subtitle = when (val status = state.connectionStatus) {
-                            ConnectionStatus.NotConfigured -> "Demo mode"
-                            ConnectionStatus.Connecting -> "Connecting…"
+                            ConnectionStatus.NotConfigured -> stringResource(R.string.monitor_demo_mode)
+                            ConnectionStatus.Connecting -> stringResource(R.string.settings_connecting)
                             is ConnectionStatus.Connected -> {
                                 val streamSuffix = when (state.liveStreamState) {
-                                    BambuddyEventStream.State.Connected -> " · Live"
-                                    BambuddyEventStream.State.Connecting -> " · Connecting…"
+                                    BambuddyEventStream.State.Connected -> stringResource(R.string.monitor_live_suffix)
+                                    BambuddyEventStream.State.Connecting -> stringResource(R.string.monitor_connecting_suffix)
                                     else -> ""
                                 }
-                                "Connected as ${status.username}$streamSuffix"
+                                stringResource(R.string.monitor_connected_as, status.username, streamSuffix)
                             }
                             is ConnectionStatus.Error -> status.message
                         }
@@ -131,7 +133,7 @@ fun MonitorScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Notifications,
-                                contentDescription = "Notifications",
+                                contentDescription = stringResource(R.string.monitor_notifications_cd),
                                 tint = NCColor.TextPrimary,
                             )
                         }
@@ -143,7 +145,7 @@ fun MonitorScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Refresh,
-                                contentDescription = "Refresh printers",
+                                contentDescription = stringResource(R.string.monitor_refresh_printers_cd),
                                 tint = NCColor.TextPrimary,
                             )
                         }
@@ -168,7 +170,7 @@ fun MonitorScreen(
                     item(key = "empty") {
                         GlassCard(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "No printers found on this server.",
+                                text = stringResource(R.string.monitor_no_printers),
                                 color = NCColor.TextSecondary,
                                 style = MaterialTheme.typography.bodyMedium,
                             )
@@ -219,14 +221,14 @@ private fun DemoBanner(onConnectClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Showing sample printers",
+                    text = stringResource(R.string.monitor_demo_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = NCColor.TextPrimary,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Connect your Bambuddy server in Settings to monitor live status.",
+                    text = stringResource(R.string.monitor_demo_subtitle),
                     fontSize = 12.5.sp,
                     color = NCColor.TextSecondary,
                 )
@@ -239,7 +241,7 @@ private fun DemoBanner(onConnectClick: () -> Unit) {
                     contentColor = NCColor.OnAccent,
                 ),
             ) {
-                Text("Connect", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_connect), fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -298,7 +300,8 @@ private fun PrinterFleetCard(
 
         if (printer.state == PrinterState.PRINTING || printer.state == PrinterState.PAUSED) {
             Spacer(modifier = Modifier.height(12.dp))
-            val jobTitle = BambuddyMapper.printDisplayName(printer.jobFileName) ?: "Active print"
+            val jobTitle = BambuddyMapper.printDisplayName(printer.jobFileName)
+                ?: stringResource(R.string.detail_active_print_fallback)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

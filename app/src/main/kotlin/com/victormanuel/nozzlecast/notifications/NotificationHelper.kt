@@ -20,6 +20,8 @@ import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.AlertHistoryEntry
 import com.victormanuel.nozzlecast.core.model.LivePrintNotificationData
 import com.victormanuel.nozzlecast.core.model.PrinterIdNormalizer
+import com.victormanuel.nozzlecast.ui.theme.formatDurationMinutesLeft
+import com.victormanuel.nozzlecast.ui.theme.localizedJobStateLabel
 import java.util.concurrent.ConcurrentHashMap
 
 class NotificationHelper(context: Context) {
@@ -32,27 +34,27 @@ class NotificationHelper(context: Context) {
     fun ensureChannels() {
         val alerts = NotificationChannel(
             CHANNEL_ALERTS,
-            "Printer Alerts",
+            appContext.getString(R.string.channel_alerts_name),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Print started, print completed, and status alerts from Bambuddy."
+            description = appContext.getString(R.string.channel_alerts_desc)
         }
 
         val urgent = NotificationChannel(
             CHANNEL_ALERTS_URGENT,
-            "Urgent Printer Alerts",
+            appContext.getString(R.string.channel_alerts_urgent_name),
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "Failures, HMS errors, AI detections, and printer offline alerts."
+            description = appContext.getString(R.string.channel_alerts_urgent_desc)
         }
 
         // Must not be IMPORTANCE_MIN so Android 16 can promote Ongoing Live Updates.
         val livePrints = NotificationChannel(
             CHANNEL_LIVE_PRINTS,
-            "Live Print Progress",
+            appContext.getString(R.string.channel_live_prints_name),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Live progress and sliced plate cover updates while a print runs."
+            description = appContext.getString(R.string.channel_live_prints_desc)
             setSound(null, null)
             enableVibration(false)
             setShowBadge(false)
@@ -126,8 +128,14 @@ class NotificationHelper(context: Context) {
         if (skipped > 0) {
             val summary = NotificationCompat.Builder(appContext, CHANNEL_ALERTS)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("More printer alerts")
-                .setContentText("$skipped more alert${if (skipped == 1) "" else "s"} arrived. Open NozzleCast to view.")
+                .setContentTitle(appContext.getString(R.string.notification_more_alerts_title))
+                .setContentText(
+                    appContext.resources.getQuantityString(
+                        R.plurals.notification_more_alerts_body,
+                        skipped,
+                        skipped,
+                    ),
+                )
                 .setAutoCancel(true)
                 .setContentIntent(routePendingIntent(ROUTE_NOTIFICATIONS, 991))
                 .build()
@@ -196,7 +204,7 @@ class NotificationHelper(context: Context) {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_PROGRESS)
-            .setShortCriticalText("$progress%")
+            .setShortCriticalText(appContext.getString(R.string.notification_percent, progress))
             .setStyle(progressStyle)
             .addExtras(extras)
             .setContentIntent(printerPendingIntent(data.printerId, notificationId))
@@ -249,8 +257,10 @@ class NotificationHelper(context: Context) {
         ensureChannels()
         val isFailure = state.equals("FAILED", ignoreCase = true)
         val channel = if (isFailure) CHANNEL_ALERTS_URGENT else CHANNEL_ALERTS
-        val title = "$printerName · ${state.lowercase().replaceFirstChar { it.uppercase() }}"
-        val body = jobName?.takeIf { it.isNotBlank() } ?: "Print job updated."
+        val stateLabel = localizedJobStateLabel(appContext, state)
+        val title = appContext.getString(R.string.notification_live_title, printerName, stateLabel)
+        val body = jobName?.takeIf { it.isNotBlank() }
+            ?: appContext.getString(R.string.notification_print_job_updated)
         val notification = NotificationCompat.Builder(appContext, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
@@ -262,25 +272,30 @@ class NotificationHelper(context: Context) {
     }
 
     private fun liveTitle(data: LivePrintNotificationData): String {
-        val stateLabel = data.state.lowercase().replaceFirstChar { it.uppercase() }
-        val hmsNote = if (data.hmsCount > 0) " · ${data.hmsCount} HMS" else ""
-        return "${data.printerName} · $stateLabel$hmsNote"
+        val stateLabel = localizedJobStateLabel(appContext, data.state)
+        return if (data.hmsCount > 0) {
+            appContext.getString(
+                R.string.notification_live_title_hms,
+                data.printerName,
+                stateLabel,
+                data.hmsCount,
+            )
+        } else {
+            appContext.getString(R.string.notification_live_title, data.printerName, stateLabel)
+        }
     }
 
     private fun liveContentText(data: LivePrintNotificationData, progress: Int): String {
         val parts = mutableListOf<String>()
         data.jobName?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
-        parts.add("$progress%")
+        parts.add(appContext.getString(R.string.notification_percent, progress))
         val currentLayer = data.currentLayer
         val totalLayers = data.totalLayers
         if (currentLayer != null && totalLayers != null && totalLayers > 0) {
-            parts.add("Layer $currentLayer/$totalLayers")
+            parts.add(appContext.getString(R.string.notification_layer_progress, currentLayer, totalLayers))
         }
         data.remainingMinutes?.let { mins ->
-            val safe = mins.coerceAtLeast(0)
-            val h = safe / 60
-            val m = safe % 60
-            parts.add(if (h > 0) "${h}h ${m}m left" else "${m}m left")
+            parts.add(formatDurationMinutesLeft(appContext, mins))
         }
         return parts.joinToString(" · ")
     }

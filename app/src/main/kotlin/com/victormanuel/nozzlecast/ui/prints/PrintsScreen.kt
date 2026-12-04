@@ -56,10 +56,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.PrintRecord
 import com.victormanuel.nozzlecast.core.model.PrintVerdict
 import com.victormanuel.nozzlecast.core.model.QueuedPrint
@@ -67,6 +70,8 @@ import com.victormanuel.nozzlecast.core.network.QueueStartFilamentHoldException
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.components.CoverImage
+import com.victormanuel.nozzlecast.ui.theme.formatLocalizedDuration
+import com.victormanuel.nozzlecast.ui.theme.localizedLabel
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
 import com.victormanuel.nozzlecast.ui.components.GlassCard
 import com.victormanuel.nozzlecast.ui.theme.NCColor
@@ -135,13 +140,13 @@ fun PrintsScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Prints",
+                            text = stringResource(R.string.nav_prints),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
-                        val queuedLabel = "${state.queue.size} job${if (state.queue.size == 1) "" else "s"} queued"
+                        val queuedLabel = pluralStringResource(R.plurals.prints_queued_jobs, state.queue.size, state.queue.size)
                         val summary = if (unratedCount > 0) {
-                            "$queuedLabel · $unratedCount to rate"
+                            stringResource(R.string.prints_summary_with_unrated, queuedLabel, unratedCount)
                         } else {
                             queuedLabel
                         }
@@ -160,7 +165,7 @@ fun PrintsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Refresh,
-                                contentDescription = "Refresh prints",
+                                contentDescription = stringResource(R.string.prints_refresh_cd),
                             )
                         }
                     }
@@ -177,6 +182,10 @@ fun PrintsScreen(
                 item(key = "segment-picker") {
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         PrintsSegment.entries.forEachIndexed { index, item ->
+                            val segLabel = when (item) {
+                                PrintsSegment.QUEUE -> stringResource(R.string.prints_segment_queue)
+                                PrintsSegment.HISTORY -> stringResource(R.string.prints_segment_history)
+                            }
                             SegmentedButton(
                                 selected = segment == item,
                                 onClick = { segment = item },
@@ -191,7 +200,7 @@ fun PrintsScreen(
                                     inactiveContentColor = NCColor.TextSecondary,
                                 ),
                             ) {
-                                Text(item.title, fontWeight = FontWeight.SemiBold)
+                                Text(segLabel, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -212,7 +221,7 @@ fun PrintsScreen(
                     item(key = "error") {
                         GlassCard(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "Couldn't load prints: ${state.printsLoadError}",
+                                text = stringResource(R.string.prints_load_error, state.printsLoadError.orEmpty()),
                                 color = NCColor.TextSecondary,
                             )
                         }
@@ -224,7 +233,7 @@ fun PrintsScreen(
                                 item(key = "empty-queue") {
                                     GlassCard(modifier = Modifier.fillMaxWidth()) {
                                         Text(
-                                            text = "Nothing queued. Jobs added to your server's print queue show up here.",
+                                            text = stringResource(R.string.prints_empty_queue),
                                             color = NCColor.TextSecondary,
                                         )
                                     }
@@ -261,10 +270,17 @@ fun PrintsScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     items(HistoryFilter.entries) { filter ->
+                                        val filterLabel = when (filter) {
+                                            HistoryFilter.ALL -> stringResource(R.string.prints_filter_all)
+                                            HistoryFilter.NEEDS_VERDICT -> stringResource(R.string.prints_filter_needs_verdict)
+                                            HistoryFilter.GOOD -> stringResource(R.string.prints_verdict_good)
+                                            HistoryFilter.REJECTED -> stringResource(R.string.prints_filter_rejected)
+                                            HistoryFilter.FAILED -> stringResource(R.string.prints_filter_failed)
+                                        }
                                         FilterChip(
                                             selected = historyFilter == filter,
                                             onClick = { historyFilter = filter },
-                                            label = { Text(filter.title) },
+                                            label = { Text(filterLabel) },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = NCColor.Accent.copy(alpha = 0.24f),
                                                 selectedLabelColor = NCColor.TextPrimary,
@@ -280,7 +296,7 @@ fun PrintsScreen(
                                 item(key = "empty-history") {
                                     GlassCard(modifier = Modifier.fillMaxWidth()) {
                                         Text(
-                                            text = "No matching print history.",
+                                            text = stringResource(R.string.prints_empty_history),
                                             color = NCColor.TextSecondary,
                                         )
                                     }
@@ -314,7 +330,15 @@ fun PrintsScreen(
                                             modifier = Modifier.fillMaxWidth(),
                                         ) {
                                             Text(
-                                                text = if (isLoadingMore) "Loading…" else "Load More (${state.printHistory.size}/${state.printHistoryTotal})",
+                                                text = if (isLoadingMore) {
+                                                    stringResource(R.string.prints_loading_more)
+                                                } else {
+                                                    stringResource(
+                                                        R.string.prints_load_more,
+                                                        state.printHistory.size,
+                                                        state.printHistoryTotal,
+                                                    )
+                                                },
                                             )
                                         }
                                     }
@@ -350,8 +374,8 @@ fun PrintsScreen(
     pendingRemoval?.let { item ->
         AlertDialog(
             onDismissRequest = { pendingRemoval = null },
-            title = { Text("Remove from Queue?") },
-            text = { Text("Remove \"${item.name}\" from the print queue?") },
+            title = { Text(stringResource(R.string.prints_remove_title)) },
+            text = { Text(stringResource(R.string.prints_remove_message, item.name)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -360,12 +384,12 @@ fun PrintsScreen(
                         scope.launch { appStore.removeQueuedPrint(target.id) }
                     },
                 ) {
-                    Text("Remove", color = NCColor.Destructive)
+                    Text(stringResource(R.string.action_remove), color = NCColor.Destructive)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingRemoval = null }) {
-                    Text("Cancel", color = NCColor.TextSecondary)
+                    Text(stringResource(R.string.action_cancel), color = NCColor.TextSecondary)
                 }
             },
             containerColor = NCColor.SheetBackground,
@@ -379,15 +403,15 @@ fun PrintsScreen(
         val details = prompt.hold.problems.joinToString("\n")
         val consequence = when (prompt.hold.kind) {
             QueueStartFilamentHoldException.Kind.NOT_LOADED ->
-                "${prompt.destination} will print ${prompt.name} with whatever is loaded."
+                stringResource(R.string.prints_filament_not_loaded, prompt.destination, prompt.name)
             QueueStartFilamentHoldException.Kind.TOO_SHORT ->
-                "${prompt.destination} may run out partway through ${prompt.name}."
+                stringResource(R.string.prints_filament_too_short, prompt.destination, prompt.name)
         }
         val msg = listOf(reason, details, consequence).filter { it.isNotEmpty() }.joinToString("\n\n")
 
         AlertDialog(
             onDismissRequest = { appStore.dismissFilamentHold() },
-            title = { Text("Print anyway?") },
+            title = { Text(stringResource(R.string.prints_filament_hold_title)) },
             text = { Text(msg) },
             confirmButton = {
                 TextButton(
@@ -397,12 +421,12 @@ fun PrintsScreen(
                         scope.launch { appStore.startQueuedPrintByBambuddyId(id, skipFilamentCheck = true) }
                     },
                 ) {
-                    Text("Print Anyway", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.prints_print_anyway), color = NCColor.AccentLight)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { appStore.dismissFilamentHold() }) {
-                    Text("Keep Waiting", color = NCColor.TextSecondary)
+                    Text(stringResource(R.string.prints_keep_waiting), color = NCColor.TextSecondary)
                 }
             },
             containerColor = NCColor.SheetBackground,
@@ -462,8 +486,8 @@ private fun QueuedPrintCard(
         }
 
         val statusLabel = when {
-            item.status == QueuedPrint.Status.PRINTING -> "Printing"
-            item.isStaged -> "Staged · Waiting to Start"
+            item.status == QueuedPrint.Status.PRINTING -> stringResource(R.string.printer_state_printing)
+            item.isStaged -> stringResource(R.string.prints_status_staged)
             item.waitingReason != null -> item.waitingReason
             else -> null
         }
@@ -487,21 +511,21 @@ private fun QueuedPrintCard(
                     IconButton(onClick = onMoveUp, enabled = canMoveUp) {
                         Icon(
                             imageVector = Icons.Filled.ArrowUpward,
-                            contentDescription = "Move up",
+                            contentDescription = stringResource(R.string.prints_move_up_cd),
                             tint = if (canMoveUp) NCColor.TextPrimary else NCColor.TextTertiary,
                         )
                     }
                     IconButton(onClick = onMoveDown, enabled = canMoveDown) {
                         Icon(
                             imageVector = Icons.Filled.ArrowDownward,
-                            contentDescription = "Move down",
+                            contentDescription = stringResource(R.string.prints_move_down_cd),
                             tint = if (canMoveDown) NCColor.TextPrimary else NCColor.TextTertiary,
                         )
                     }
                     IconButton(onClick = onRemove) {
                         Icon(
                             imageVector = Icons.Filled.Delete,
-                            contentDescription = "Remove from queue",
+                            contentDescription = stringResource(R.string.prints_remove_from_queue_cd),
                             tint = NCColor.Destructive,
                         )
                     }
@@ -517,7 +541,7 @@ private fun QueuedPrintCard(
                     ) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.size(4.dp))
-                        Text(if (item.waitsForShortFilament) "Print Anyway" else "Start")
+                        Text(stringResource(if (item.waitsForShortFilament) R.string.prints_print_anyway else R.string.prints_start))
                     }
                 }
             }
@@ -532,12 +556,7 @@ private fun PrintHistoryCard(
     coverBytes: ByteArray?,
     onSetVerdict: (PrintVerdict) -> Unit,
 ) {
-    val outcomeLabel = when (val outcome = record.outcome) {
-        PrintRecord.Outcome.Completed -> "Completed"
-        PrintRecord.Outcome.Failed -> "Failed"
-        PrintRecord.Outcome.Cancelled -> "Cancelled"
-        is PrintRecord.Outcome.Other -> outcome.raw
-    }
+    val outcomeLabel = record.outcome.localizedLabel()
     val outcomeColor = when (record.outcome) {
         PrintRecord.Outcome.Completed -> NCColor.StatusPrinting
         PrintRecord.Outcome.Failed -> NCColor.StatusError
@@ -646,7 +665,7 @@ private fun PrintHistoryCard(
                 ) {
                     Icon(Icons.Filled.ThumbUp, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(modifier = Modifier.size(6.dp))
-                    Text("Good")
+                    Text(stringResource(R.string.prints_verdict_good))
                 }
 
                 OutlinedButton(
@@ -658,16 +677,12 @@ private fun PrintHistoryCard(
                 ) {
                     Icon(Icons.Filled.ThumbDown, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(modifier = Modifier.size(6.dp))
-                    Text("Reject")
+                    Text(stringResource(R.string.prints_verdict_reject))
                 }
             }
         }
     }
 }
 
-private fun formatDuration(seconds: Long): String {
-    val totalMinutes = (seconds / 60).coerceAtLeast(0)
-    val h = totalMinutes / 60
-    val m = totalMinutes % 60
-    return if (h > 0) "${h}h ${m}m" else "${m}m"
-}
+@Composable
+private fun formatDuration(seconds: Long): String = formatLocalizedDuration(seconds)

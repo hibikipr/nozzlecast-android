@@ -40,6 +40,8 @@ import com.victormanuel.nozzlecast.core.model.Printer
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
+import androidx.compose.ui.res.stringResource
+import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import kotlinx.coroutines.launch
 
@@ -62,8 +64,9 @@ fun AmsAssignSheet(
     val occupantTray = unit?.trays?.firstOrNull { it.trayIndex == trayIndex }
     val occupant = appStore.spoolById(occupantTray?.spoolId)
     val trayMaterial = occupantTray?.rawMaterialLabel.orEmpty()
+    val fallbackAmsName = stringResource(R.string.ams_fallback_name)
     val unitTitle = if (printer.amsUnits.size > 1) {
-        (printer.amsUnitName(amsIndex) ?: "AMS") + " · "
+        (printer.amsUnitName(amsIndex) ?: fallbackAmsName) + " · "
     } else {
         ""
     }
@@ -102,7 +105,7 @@ fun AmsAssignSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "${printer.name} · ${unitTitle}Slot ${trayIndex + 1}",
+                    text = stringResource(R.string.ams_assign_slot_header, printer.name, unitTitle, trayIndex + 1),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -137,7 +140,7 @@ fun AmsAssignSheet(
                                     }
                                 },
                             ) {
-                                Text("Remove", color = NCColor.Destructive, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.action_remove), color = NCColor.Destructive, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -152,7 +155,7 @@ fun AmsAssignSheet(
                                 size = 22.dp,
                             )
                             Text(
-                                text = "${occupantTray.rawMaterialLabel ?: "Unknown material"} · loaded on printer, not matched to inventory yet",
+                                text = stringResource(R.string.ams_assign_unmatched_slot, occupantTray.rawMaterialLabel ?: stringResource(R.string.ams_assign_unknown_material)),
                                 fontSize = 12.5.sp,
                                 color = NCColor.StatusWarning,
                             )
@@ -161,7 +164,7 @@ fun AmsAssignSheet(
 
                     else -> {
                         Text(
-                            text = "Empty slot — assign a spool from inventory",
+                            text = stringResource(R.string.ams_assign_empty_slot),
                             fontSize = 13.sp,
                             color = NCColor.TextTertiary,
                         )
@@ -182,7 +185,7 @@ fun AmsAssignSheet(
                                 .size(14.dp),
                         )
                         Text(
-                            text = "Developer LAN mode is off on this printer. Assigning still saves, but the printer will reject slot settings sent by your server.",
+                            text = stringResource(R.string.ams_assign_dev_lan_warning),
                             fontSize = 12.sp,
                             color = NCColor.TextTertiary,
                         )
@@ -192,7 +195,7 @@ fun AmsAssignSheet(
                 OutlinedTextField(
                     value = searchText,
                     onValueChange = { searchText = it },
-                    placeholder = { Text("Search spools…") },
+                    placeholder = { Text(stringResource(R.string.ams_assign_search_placeholder)) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -239,7 +242,7 @@ fun AmsAssignSheet(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "${spool.brand} · ${spool.remainingGrams}g (${spool.remainingPercent}%)",
+                                text = stringResource(R.string.ams_assign_spool_weight, spool.brand, spool.remainingGrams, spool.remainingPercent),
                                 fontSize = 12.sp,
                                 color = NCColor.TextSecondary,
                                 maxLines = 1,
@@ -255,7 +258,7 @@ fun AmsAssignSheet(
                 if (filteredSpools.isEmpty()) {
                     item {
                         Text(
-                            text = "No spools match \"$searchText\".",
+                            text = stringResource(R.string.ams_assign_no_matches, searchText),
                             fontSize = 13.sp,
                             color = NCColor.TextTertiary,
                             modifier = Modifier.padding(24.dp),
@@ -268,14 +271,14 @@ fun AmsAssignSheet(
 
     mismatchSpool?.let { candidate ->
         val slotDesc = if (trayMaterial.isEmpty()) {
-            "This slot is reported empty."
+            stringResource(R.string.ams_assign_slot_empty_desc)
         } else {
-            "The printer reports $trayMaterial in this slot, which doesn't match ${candidate.material}."
+            stringResource(R.string.ams_assign_slot_mismatch_desc, trayMaterial, candidate.material)
         }
         AlertDialog(
             onDismissRequest = { mismatchSpool = null },
-            title = { Text("Material Mismatch") },
-            text = { Text("$slotDesc Assign ${candidate.materialWithSubtype} (${candidate.colorName}) anyway?") },
+            title = { Text(stringResource(R.string.ams_assign_mismatch_title)) },
+            text = { Text(stringResource(R.string.ams_assign_mismatch_message, slotDesc, candidate.materialWithSubtype, candidate.colorName)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -284,12 +287,12 @@ fun AmsAssignSheet(
                         assignAndClose(target)
                     },
                 ) {
-                    Text("Assign Anyway", color = NCColor.AccentLight)
+                    Text(stringResource(R.string.ams_assign_anyway), color = NCColor.AccentLight)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { mismatchSpool = null }) {
-                    Text("Cancel", color = NCColor.TextSecondary)
+                    Text(stringResource(R.string.action_cancel), color = NCColor.TextSecondary)
                 }
             },
             containerColor = NCColor.SheetBackground,
