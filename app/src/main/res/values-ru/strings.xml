@@ -403,4 +403,18 @@
         <item quantity="many">Добавлено %1$d катушек</item>
         <item quantity="other">Добавлено %1$d катушек</item>
     </plurals>
+
+    <string name="monitor_card_layout">Вид карточек</string>
+    <string name="monitor_card_layout_cd">Вид карточек</string>
+    <string name="card_layout_classic">Классический</string>
+    <string name="card_layout_twin_tiles">Две плитки</string>
+    <string name="card_layout_hero">Крупный</string>
+    <string name="card_layout_pip">Картинка в картинке</string>
+    <string name="card_layout_pip_swap_cd">Поменять местами принтер и изображение</string>
+    <string name="settings_card_layout_footer">Как каждая карточка принтера сочетает анимированный принтер с камерой или обложкой. Также в заголовке вкладки «Монитор».</string>
+    <string name="monitor_live_badge">LIVE</string>
+    <string name="monitor_eta_left">осталось %1$s</string>
+    <string name="monitor_plate_clear">Стол свободен</string>
+    <string name="monitor_plate_not_clear">Стол не свободен</string>
+    <string name="monitor_last_print">Последняя: %1$s</string>
 </resources>

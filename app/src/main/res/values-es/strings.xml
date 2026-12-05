@@ -393,4 +393,18 @@
         <item quantity="one">Bobina añadida al inventario</item>
         <item quantity="other">%1$d bobinas añadidas</item>
     </plurals>
+
+    <string name="monitor_card_layout">Diseño de tarjetas</string>
+    <string name="monitor_card_layout_cd">Diseño de tarjetas</string>
+    <string name="card_layout_classic">Clásico</string>
+    <string name="card_layout_twin_tiles">Mosaicos gemelos</string>
+    <string name="card_layout_hero">Destacado</string>
+    <string name="card_layout_pip">Imagen en imagen</string>
+    <string name="card_layout_pip_swap_cd">Intercambiar la impresora y la imagen</string>
+    <string name="settings_card_layout_footer">Cómo combina cada tarjeta de impresora la impresora animada con la cámara o la portada. También en la cabecera de la pestaña Monitor.</string>
+    <string name="monitor_live_badge">EN VIVO</string>
+    <string name="monitor_eta_left">quedan %1$s</string>
+    <string name="monitor_plate_clear">Placa despejada</string>
+    <string name="monitor_plate_not_clear">Placa no despejada</string>
+    <string name="monitor_last_print">Última: %1$s</string>
 </resources>

@@ -157,6 +157,7 @@ private fun NozzleCastAppShell(
 ) {
     val navController = rememberNavController()
     val appState by app.appStore.state.collectAsStateWithLifecycle()
+    val cardLayout by app.cardLayoutPreferences.layout.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     var openServerSheetOnSettings by remember { mutableStateOf(false) }
@@ -239,6 +240,8 @@ private fun NozzleCastAppShell(
                         onNotificationsClick = {
                             navController.navigate(Routes.NOTIFICATIONS)
                         },
+                        cardLayout = cardLayout,
+                        onCardLayoutChange = app.cardLayoutPreferences::setLayout,
                     )
                 }
 
@@ -289,6 +292,8 @@ private fun NozzleCastAppShell(
                         appStore = app.appStore,
                         openServerSheetInitially = openServerSheetOnSettings,
                         onServerSheetHandled = { openServerSheetOnSettings = false },
+                        cardLayout = cardLayout,
+                        onCardLayoutChange = app.cardLayoutPreferences::setLayout,
                     )
                 }
 

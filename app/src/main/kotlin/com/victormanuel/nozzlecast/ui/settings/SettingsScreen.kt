@@ -8,6 +8,8 @@ import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -24,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.Button
@@ -61,6 +64,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.victormanuel.nozzlecast.NozzleCastApplication
 import androidx.compose.ui.res.stringResource
 import com.victormanuel.nozzlecast.R
+import com.victormanuel.nozzlecast.core.model.PrinterCardLayout
 import com.victormanuel.nozzlecast.core.model.PrinterState
 import com.victormanuel.nozzlecast.core.network.BambuddyEventStream
 import com.victormanuel.nozzlecast.core.store.AppState
@@ -69,6 +73,8 @@ import com.victormanuel.nozzlecast.core.store.ConnectionStatus
 import com.victormanuel.nozzlecast.notifications.UnifiedPushManager
 import com.victormanuel.nozzlecast.ui.components.GlassCard
 import com.victormanuel.nozzlecast.ui.components.SectionEyebrow
+import com.victormanuel.nozzlecast.ui.components.icon
+import com.victormanuel.nozzlecast.ui.components.labelRes
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -80,6 +86,8 @@ fun SettingsScreen(
     appStore: AppStore,
     openServerSheetInitially: Boolean = false,
     onServerSheetHandled: () -> Unit = {},
+    cardLayout: PrinterCardLayout = PrinterCardLayout.DEFAULT,
+    onCardLayoutChange: (PrinterCardLayout) -> Unit = {},
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as NozzleCastApplication
@@ -272,6 +280,77 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+
+            item(key = "monitor-section") {
+                SectionEyebrow(
+                    text = stringResource(R.string.nav_monitor),
+                    modifier = Modifier.padding(top = 6.dp, start = 4.dp, bottom = 4.dp),
+                )
+                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(R.string.monitor_card_layout),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = NCColor.TextPrimary,
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PrinterCardLayout.entries.forEach { option ->
+                            val selected = option == cardLayout
+                            val rowShape = RoundedCornerShape(10.dp)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(rowShape)
+                                    .background(
+                                        if (selected) {
+                                            NCColor.Accent.copy(alpha = 0.14f)
+                                        } else {
+                                            NCColor.WellAlt
+                                        },
+                                    )
+                                    .border(
+                                        width = if (selected) 1.dp else 1.dp,
+                                        color = if (selected) NCColor.Accent else NCColor.CardBorder,
+                                        shape = rowShape,
+                                    )
+                                    .clickable { onCardLayoutChange(option) }
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(
+                                    imageVector = option.icon(),
+                                    contentDescription = null,
+                                    tint = if (selected) NCColor.AccentLight else NCColor.TextSecondary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = stringResource(option.labelRes()),
+                                    color = if (selected) NCColor.TextPrimary else NCColor.TextSecondary,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                    fontSize = 14.sp,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (selected) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = NCColor.AccentLight,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.settings_card_layout_footer),
+                    fontSize = 12.sp,
+                    color = NCColor.TextTertiary,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp),
+                )
             }
 
             item(key = "alerts-section") {

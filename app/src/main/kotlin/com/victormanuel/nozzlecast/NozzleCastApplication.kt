@@ -16,6 +16,7 @@ import com.victormanuel.nozzlecast.core.store.AlertSyncEngine
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.notifications.AlertSyncWorker
 import com.victormanuel.nozzlecast.notifications.NotificationHelper
+import com.victormanuel.nozzlecast.storage.CardLayoutPreferences
 import com.victormanuel.nozzlecast.storage.FileAlertPersistence
 import com.victormanuel.nozzlecast.storage.FileLookupCacheStorage
 import com.victormanuel.nozzlecast.storage.TinkEncryptedCredentialStore
@@ -43,6 +44,10 @@ open class NozzleCastApplication : Application() {
 
     val hmsCodeLookup: HmsCodeLookup by lazy {
         HmsCodeLookup()
+    }
+
+    val cardLayoutPreferences: CardLayoutPreferences by lazy {
+        CardLayoutPreferences(applicationContext)
     }
 
     val lookupCacheStorage: FileLookupCacheStorage by lazy {

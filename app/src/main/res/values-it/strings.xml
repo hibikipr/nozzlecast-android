@@ -393,4 +393,18 @@
         <item quantity="one">Bobina aggiunta all\'inventario</item>
         <item quantity="other">%1$d bobine aggiunte</item>
     </plurals>
+
+    <string name="monitor_card_layout">Layout delle schede</string>
+    <string name="monitor_card_layout_cd">Layout delle schede</string>
+    <string name="card_layout_classic">Classica</string>
+    <string name="card_layout_twin_tiles">Riquadri affiancati</string>
+    <string name="card_layout_hero">Grande</string>
+    <string name="card_layout_pip">Picture in Picture</string>
+    <string name="card_layout_pip_swap_cd">Scambia la stampante e l’immagine</string>
+    <string name="settings_card_layout_footer">Come ogni scheda stampante abbina la stampante animata alla fotocamera o alla copertina. Anche nell’intestazione della scheda Monitor.</string>
+    <string name="monitor_live_badge">LIVE</string>
+    <string name="monitor_eta_left">%1$s rimanenti</string>
+    <string name="monitor_plate_clear">Piatto libero</string>
+    <string name="monitor_plate_not_clear">Piatto non libero</string>
+    <string name="monitor_last_print">Ultima: %1$s</string>
 </resources>

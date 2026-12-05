@@ -388,4 +388,18 @@
     <plurals name="scan_done_added">
         <item quantity="other">スプールを %1$d 本追加しました</item>
     </plurals>
+
+    <string name="monitor_card_layout">カードのレイアウト</string>
+    <string name="monitor_card_layout_cd">カードのレイアウト</string>
+    <string name="card_layout_classic">クラシック</string>
+    <string name="card_layout_twin_tiles">ツインタイル</string>
+    <string name="card_layout_hero">ヒーロー</string>
+    <string name="card_layout_pip">ピクチャ・イン・ピクチャ</string>
+    <string name="card_layout_pip_swap_cd">プリンターと画像を入れ替え</string>
+    <string name="settings_card_layout_footer">各プリンターカードで、アニメーションのプリンターとカメラまたはカバーをどう組み合わせるか。モニタタブのヘッダーからも変更できます。</string>
+    <string name="monitor_live_badge">LIVE</string>
+    <string name="monitor_eta_left">残り %1$s</string>
+    <string name="monitor_plate_clear">プレート片付け済み</string>
+    <string name="monitor_plate_not_clear">プレートに造形物あり</string>
+    <string name="monitor_last_print">前回：%1$s</string>
 </resources>

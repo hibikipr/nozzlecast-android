@@ -388,4 +388,18 @@
     <plurals name="scan_done_added">
         <item quantity="other">已新增 %1$d 捲線軸</item>
     </plurals>
+
+    <string name="monitor_card_layout">卡片版面</string>
+    <string name="monitor_card_layout_cd">卡片版面</string>
+    <string name="card_layout_classic">經典</string>
+    <string name="card_layout_twin_tiles">雙並排</string>
+    <string name="card_layout_hero">主視覺</string>
+    <string name="card_layout_pip">子母畫面</string>
+    <string name="card_layout_pip_swap_cd">交換印表機與畫面</string>
+    <string name="settings_card_layout_footer">每張印表機卡片如何搭配動畫印表機與攝影機或封面。也可在「監控」標籤的標頭中變更。</string>
+    <string name="monitor_live_badge">即時</string>
+    <string name="monitor_eta_left">剩餘 %1$s</string>
+    <string name="monitor_plate_clear">列印板已清空</string>
+    <string name="monitor_plate_not_clear">列印板未清空</string>
+    <string name="monitor_last_print">上次：%1$s</string>
 </resources>

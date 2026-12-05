@@ -429,4 +429,18 @@
     <string name="settings_live_updates_disabled">Live Updates promotion disabled in system settings</string>
     <string name="settings_connection_failed">Connection failed</string>
     <string name="settings_failed_save_relay">Failed to save relay</string>
+
+    <string name="monitor_card_layout">Card Layout</string>
+    <string name="monitor_card_layout_cd">Card layout</string>
+    <string name="card_layout_classic">Classic</string>
+    <string name="card_layout_twin_tiles">Twin tiles</string>
+    <string name="card_layout_hero">Hero</string>
+    <string name="card_layout_pip">Picture in picture</string>
+    <string name="card_layout_pip_swap_cd">Swap the printer and the picture</string>
+    <string name="settings_card_layout_footer">How each printer card pairs the animated printer with the camera or cover. Also in the Monitor tab\'s header.</string>
+    <string name="monitor_live_badge">LIVE</string>
+    <string name="monitor_eta_left">%1$s left</string>
+    <string name="monitor_plate_clear">Plate clear</string>
+    <string name="monitor_plate_not_clear">Plate not clear</string>
+    <string name="monitor_last_print">Last: %1$s</string>
 </resources>

@@ -69,6 +69,7 @@ import java.util.Locale
 fun GlassCard(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 18.dp,
+    contentPadding: Dp = 16.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -82,7 +83,7 @@ fun GlassCard(
         border = BorderStroke(1.dp, NCColor.CardBorder),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(contentPadding),
             content = content,
         )
     }

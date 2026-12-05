@@ -393,4 +393,18 @@
         <item quantity="one">Spule zum Bestand hinzugefügt</item>
         <item quantity="other">%1$d Spulen hinzugefügt</item>
     </plurals>
+
+    <string name="monitor_card_layout">Kartenlayout</string>
+    <string name="monitor_card_layout_cd">Kartenlayout</string>
+    <string name="card_layout_classic">Klassisch</string>
+    <string name="card_layout_twin_tiles">Zwei Kacheln</string>
+    <string name="card_layout_hero">Groß</string>
+    <string name="card_layout_pip">Bild im Bild</string>
+    <string name="card_layout_pip_swap_cd">Drucker und Bild tauschen</string>
+    <string name="settings_card_layout_footer">Wie jede Druckerkarte den animierten Drucker mit der Kamera oder dem Cover kombiniert. Auch in der Kopfzeile des Tabs „Überwachen“.</string>
+    <string name="monitor_live_badge">LIVE</string>
+    <string name="monitor_eta_left">noch %1$s</string>
+    <string name="monitor_plate_clear">Druckplatte frei</string>
+    <string name="monitor_plate_not_clear">Druckplatte nicht frei</string>
+    <string name="monitor_last_print">Zuletzt: %1$s</string>
 </resources>

@@ -393,4 +393,18 @@
         <item quantity="one">Makara Envantere Eklendi</item>
         <item quantity="other">%1$d Makara Eklendi</item>
     </plurals>
+
+    <string name="monitor_card_layout">Kart Düzeni</string>
+    <string name="monitor_card_layout_cd">Kart düzeni</string>
+    <string name="card_layout_classic">Klasik</string>
+    <string name="card_layout_twin_tiles">İkiz kutucuklar</string>
+    <string name="card_layout_hero">Büyük</string>
+    <string name="card_layout_pip">Resim İçinde Resim</string>
+    <string name="card_layout_pip_swap_cd">Yazıcıyla resmin yerini değiştir</string>
+    <string name="settings_card_layout_footer">Her yazıcı kartının animasyonlu yazıcıyı kamera veya kapakla nasıl eşleştirdiği. İzleme sekmesinin başlığında da var.</string>
+    <string name="monitor_live_badge">CANLI</string>
+    <string name="monitor_eta_left">%1$s kaldı</string>
+    <string name="monitor_plate_clear">Tabla temiz</string>
+    <string name="monitor_plate_not_clear">Tabla temiz değil</string>
+    <string name="monitor_last_print">Son: %1$s</string>
 </resources>
