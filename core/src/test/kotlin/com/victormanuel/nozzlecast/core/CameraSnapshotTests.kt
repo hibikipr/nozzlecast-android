@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class CameraSnapshotTests {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
@@ -142,5 +143,76 @@ class CameraSnapshotTests {
         val snapAfterReconnect = store.cameraSnapshotBytes("bb-1")
         assertNotNull(snapAfterReconnect)
         assertEquals(4, tokenMintCount)
+    }
+
+    @Test
+    fun `liveStreamUrl supports custom fps cached token reuse and forceFreshToken`() = runTest {
+        var tokenMintCount = 0
+        val mockHttp = HttpClient(
+            MockEngine { req ->
+                when (req.url.encodedPath) {
+                    "/api/v1/auth/me" -> respond(
+                        """{"username":"vic","permissions":["printers:read"]}""",
+                        HttpStatusCode.OK,
+                        jsonHeaders,
+                    )
+
+                    "/api/v1/printers/" -> respond(
+                        """[{"id":1,"name":"Printer A","model":"P1S"},{"id":2,"name":"Printer B","model":"H2C"}]""",
+                        HttpStatusCode.OK,
+                        jsonHeaders,
+                    )
+
+                    "/api/v1/spoolman/status" -> respond("""{"enabled":false,"connected":false}""", HttpStatusCode.OK, jsonHeaders)
+                    "/api/v1/obico/printer-status" -> respond("""{"enabled":false,"per_printer":{}}""", HttpStatusCode.OK, jsonHeaders)
+                    "/api/v1/inventory/spools",
+                    "/api/v1/inventory/assignments",
+                    "/api/v1/inventory/locations" -> respond("[]", HttpStatusCode.OK, jsonHeaders)
+                    "/api/v1/inventory/colors/map" -> respond("""{"colors":{}}""", HttpStatusCode.OK, jsonHeaders)
+                    "/api/v1/settings/" -> respond("""{"low_stock_threshold":20}""", HttpStatusCode.OK, jsonHeaders)
+                    "/api/v1/printers/1/status" -> respond("""{"id":1,"name":"Printer A","connected":true,"state":"RUNNING"}""", HttpStatusCode.OK, jsonHeaders)
+                    "/api/v1/printers/2/status" -> respond("""{"id":2,"name":"Printer B","connected":true,"state":"RUNNING"}""", HttpStatusCode.OK, jsonHeaders)
+                    "/api/v1/maintenance/printers/1",
+                    "/api/v1/maintenance/printers/2" -> respond("""{"total_print_hours":10,"due_count":0,"warning_count":0,"maintenance_items":[]}""", HttpStatusCode.OK, jsonHeaders)
+                    "/api/v1/smart-plugs/by-printer/1",
+                    "/api/v1/smart-plugs/by-printer/2" -> respond("null", HttpStatusCode.OK, jsonHeaders)
+                    "/api/v1/printers/camera/stream-token" -> {
+                        tokenMintCount++
+                        respond("""{"token":"stream-tok-$tokenMintCount"}""", HttpStatusCode.OK, jsonHeaders)
+                    }
+
+                    else -> respond("Not Found", HttpStatusCode.NotFound)
+                }
+            },
+        )
+
+        val creds = InMemoryCredentialStore()
+        val store = AppStore(
+            bambuddyConfigStore = BambuddyConfigStore(creds),
+            relayConfigStore = RelayConfigStore(creds),
+            bambuddyClientFactory = { baseUrl, apiKey, backend ->
+                BambuddyApiClient(baseUrl, apiKey, backend, mockHttp)
+            },
+        )
+        store.initialize()
+        store.testAndSaveBambuddy("https://bambuddy.local", "key1")
+
+        val url1 = store.liveStreamUrl("bb-1", fps = 10, forceFreshToken = false)
+        val url2 = store.liveStreamUrl("bb-2", fps = 10, forceFreshToken = false)
+        assertNotNull(url1)
+        assertNotNull(url2)
+        assertTrue(url1.contains("/api/v1/printers/1/camera/stream?"))
+        assertTrue(url1.contains("fps=10"))
+        assertTrue(url1.contains("token=stream-tok-1"))
+        assertTrue(url2.contains("/api/v1/printers/2/camera/stream?"))
+        assertTrue(url2.contains("fps=10"))
+        assertTrue(url2.contains("token=stream-tok-1"))
+        assertEquals(1, tokenMintCount)
+
+        val forced = store.liveStreamUrl("bb-1", fps = 15, forceFreshToken = true)
+        assertNotNull(forced)
+        assertTrue(forced.contains("fps=15"))
+        assertTrue(forced.contains("token=stream-tok-2"))
+        assertEquals(2, tokenMintCount)
     }
 }

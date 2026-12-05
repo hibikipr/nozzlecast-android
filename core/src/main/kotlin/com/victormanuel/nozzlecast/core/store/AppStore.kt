@@ -1611,12 +1611,16 @@ class AppStore(
         }
     }
 
-    suspend fun liveStreamUrl(printerId: String): String? {
+    suspend fun liveStreamUrl(
+        printerId: String,
+        fps: Int = 15,
+        forceFreshToken: Boolean = true,
+    ): String? {
         val client = currentClient() ?: return null
         val bbId = bambuddyId(printerId) ?: return null
         return try {
-            val token = streamToken(client, forceFresh = true)
-            client.cameraStreamUrl(bbId, token)
+            val token = streamToken(client, forceFresh = forceFreshToken)
+            client.cameraStreamUrl(bbId, token, fps = fps)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Throwable) {
