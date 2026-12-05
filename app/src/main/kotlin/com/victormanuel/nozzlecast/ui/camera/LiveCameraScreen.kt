@@ -1,9 +1,11 @@
 package com.victormanuel.nozzlecast.ui.camera
 
-import android.annotation.SuppressLint
-import android.graphics.Color as AndroidColor
-import android.webkit.WebView
+import android.graphics.BitmapFactory
+import android.util.Log
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,20 +39,37 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.victormanuel.nozzlecast.R
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.victormanuel.nozzlecast.R
+import com.victormanuel.nozzlecast.core.network.BambuddyApiException
+import com.victormanuel.nozzlecast.core.network.MjpegStreamClient
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.theme.NCColor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val TAG = "LiveCamera"
 
 @Composable
 fun LiveCameraScreen(
@@ -60,13 +80,23 @@ fun LiveCameraScreen(
     onClose: () -> Unit,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
+    val view = LocalView.current
+    val mjpegClient = remember { MjpegStreamClient() }
+
     var isResumed by remember {
         mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
     }
-    var streamUrl by remember { mutableStateOf<String?>(null) }
+    var currentFrame by remember { mutableStateOf<ImageBitmap?>(null) }
     var failed by remember { mutableStateOf(false) }
+    var errorDetail by remember { mutableStateOf<String?>(null) }
     var reloadId by remember { mutableIntStateOf(0) }
-    var webViewRef by remember { mutableStateOf<WebView?>(null) }
+
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose {
+            view.keepScreenOn = false
+        }
+    }
 
     DisposableEffect(lifecycleOwner, printerId) {
         val observer = LifecycleEventObserver { _, event ->
@@ -74,11 +104,7 @@ fun LiveCameraScreen(
                 Lifecycle.Event.ON_RESUME -> isResumed = true
                 Lifecycle.Event.ON_PAUSE -> {
                     isResumed = false
-                    streamUrl = null
-                    webViewRef?.let { wv ->
-                        wv.stopLoading()
-                        wv.loadUrl("about:blank")
-                    }
+                    currentFrame = null
                     appScope.launch { appStore.stopLiveStream(printerId) }
                 }
 
@@ -88,13 +114,7 @@ fun LiveCameraScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            streamUrl = null
-            webViewRef?.let { wv ->
-                wv.stopLoading()
-                wv.loadUrl("about:blank")
-                wv.destroy()
-            }
-            webViewRef = null
+            currentFrame = null
             appScope.launch { appStore.stopLiveStream(printerId) }
         }
     }
@@ -102,11 +122,57 @@ fun LiveCameraScreen(
     LaunchedEffect(printerId, isResumed, reloadId) {
         if (!isResumed) return@LaunchedEffect
         failed = false
-        streamUrl = null
+        errorDetail = null
+        currentFrame = null
+
         val url = appStore.liveStreamUrl(printerId)
-        if (url != null) {
-            streamUrl = url
-        } else {
+        if (url == null) {
+            Log.w(TAG, "Failed to obtain live stream URL for printer=$printerId")
+            failed = true
+            return@LaunchedEffect
+        }
+
+        Log.d(TAG, "Starting MJPEG stream: ${MjpegStreamClient.redactUrlForLogging(url)}")
+
+        val frameChannel = Channel<ByteArray>(Channel.CONFLATED)
+        var loggedFirstFrame = false
+
+        try {
+            coroutineScope {
+                val decoderJob = launch(Dispatchers.Default) {
+                    for (bytes in frameChannel) {
+                        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
+                        val imageBitmap = bitmap.asImageBitmap()
+                        if (!loggedFirstFrame) {
+                            loggedFirstFrame = true
+                            Log.i(TAG, "First frame decoded: ${bitmap.width}x${bitmap.height}")
+                        }
+                        withContext(Dispatchers.Main) {
+                            currentFrame = imageBitmap
+                        }
+                    }
+                }
+
+                try {
+                    mjpegClient.stream(url) { frameBytes ->
+                        frameChannel.trySend(frameBytes)
+                    }
+                } finally {
+                    frameChannel.close()
+                }
+                decoderJob.join()
+            }
+
+            // Stream ended on its own without throwing; surface Retry so the viewer isn't stuck.
+            Log.w(TAG, "Stream ended unexpectedly for printer=$printerId")
+            currentFrame = null
+            failed = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            Log.w(TAG, "Stream error: ${t.message}", t)
+            currentFrame = null
+            errorDetail = (t as? BambuddyApiException.Http)?.let { "HTTP ${it.statusCode}" }
             failed = true
         }
     }
@@ -116,12 +182,12 @@ fun LiveCameraScreen(
             .fillMaxSize()
             .background(Color.Black),
     ) {
-        val currentUrl = streamUrl
+        val frame = currentFrame
         when {
-            currentUrl != null -> {
-                MjpegStreamWebView(
-                    url = currentUrl,
-                    onWebViewCreated = { webViewRef = it },
+            frame != null -> {
+                ZoomableCameraFrame(
+                    bitmap = frame,
+                    contentDescription = printerName,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -143,6 +209,13 @@ fun LiveCameraScreen(
                         fontSize = 14.sp,
                         color = Color.White.copy(alpha = 0.7f),
                     )
+                    errorDetail?.let { detail ->
+                        Text(
+                            text = detail,
+                            fontSize = 12.sp,
+                            color = Color.White.copy(alpha = 0.45f),
+                        )
+                    }
                     Button(
                         onClick = { reloadId++ },
                         colors = ButtonDefaults.buttonColors(
@@ -206,55 +279,63 @@ fun LiveCameraScreen(
     }
 }
 
-@SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun MjpegStreamWebView(
-    url: String,
-    onWebViewCreated: (WebView) -> Unit,
+private fun ZoomableCameraFrame(
+    bitmap: ImageBitmap,
+    contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
-    var lastLoadedUrl by remember { mutableStateOf<String?>(null) }
+    var scale by remember { mutableFloatStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+    var containerSize by remember { mutableStateOf(IntSize.Zero) }
 
-    AndroidView(
-        modifier = modifier,
-        factory = { context ->
-            WebView(context).apply {
-                setBackgroundColor(AndroidColor.BLACK)
-                settings.javaScriptEnabled = false
-                settings.builtInZoomControls = true
-                settings.displayZoomControls = false
-                settings.loadWithOverviewMode = true
-                settings.useWideViewPort = true
-                lastLoadedUrl = url
-                loadDataWithBaseURL(null, mjpegHtml(url), "text/html", "utf-8", null)
-                onWebViewCreated(this)
-            }
-        },
-        update = { webView ->
-            if (lastLoadedUrl != url) {
-                lastLoadedUrl = url
-                webView.stopLoading()
-                webView.loadDataWithBaseURL(null, mjpegHtml(url), "text/html", "utf-8", null)
-            }
-        },
-    )
-}
+    fun clampOffset(target: Offset, targetScale: Float): Offset {
+        if (targetScale <= 1f || containerSize == IntSize.Zero) return Offset.Zero
+        val maxX = (containerSize.width * (targetScale - 1f)) / 2f
+        val maxY = (containerSize.height * (targetScale - 1f)) / 2f
+        return Offset(
+            x = target.x.coerceIn(-maxX, maxX),
+            y = target.y.coerceIn(-maxY, maxY),
+        )
+    }
 
-private fun mjpegHtml(url: String): String {
-    val escaped = url
-        .replace("&", "&amp;")
-        .replace("\"", "&quot;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-    return """
-        <!doctype html>
-        <html><head>
-        <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
-        <style>
-          html, body { margin: 0; height: 100%; background: #000; }
-          body { display: flex; align-items: center; justify-content: center; }
-          img { max-width: 100%; max-height: 100%; object-fit: contain; }
-        </style>
-        </head><body><img src="$escaped" alt=""></body></html>
-    """.trimIndent()
+    Box(
+        modifier = modifier
+            .onSizeChanged { containerSize = it }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onDoubleTap = {
+                        if (scale > 1.01f) {
+                            scale = 1f
+                            offset = Offset.Zero
+                        } else {
+                            scale = 2.5f
+                            offset = Offset.Zero
+                        }
+                    },
+                )
+            }
+            .pointerInput(Unit) {
+                detectTransformGestures { _, pan, zoom, _ ->
+                    val newScale = (scale * zoom).coerceIn(1f, 5f)
+                    scale = newScale
+                    offset = clampOffset(offset + pan, newScale)
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            bitmap = bitmap,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    translationX = offset.x
+                    translationY = offset.y
+                },
+        )
+    }
 }
