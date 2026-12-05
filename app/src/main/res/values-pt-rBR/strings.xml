@@ -393,4 +393,18 @@
         <item quantity="one">Carretel adicionado ao estoque</item>
         <item quantity="other">%1$d carretéis adicionados</item>
     </plurals>
+
+    <string name="monitor_card_layout">Layout dos Cartões</string>
+    <string name="monitor_card_layout_cd">Layout dos cartões</string>
+    <string name="card_layout_classic">Clássico</string>
+    <string name="card_layout_twin_tiles">Blocos lado a lado</string>
+    <string name="card_layout_hero">Destaque</string>
+    <string name="card_layout_pip">Picture in Picture</string>
+    <string name="card_layout_pip_swap_cd">Trocar a impressora e a imagem</string>
+    <string name="settings_card_layout_footer">Como cada cartão de impressora combina a impressora animada com a câmera ou a capa. Também no cabeçalho da aba Monitor.</string>
+    <string name="monitor_live_badge">AO VIVO</string>
+    <string name="monitor_eta_left">faltam %1$s</string>
+    <string name="monitor_plate_clear">Mesa livre</string>
+    <string name="monitor_plate_not_clear">Mesa ocupada</string>
+    <string name="monitor_last_print">Última: %1$s</string>
 </resources>

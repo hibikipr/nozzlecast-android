@@ -388,4 +388,18 @@
     <plurals name="scan_done_added">
         <item quantity="other">스풀 %1$d개 추가됨</item>
     </plurals>
+
+    <string name="monitor_card_layout">카드 레이아웃</string>
+    <string name="monitor_card_layout_cd">카드 레이아웃</string>
+    <string name="card_layout_classic">클래식</string>
+    <string name="card_layout_twin_tiles">트윈 타일</string>
+    <string name="card_layout_hero">히어로</string>
+    <string name="card_layout_pip">PIP</string>
+    <string name="card_layout_pip_swap_cd">프린터와 이미지 바꾸기</string>
+    <string name="settings_card_layout_footer">각 프린터 카드에서 애니메이션 프린터를 카메라 또는 커버와 어떻게 배치할지 정합니다. 모니터 탭 헤더에서도 바꿀 수 있습니다.</string>
+    <string name="monitor_live_badge">LIVE</string>
+    <string name="monitor_eta_left">%1$s 남음</string>
+    <string name="monitor_plate_clear">플레이트 비어 있음</string>
+    <string name="monitor_plate_not_clear">플레이트에 출력물 있음</string>
+    <string name="monitor_last_print">최근: %1$s</string>
 </resources>

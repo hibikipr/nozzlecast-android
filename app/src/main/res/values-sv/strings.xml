@@ -393,4 +393,18 @@
         <item quantity="one">Spole tillagd i lager</item>
         <item quantity="other">%1$d spolar tillagda</item>
     </plurals>
+
+    <string name="monitor_card_layout">Kortlayout</string>
+    <string name="monitor_card_layout_cd">Kortlayout</string>
+    <string name="card_layout_classic">Klassisk</string>
+    <string name="card_layout_twin_tiles">Dubbla rutor</string>
+    <string name="card_layout_hero">Stor</string>
+    <string name="card_layout_pip">Bild-i-bild</string>
+    <string name="card_layout_pip_swap_cd">Byt plats på skrivaren och bilden</string>
+    <string name="settings_card_layout_footer">Hur varje skrivarkort kombinerar den animerade skrivaren med kameran eller omslaget. Finns även i rubriken på fliken Övervaka.</string>
+    <string name="monitor_live_badge">LIVE</string>
+    <string name="monitor_eta_left">%1$s kvar</string>
+    <string name="monitor_plate_clear">Byggplattan tom</string>
+    <string name="monitor_plate_not_clear">Byggplattan inte tom</string>
+    <string name="monitor_last_print">Senast: %1$s</string>
 </resources>

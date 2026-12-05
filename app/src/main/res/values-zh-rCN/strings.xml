@@ -388,4 +388,18 @@
     <plurals name="scan_done_added">
         <item quantity="other">已添加 %1$d 盘料盘</item>
     </plurals>
+
+    <string name="monitor_card_layout">卡片布局</string>
+    <string name="monitor_card_layout_cd">卡片布局</string>
+    <string name="card_layout_classic">经典</string>
+    <string name="card_layout_twin_tiles">双格并排</string>
+    <string name="card_layout_hero">主视觉大图</string>
+    <string name="card_layout_pip">画中画</string>
+    <string name="card_layout_pip_swap_cd">切换打印机与画面</string>
+    <string name="settings_card_layout_footer">设置打印机卡片如何将动画打印机与摄像头或封面画面搭配显示，监控页顶部菜单中也有此选项。</string>
+    <string name="monitor_live_badge">实时</string>
+    <string name="monitor_eta_left">剩余 %1$s</string>
+    <string name="monitor_plate_clear">平台已清空</string>
+    <string name="monitor_plate_not_clear">平台未清空</string>
+    <string name="monitor_last_print">最近：%1$s</string>
 </resources>

@@ -149,7 +149,12 @@ class AppStore(
     private val cacheMutex = Mutex()
     private val printsMutex = Mutex()
     private val alertCheckMutex = Mutex()
+    private val streamTokenMutex = Mutex()
     private val liveStateLock = Any()
+
+    private var cachedStreamToken: String? = null
+    private var cachedStreamTokenAtMs: Long = 0L
+    private val streamTokenMaxAgeMs = 50L * 60L * 1000L
 
     private var serverCacheKey: String? = null
     private var colorCatalog: Map<String, String> = emptyMap()
@@ -333,6 +338,7 @@ class AppStore(
             if (!bambuddyConfigStore.save(serverUrl.trim(), trimmedKey)) {
                 return Result.failure(IllegalStateException("Couldn't save server credentials to encrypted storage."))
             }
+            clearStreamTokenCache()
             _state.update {
                 it.copy(
                     connectionStatus = ConnectionStatus.Connected(
@@ -356,6 +362,7 @@ class AppStore(
     suspend fun disconnectBambuddy() {
         stopLiveEventStream()
         bambuddyConfigStore.clear()
+        clearStreamTokenCache()
         resetServerCaches()
         loadMockData()
     }
@@ -1557,11 +1564,58 @@ class AppStore(
         _state.update { it.copy(relayAlertsDelivery = delivery) }
     }
 
+    private suspend fun clearStreamTokenCache() {
+        streamTokenMutex.withLock {
+            cachedStreamToken = null
+            cachedStreamTokenAtMs = 0L
+        }
+    }
+
+    private suspend fun streamToken(client: BambuddyApiClient, forceFresh: Boolean = false): String =
+        streamTokenMutex.withLock {
+            val now = System.currentTimeMillis()
+            val existing = cachedStreamToken
+            if (!forceFresh && existing != null && (now - cachedStreamTokenAtMs) < streamTokenMaxAgeMs) {
+                return@withLock existing
+            }
+            try {
+                val fresh = client.cameraStreamToken()
+                cachedStreamToken = fresh
+                cachedStreamTokenAtMs = System.currentTimeMillis()
+                fresh
+            } catch (t: Throwable) {
+                cachedStreamToken = null
+                cachedStreamTokenAtMs = 0L
+                throw t
+            }
+        }
+
+    suspend fun cameraSnapshotBytes(printerId: String): ByteArray? {
+        if (_state.value.isShowingDemoData) return null
+        val client = currentClient() ?: return null
+        val bbId = bambuddyId(printerId) ?: return null
+        return try {
+            try {
+                client.cameraSnapshotData(bbId, streamToken(client))
+            } catch (http: BambuddyApiException.Http) {
+                if (http.statusCode == 401 || http.statusCode == 403) {
+                    client.cameraSnapshotData(bbId, streamToken(client, forceFresh = true))
+                } else {
+                    throw http
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     suspend fun liveStreamUrl(printerId: String): String? {
         val client = currentClient() ?: return null
         val bbId = bambuddyId(printerId) ?: return null
         return try {
-            val token = client.cameraStreamToken()
+            val token = streamToken(client, forceFresh = true)
             client.cameraStreamUrl(bbId, token)
         } catch (e: CancellationException) {
             throw e

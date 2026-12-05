@@ -393,4 +393,18 @@
         <item quantity="one">Bobine ajoutée à l\'inventaire</item>
         <item quantity="other">%1$d bobines ajoutées</item>
     </plurals>
+
+    <string name="monitor_card_layout">Disposition des cartes</string>
+    <string name="monitor_card_layout_cd">Disposition des cartes</string>
+    <string name="card_layout_classic">Classique</string>
+    <string name="card_layout_twin_tiles">Tuiles jumelles</string>
+    <string name="card_layout_hero">Grand format</string>
+    <string name="card_layout_pip">Image dans l’image</string>
+    <string name="card_layout_pip_swap_cd">Échanger l’imprimante et l’image</string>
+    <string name="settings_card_layout_footer">La façon dont chaque carte d’imprimante associe l’imprimante animée à la caméra ou à la couverture. Aussi dans l’en-tête de l’onglet Surveillance.</string>
+    <string name="monitor_live_badge">DIRECT</string>
+    <string name="monitor_eta_left">%1$s restant</string>
+    <string name="monitor_plate_clear">Plateau dégagé</string>
+    <string name="monitor_plate_not_clear">Plateau non dégagé</string>
+    <string name="monitor_last_print">Dernière : %1$s</string>
 </resources>

@@ -393,4 +393,18 @@
         <item quantity="one">Spoel toegevoegd aan voorraad</item>
         <item quantity="other">%1$d spoelen toegevoegd</item>
     </plurals>
+
+    <string name="monitor_card_layout">Kaartindeling</string>
+    <string name="monitor_card_layout_cd">Kaartindeling</string>
+    <string name="card_layout_classic">Klassiek</string>
+    <string name="card_layout_twin_tiles">Twee tegels</string>
+    <string name="card_layout_hero">Groot</string>
+    <string name="card_layout_pip">Beeld-in-beeld</string>
+    <string name="card_layout_pip_swap_cd">Wissel de printer en de afbeelding</string>
+    <string name="settings_card_layout_footer">Hoe elke printerkaart de geanimeerde printer combineert met de camera of de cover. Ook in de koptekst van het tabblad Monitor.</string>
+    <string name="monitor_live_badge">LIVE</string>
+    <string name="monitor_eta_left">nog %1$s</string>
+    <string name="monitor_plate_clear">Printplaat leeg</string>
+    <string name="monitor_plate_not_clear">Printplaat niet leeg</string>
+    <string name="monitor_last_print">Laatste: %1$s</string>
 </resources>

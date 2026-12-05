@@ -49,6 +49,8 @@ class LocalizationTests {
         val enCtx = localizedContext(Locale.forLanguageTag("en"))
         val enSettingsTitle = enCtx.getString(R.string.settings_title)
         val enEncryptedDelivery = enCtx.getString(R.string.settings_delivery_unifiedpush_encrypted, "ntfy")
+        val enCardLayout = enCtx.getString(R.string.monitor_card_layout)
+        val enHero = enCtx.getString(R.string.card_layout_hero)
 
         for (locale in supportedLocales) {
             val ctx = localizedContext(locale)
@@ -58,9 +60,15 @@ class LocalizationTests {
             val layerProgress = ctx.getString(R.string.notification_layer_progress, 12, 48)
             val printHours = ctx.getString(R.string.detail_print_hours, 125.0)
             val alertsPlural = ctx.resources.getQuantityString(R.plurals.notification_more_alerts_body, 3, 3)
+            val cardLayoutTitle = ctx.getString(R.string.monitor_card_layout)
+            val heroTitle = ctx.getString(R.string.card_layout_hero)
+            val etaLeft = ctx.getString(R.string.monitor_eta_left, "12m")
 
             assertFalse("nav_monitor blank for $locale", navMonitor.isBlank())
             assertFalse("settings_title blank for $locale", settingsTitle.isBlank())
+            assertFalse("cardLayoutTitle blank for $locale", cardLayoutTitle.isBlank())
+            assertFalse("heroTitle blank for $locale", heroTitle.isBlank())
+            assertTrue("etaLeft missing duration for $locale", etaLeft.contains("12m"))
             assertTrue("encrypted delivery should mention UnifiedPush and ntfy for $locale", encryptedDelivery.contains("UnifiedPush") && encryptedDelivery.contains("ntfy"))
             assertTrue("layerProgress missing numbers for $locale", layerProgress.contains("12") && layerProgress.contains("48"))
             assertTrue("printHours missing 125 for $locale", printHours.contains("125"))
@@ -69,6 +77,8 @@ class LocalizationTests {
             if (locale.language != "en") {
                 assertNotEquals("settings_title untranslated for $locale", enSettingsTitle, settingsTitle)
                 assertNotEquals("encryptedDelivery untranslated for $locale", enEncryptedDelivery, encryptedDelivery)
+                assertNotEquals("monitor_card_layout untranslated for $locale", enCardLayout, cardLayoutTitle)
+                assertNotEquals("card_layout_hero untranslated for $locale", enHero, heroTitle)
             }
         }
     }

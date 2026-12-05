@@ -403,4 +403,18 @@
         <item quantity="many">Dodano %1$d szpul</item>
         <item quantity="other">Dodano %1$d szpul</item>
     </plurals>
+
+    <string name="monitor_card_layout">Układ kart</string>
+    <string name="monitor_card_layout_cd">Układ kart</string>
+    <string name="card_layout_classic">Klasyczny</string>
+    <string name="card_layout_twin_tiles">Dwa kafelki</string>
+    <string name="card_layout_hero">Duży</string>
+    <string name="card_layout_pip">Obraz w obrazie</string>
+    <string name="card_layout_pip_swap_cd">Zamień drukarkę i obraz</string>
+    <string name="settings_card_layout_footer">Jak każda karta drukarki łączy animowaną drukarkę z kamerą lub okładką. Także w nagłówku karty Monitor.</string>
+    <string name="monitor_live_badge">NA ŻYWO</string>
+    <string name="monitor_eta_left">pozostało %1$s</string>
+    <string name="monitor_plate_clear">Płyta pusta</string>
+    <string name="monitor_plate_not_clear">Płyta zajęta</string>
+    <string name="monitor_last_print">Ostatni: %1$s</string>
 </resources>
