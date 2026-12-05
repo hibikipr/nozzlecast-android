@@ -207,7 +207,7 @@
     <string name="inventory_scan_spool_cd">Сканувати котушку</string>
     <string name="inventory_shopping_list_cd">Список покупок</string>
     <string name="inventory_add_spool_cd">Додати котушку</string>
-    <string name="inventory_search_placeholder">Пошук кольору, бренду, матеріалу…</string>
+    <string name="inventory_search_placeholder">Пошук філаменту</string>
     <string name="inventory_filter_all">Усі</string>
     <string name="inventory_filter_in_ams">В AMS</string>
     <string name="inventory_filter_in_storage">На зберіганні</string>
@@ -417,4 +417,18 @@
     <string name="monitor_plate_clear">Стіл вільний</string>
     <string name="monitor_plate_not_clear">Стіл не вільний</string>
     <string name="monitor_last_print">Останній: %1$s</string>
+
+    <string name="inventory_clear_search_cd">Очистити пошук</string>
+    <string name="inventory_switch_to_list_cd">Показати списком</string>
+    <string name="inventory_switch_to_grid_cd">Показати сіткою</string>
+    <string name="inventory_archived_footer">Натисніть і утримуйте котушку, щоб відновити її або видалити назавжди.</string>
+    <string name="inventory_empty_archived">Немає котушок в архіві.</string>
+    <string name="inventory_empty_search">Немає котушок за запитом «%1$s».</string>
+    <string name="inventory_add_to_shopping_list">Додати до списку покупок</string>
+    <string name="inventory_on_shopping_list">У списку покупок</string>
+    <string name="inventory_action_archive">Архівувати</string>
+    <string name="inventory_action_restore">Відновити</string>
+    <string name="inventory_action_delete_ellipsis">Видалити…</string>
+    <string name="inventory_archived_undo_message">%1$s %2$s архівовано</string>
+    <string name="action_undo">Скасувати</string>
 </resources>

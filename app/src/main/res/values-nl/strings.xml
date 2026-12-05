@@ -207,7 +207,7 @@
     <string name="inventory_scan_spool_cd">Spoel scannen</string>
     <string name="inventory_shopping_list_cd">Boodschappenlijst</string>
     <string name="inventory_add_spool_cd">Spoel toevoegen</string>
-    <string name="inventory_search_placeholder">Zoek kleur, merk, materiaal…</string>
+    <string name="inventory_search_placeholder">Filament zoeken</string>
     <string name="inventory_filter_all">Alle</string>
     <string name="inventory_filter_in_ams">In AMS</string>
     <string name="inventory_filter_in_storage">In opslag</string>
@@ -407,4 +407,18 @@
     <string name="monitor_plate_clear">Printplaat leeg</string>
     <string name="monitor_plate_not_clear">Printplaat niet leeg</string>
     <string name="monitor_last_print">Laatste: %1$s</string>
+
+    <string name="inventory_clear_search_cd">Zoekopdracht wissen</string>
+    <string name="inventory_switch_to_list_cd">Naar lijstweergave</string>
+    <string name="inventory_switch_to_grid_cd">Naar rasterweergave</string>
+    <string name="inventory_archived_footer">Houd een spoel ingedrukt om hem terug te zetten of definitief te verwijderen.</string>
+    <string name="inventory_empty_archived">Geen gearchiveerde spoelen.</string>
+    <string name="inventory_empty_search">Geen spoelen gevonden voor ‘%1$s’.</string>
+    <string name="inventory_add_to_shopping_list">Aan boodschappenlijst toevoegen</string>
+    <string name="inventory_on_shopping_list">Op boodschappenlijst</string>
+    <string name="inventory_action_archive">Archiveren</string>
+    <string name="inventory_action_restore">Herstel</string>
+    <string name="inventory_action_delete_ellipsis">Verwijderen…</string>
+    <string name="inventory_archived_undo_message">%1$s %2$s gearchiveerd</string>
+    <string name="action_undo">Herstel</string>
 </resources>

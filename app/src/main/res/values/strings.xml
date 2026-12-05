@@ -246,7 +246,7 @@
     <string name="inventory_scan_spool_cd">Scan spool</string>
     <string name="inventory_shopping_list_cd">Shopping list</string>
     <string name="inventory_add_spool_cd">Add spool</string>
-    <string name="inventory_search_placeholder">Search color, brand, material…</string>
+    <string name="inventory_search_placeholder">Search filament</string>
     <string name="inventory_filter_all">All</string>
     <string name="inventory_filter_in_ams">In AMS</string>
     <string name="inventory_filter_in_storage">In Storage</string>
@@ -443,4 +443,18 @@
     <string name="monitor_plate_clear">Plate clear</string>
     <string name="monitor_plate_not_clear">Plate not clear</string>
     <string name="monitor_last_print">Last: %1$s</string>
+
+    <string name="inventory_clear_search_cd">Clear search</string>
+    <string name="inventory_switch_to_list_cd">Switch to list view</string>
+    <string name="inventory_switch_to_grid_cd">Switch to grid view</string>
+    <string name="inventory_archived_footer">Long-press a spool to restore it or delete it for good.</string>
+    <string name="inventory_empty_archived">No archived spools.</string>
+    <string name="inventory_empty_search">No spools match \"%1$s\".</string>
+    <string name="inventory_add_to_shopping_list">Add to Shopping List</string>
+    <string name="inventory_on_shopping_list">On Shopping List</string>
+    <string name="inventory_action_archive">Archive</string>
+    <string name="inventory_action_restore">Restore</string>
+    <string name="inventory_action_delete_ellipsis">Delete…</string>
+    <string name="inventory_archived_undo_message">Archived %1$s %2$s</string>
+    <string name="action_undo">Undo</string>
 </resources>

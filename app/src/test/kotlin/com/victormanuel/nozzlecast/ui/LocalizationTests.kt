@@ -51,6 +51,8 @@ class LocalizationTests {
         val enEncryptedDelivery = enCtx.getString(R.string.settings_delivery_unifiedpush_encrypted, "ntfy")
         val enCardLayout = enCtx.getString(R.string.monitor_card_layout)
         val enHero = enCtx.getString(R.string.card_layout_hero)
+        val enArchivedUndo = enCtx.getString(R.string.inventory_archived_undo_message, "Matte Black", "PLA")
+        val enSearchEmpty = enCtx.getString(R.string.inventory_empty_search, "PLA")
 
         for (locale in supportedLocales) {
             val ctx = localizedContext(locale)
@@ -63,12 +65,20 @@ class LocalizationTests {
             val cardLayoutTitle = ctx.getString(R.string.monitor_card_layout)
             val heroTitle = ctx.getString(R.string.card_layout_hero)
             val etaLeft = ctx.getString(R.string.monitor_eta_left, "12m")
+            val archivedUndo = ctx.getString(R.string.inventory_archived_undo_message, "Matte Black", "PLA")
+            val searchEmpty = ctx.getString(R.string.inventory_empty_search, "PETG")
+            val clearSearchCd = ctx.getString(R.string.inventory_clear_search_cd)
+            val searchPlaceholder = ctx.getString(R.string.inventory_search_placeholder)
 
             assertFalse("nav_monitor blank for $locale", navMonitor.isBlank())
             assertFalse("settings_title blank for $locale", settingsTitle.isBlank())
             assertFalse("cardLayoutTitle blank for $locale", cardLayoutTitle.isBlank())
             assertFalse("heroTitle blank for $locale", heroTitle.isBlank())
+            assertFalse("clearSearchCd blank for $locale", clearSearchCd.isBlank())
+            assertFalse("searchPlaceholder blank for $locale", searchPlaceholder.isBlank())
             assertTrue("etaLeft missing duration for $locale", etaLeft.contains("12m"))
+            assertTrue("archivedUndo missing tokens for $locale", archivedUndo.contains("Matte Black") && archivedUndo.contains("PLA"))
+            assertTrue("searchEmpty missing query for $locale", searchEmpty.contains("PETG"))
             assertTrue("encrypted delivery should mention UnifiedPush and ntfy for $locale", encryptedDelivery.contains("UnifiedPush") && encryptedDelivery.contains("ntfy"))
             assertTrue("layerProgress missing numbers for $locale", layerProgress.contains("12") && layerProgress.contains("48"))
             assertTrue("printHours missing 125 for $locale", printHours.contains("125"))
@@ -79,6 +89,8 @@ class LocalizationTests {
                 assertNotEquals("encryptedDelivery untranslated for $locale", enEncryptedDelivery, encryptedDelivery)
                 assertNotEquals("monitor_card_layout untranslated for $locale", enCardLayout, cardLayoutTitle)
                 assertNotEquals("card_layout_hero untranslated for $locale", enHero, heroTitle)
+                assertNotEquals("inventory_archived_undo_message untranslated for $locale", enArchivedUndo, archivedUndo)
+                assertNotEquals("inventory_empty_search untranslated for $locale", enSearchEmpty, searchEmpty)
             }
         }
     }

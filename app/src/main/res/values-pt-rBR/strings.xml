@@ -207,7 +207,7 @@
     <string name="inventory_scan_spool_cd">Escanear carretel</string>
     <string name="inventory_shopping_list_cd">Lista de compras</string>
     <string name="inventory_add_spool_cd">Adicionar carretel</string>
-    <string name="inventory_search_placeholder">Buscar cor, marca, material…</string>
+    <string name="inventory_search_placeholder">Buscar filamento</string>
     <string name="inventory_filter_all">Todos</string>
     <string name="inventory_filter_in_ams">No AMS</string>
     <string name="inventory_filter_in_storage">Guardados</string>
@@ -407,4 +407,18 @@
     <string name="monitor_plate_clear">Mesa livre</string>
     <string name="monitor_plate_not_clear">Mesa ocupada</string>
     <string name="monitor_last_print">Última: %1$s</string>
+
+    <string name="inventory_clear_search_cd">Limpar pesquisa</string>
+    <string name="inventory_switch_to_list_cd">Mudar para lista</string>
+    <string name="inventory_switch_to_grid_cd">Mudar para grade</string>
+    <string name="inventory_archived_footer">Toque e segure um carretel para restaurá-lo ou apagá-lo definitivamente.</string>
+    <string name="inventory_empty_archived">Nenhum carretel arquivado.</string>
+    <string name="inventory_empty_search">Nenhum carretel corresponde a \"%1$s\".</string>
+    <string name="inventory_add_to_shopping_list">Adicionar à Lista de Compras</string>
+    <string name="inventory_on_shopping_list">Na Lista de Compras</string>
+    <string name="inventory_action_archive">Arquivar</string>
+    <string name="inventory_action_restore">Restaurar</string>
+    <string name="inventory_action_delete_ellipsis">Apagar…</string>
+    <string name="inventory_archived_undo_message">%1$s %2$s arquivado</string>
+    <string name="action_undo">Desfazer</string>
 </resources>

@@ -207,7 +207,7 @@
     <string name="inventory_scan_spool_cd">Spule scannen</string>
     <string name="inventory_shopping_list_cd">Einkaufsliste</string>
     <string name="inventory_add_spool_cd">Spule hinzufügen</string>
-    <string name="inventory_search_placeholder">Farbe, Marke, Material suchen…</string>
+    <string name="inventory_search_placeholder">Filament suchen</string>
     <string name="inventory_filter_all">Alle</string>
     <string name="inventory_filter_in_ams">Im AMS</string>
     <string name="inventory_filter_in_storage">Im Lager</string>
@@ -407,4 +407,18 @@
     <string name="monitor_plate_clear">Druckplatte frei</string>
     <string name="monitor_plate_not_clear">Druckplatte nicht frei</string>
     <string name="monitor_last_print">Zuletzt: %1$s</string>
+
+    <string name="inventory_clear_search_cd">Suche löschen</string>
+    <string name="inventory_switch_to_list_cd">Zur Listenansicht wechseln</string>
+    <string name="inventory_switch_to_grid_cd">Zur Rasteransicht wechseln</string>
+    <string name="inventory_archived_footer">Halten Sie eine Spule gedrückt, um sie wiederherzustellen oder endgültig zu löschen.</string>
+    <string name="inventory_empty_archived">Keine archivierten Spulen.</string>
+    <string name="inventory_empty_search">Keine Spulen passen zu „%1$s“.</string>
+    <string name="inventory_add_to_shopping_list">Zur Einkaufsliste hinzufügen</string>
+    <string name="inventory_on_shopping_list">Auf der Einkaufsliste</string>
+    <string name="inventory_action_archive">Archivieren</string>
+    <string name="inventory_action_restore">Wiederherstellen</string>
+    <string name="inventory_action_delete_ellipsis">Löschen …</string>
+    <string name="inventory_archived_undo_message">%1$s %2$s archiviert</string>
+    <string name="action_undo">Widerrufen</string>
 </resources>
