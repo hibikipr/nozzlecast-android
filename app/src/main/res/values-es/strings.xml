@@ -207,7 +207,7 @@
     <string name="inventory_scan_spool_cd">Escanear bobina</string>
     <string name="inventory_shopping_list_cd">Lista de compras</string>
     <string name="inventory_add_spool_cd">Añadir bobina</string>
-    <string name="inventory_search_placeholder">Buscar color, marca, material…</string>
+    <string name="inventory_search_placeholder">Buscar filamento</string>
     <string name="inventory_filter_all">Todas</string>
     <string name="inventory_filter_in_ams">En el AMS</string>
     <string name="inventory_filter_in_storage">En almacén</string>
@@ -407,4 +407,18 @@
     <string name="monitor_plate_clear">Placa despejada</string>
     <string name="monitor_plate_not_clear">Placa no despejada</string>
     <string name="monitor_last_print">Última: %1$s</string>
+
+    <string name="inventory_clear_search_cd">Borrar búsqueda</string>
+    <string name="inventory_switch_to_list_cd">Cambiar a vista de lista</string>
+    <string name="inventory_switch_to_grid_cd">Cambiar a vista de cuadrícula</string>
+    <string name="inventory_archived_footer">Mantenga pulsada una bobina para restaurarla o eliminarla definitivamente.</string>
+    <string name="inventory_empty_archived">No hay bobinas archivadas.</string>
+    <string name="inventory_empty_search">Ninguna bobina coincide con «%1$s».</string>
+    <string name="inventory_add_to_shopping_list">Añadir a la lista de la compra</string>
+    <string name="inventory_on_shopping_list">En la lista de la compra</string>
+    <string name="inventory_action_archive">Archivar</string>
+    <string name="inventory_action_restore">Restaurar</string>
+    <string name="inventory_action_delete_ellipsis">Eliminar…</string>
+    <string name="inventory_archived_undo_message">%1$s %2$s archivada</string>
+    <string name="action_undo">Deshacer</string>
 </resources>

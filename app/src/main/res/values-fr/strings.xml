@@ -207,7 +207,7 @@
     <string name="inventory_scan_spool_cd">Scanner une bobine</string>
     <string name="inventory_shopping_list_cd">Liste d\'achats</string>
     <string name="inventory_add_spool_cd">Ajouter une bobine</string>
-    <string name="inventory_search_placeholder">Rechercher couleur, marque, matériau…</string>
+    <string name="inventory_search_placeholder">Rechercher un filament</string>
     <string name="inventory_filter_all">Tout</string>
     <string name="inventory_filter_in_ams">Dans l’AMS</string>
     <string name="inventory_filter_in_storage">En stockage</string>
@@ -407,4 +407,18 @@
     <string name="monitor_plate_clear">Plateau dégagé</string>
     <string name="monitor_plate_not_clear">Plateau non dégagé</string>
     <string name="monitor_last_print">Dernière : %1$s</string>
+
+    <string name="inventory_clear_search_cd">Effacer la recherche</string>
+    <string name="inventory_switch_to_list_cd">Passer en vue liste</string>
+    <string name="inventory_switch_to_grid_cd">Passer en vue grille</string>
+    <string name="inventory_archived_footer">Appuyez longuement sur une bobine pour la restaurer ou la supprimer définitivement.</string>
+    <string name="inventory_empty_archived">Aucune bobine archivée.</string>
+    <string name="inventory_empty_search">Aucune bobine ne correspond à « %1$s ».</string>
+    <string name="inventory_add_to_shopping_list">Ajouter à la liste d’achats</string>
+    <string name="inventory_on_shopping_list">Dans la liste d’achats</string>
+    <string name="inventory_action_archive">Archiver</string>
+    <string name="inventory_action_restore">Restaurer</string>
+    <string name="inventory_action_delete_ellipsis">Supprimer…</string>
+    <string name="inventory_archived_undo_message">%1$s %2$s archivée</string>
+    <string name="action_undo">Annuler</string>
 </resources>

@@ -207,7 +207,7 @@
     <string name="inventory_scan_spool_cd">Makara tara</string>
     <string name="inventory_shopping_list_cd">Alışveriş listesi</string>
     <string name="inventory_add_spool_cd">Makara ekle</string>
-    <string name="inventory_search_placeholder">Renk, marka, malzeme ara…</string>
+    <string name="inventory_search_placeholder">Filament ara</string>
     <string name="inventory_filter_all">Tümü</string>
     <string name="inventory_filter_in_ams">AMS’de</string>
     <string name="inventory_filter_in_storage">Depoda</string>
@@ -407,4 +407,18 @@
     <string name="monitor_plate_clear">Tabla temiz</string>
     <string name="monitor_plate_not_clear">Tabla temiz değil</string>
     <string name="monitor_last_print">Son: %1$s</string>
+
+    <string name="inventory_clear_search_cd">Aramayı temizle</string>
+    <string name="inventory_switch_to_list_cd">Liste görünümüne geç</string>
+    <string name="inventory_switch_to_grid_cd">Izgara görünümüne geç</string>
+    <string name="inventory_archived_footer">Geri yüklemek veya kalıcı olarak silmek için bir makaraya uzun basın.</string>
+    <string name="inventory_empty_archived">Arşivlenmiş makara yok.</string>
+    <string name="inventory_empty_search">“%1$s” ile eşleşen makara yok.</string>
+    <string name="inventory_add_to_shopping_list">Alışveriş Listesine Ekle</string>
+    <string name="inventory_on_shopping_list">Alışveriş Listesinde</string>
+    <string name="inventory_action_archive">Arşivle</string>
+    <string name="inventory_action_restore">Geri Yükle</string>
+    <string name="inventory_action_delete_ellipsis">Sil…</string>
+    <string name="inventory_archived_undo_message">%1$s %2$s arşivlendi</string>
+    <string name="action_undo">Geri Al</string>
 </resources>

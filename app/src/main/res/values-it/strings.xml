@@ -207,7 +207,7 @@
     <string name="inventory_scan_spool_cd">Scansiona bobina</string>
     <string name="inventory_shopping_list_cd">Lista della spesa</string>
     <string name="inventory_add_spool_cd">Aggiungi bobina</string>
-    <string name="inventory_search_placeholder">Cerca colore, marca, materiale…</string>
+    <string name="inventory_search_placeholder">Cerca filamento</string>
     <string name="inventory_filter_all">Tutte</string>
     <string name="inventory_filter_in_ams">Nell’AMS</string>
     <string name="inventory_filter_in_storage">In magazzino</string>
@@ -407,4 +407,18 @@
     <string name="monitor_plate_clear">Piatto libero</string>
     <string name="monitor_plate_not_clear">Piatto non libero</string>
     <string name="monitor_last_print">Ultima: %1$s</string>
+
+    <string name="inventory_clear_search_cd">Cancella ricerca</string>
+    <string name="inventory_switch_to_list_cd">Passa alla vista a elenco</string>
+    <string name="inventory_switch_to_grid_cd">Passa alla vista a griglia</string>
+    <string name="inventory_archived_footer">Tieni premuta una bobina per ripristinarla o eliminarla definitivamente.</string>
+    <string name="inventory_empty_archived">Nessuna bobina archiviata.</string>
+    <string name="inventory_empty_search">Nessuna bobina corrisponde a «%1$s».</string>
+    <string name="inventory_add_to_shopping_list">Aggiungi alla lista della spesa</string>
+    <string name="inventory_on_shopping_list">Nella lista della spesa</string>
+    <string name="inventory_action_archive">Archivia</string>
+    <string name="inventory_action_restore">Ripristina</string>
+    <string name="inventory_action_delete_ellipsis">Elimina…</string>
+    <string name="inventory_archived_undo_message">%1$s %2$s archiviata</string>
+    <string name="action_undo">Annulla</string>
 </resources>

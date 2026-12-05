@@ -207,7 +207,7 @@
     <string name="inventory_scan_spool_cd">Сканировать катушку</string>
     <string name="inventory_shopping_list_cd">Список покупок</string>
     <string name="inventory_add_spool_cd">Добавить катушку</string>
-    <string name="inventory_search_placeholder">Поиск цвета, бренда, материала…</string>
+    <string name="inventory_search_placeholder">Поиск филамента</string>
     <string name="inventory_filter_all">Все</string>
     <string name="inventory_filter_in_ams">В AMS</string>
     <string name="inventory_filter_in_storage">На хранении</string>
@@ -417,4 +417,18 @@
     <string name="monitor_plate_clear">Стол свободен</string>
     <string name="monitor_plate_not_clear">Стол не свободен</string>
     <string name="monitor_last_print">Последняя: %1$s</string>
+
+    <string name="inventory_clear_search_cd">Очистить поиск</string>
+    <string name="inventory_switch_to_list_cd">Показать списком</string>
+    <string name="inventory_switch_to_grid_cd">Показать сеткой</string>
+    <string name="inventory_archived_footer">Нажмите и удерживайте катушку, чтобы восстановить её или удалить навсегда.</string>
+    <string name="inventory_empty_archived">Нет катушек в архиве.</string>
+    <string name="inventory_empty_search">Нет катушек по запросу «%1$s».</string>
+    <string name="inventory_add_to_shopping_list">Добавить в список покупок</string>
+    <string name="inventory_on_shopping_list">В списке покупок</string>
+    <string name="inventory_action_archive">В архив</string>
+    <string name="inventory_action_restore">Восстановить</string>
+    <string name="inventory_action_delete_ellipsis">Удалить…</string>
+    <string name="inventory_archived_undo_message">%1$s %2$s в архиве</string>
+    <string name="action_undo">Отменить</string>
 </resources>

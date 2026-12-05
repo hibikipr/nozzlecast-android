@@ -207,7 +207,7 @@
     <string name="inventory_scan_spool_cd">스풀 스캔</string>
     <string name="inventory_shopping_list_cd">쇼핑 목록</string>
     <string name="inventory_add_spool_cd">스풀 추가</string>
-    <string name="inventory_search_placeholder">색상, 브랜드, 재질 검색…</string>
+    <string name="inventory_search_placeholder">필라멘트 검색</string>
     <string name="inventory_filter_all">전체</string>
     <string name="inventory_filter_in_ams">AMS에 있음</string>
     <string name="inventory_filter_in_storage">보관함</string>
@@ -402,4 +402,18 @@
     <string name="monitor_plate_clear">플레이트 비어 있음</string>
     <string name="monitor_plate_not_clear">플레이트에 출력물 있음</string>
     <string name="monitor_last_print">최근: %1$s</string>
+
+    <string name="inventory_clear_search_cd">검색 지우기</string>
+    <string name="inventory_switch_to_list_cd">목록 보기로 전환</string>
+    <string name="inventory_switch_to_grid_cd">격자 보기로 전환</string>
+    <string name="inventory_archived_footer">스풀을 길게 눌러 복원하거나 영구 삭제하세요.</string>
+    <string name="inventory_empty_archived">보관된 스풀이 없습니다.</string>
+    <string name="inventory_empty_search">\"%1$s\"와(과) 일치하는 스풀이 없습니다.</string>
+    <string name="inventory_add_to_shopping_list">쇼핑 목록에 추가</string>
+    <string name="inventory_on_shopping_list">쇼핑 목록에 있음</string>
+    <string name="inventory_action_archive">보관</string>
+    <string name="inventory_action_restore">복원</string>
+    <string name="inventory_action_delete_ellipsis">삭제…</string>
+    <string name="inventory_archived_undo_message">%1$s %2$s 보관됨</string>
+    <string name="action_undo">실행 취소</string>
 </resources>
