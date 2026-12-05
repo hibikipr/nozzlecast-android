@@ -77,6 +77,7 @@ import com.victormanuel.nozzlecast.core.model.PrinterCardLayout
 import com.victormanuel.nozzlecast.core.model.PrinterState
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.network.BambuddyEventStream
+import com.victormanuel.nozzlecast.core.network.MjpegStreamClient
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.core.store.ConnectionStatus
@@ -122,6 +123,7 @@ fun MonitorScreen(
 ) {
     val scope = rememberCoroutineScope()
     var showLayoutMenu by remember { mutableStateOf(false) }
+    val heroMjpegClient = remember { MjpegStreamClient() }
 
     val latestPrintByPrinterId = remember(state.printHistory) {
         val map = LinkedHashMap<String, PrintRecord>(state.printHistory.size)
@@ -315,6 +317,7 @@ fun MonitorScreen(
                         lastPrint = lastPrint,
                         isDemoMode = state.isShowingDemoData,
                         appStore = appStore,
+                        heroMjpegClient = heroMjpegClient,
                         spoolResolver = appStore::spoolById,
                         onClick = { onPrinterClick(printer.id) },
                     )
@@ -389,6 +392,7 @@ private fun PrinterFleetCard(
     lastPrint: PrintRecord?,
     isDemoMode: Boolean,
     appStore: AppStore,
+    heroMjpegClient: MjpegStreamClient,
     spoolResolver: (String?) -> Spool?,
     onClick: () -> Unit,
 ) {
@@ -415,6 +419,7 @@ private fun PrinterFleetCard(
                     progressTint = progressTint,
                     isDemoMode = isDemoMode,
                     appStore = appStore,
+                    mjpegClient = heroMjpegClient,
                     onLiveFrameChanged = { isCameraLive = it },
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -537,6 +542,7 @@ private fun HeroCardMedia(
     progressTint: Color,
     isDemoMode: Boolean,
     appStore: AppStore,
+    mjpegClient: MjpegStreamClient,
     onLiveFrameChanged: (Boolean) -> Unit,
 ) {
     val shape = RoundedCornerShape(14.dp)
@@ -557,6 +563,9 @@ private fun HeroCardMedia(
             isDemoMode = isDemoMode,
             appStore = appStore,
             allowPrinterArtFallback = false,
+            streamLiveVideo = true,
+            liveVideoFps = 10,
+            mjpegClient = mjpegClient,
             onLiveFrameChanged = onLiveFrameChanged,
             modifier = Modifier.fillMaxSize(),
         )

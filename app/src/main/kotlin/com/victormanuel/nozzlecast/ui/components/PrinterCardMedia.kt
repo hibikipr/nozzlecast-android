@@ -2,6 +2,7 @@ package com.victormanuel.nozzlecast.ui.components
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -53,16 +54,24 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.Printer
 import com.victormanuel.nozzlecast.core.model.PrinterState
+import com.victormanuel.nozzlecast.core.network.BambuddyApiException
+import com.victormanuel.nozzlecast.core.network.MjpegStreamClient
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.theme.NCColor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.max
 
 private const val CAMERA_POLL_INTERVAL_MS = 5_000L
+private const val HERO_VIDEO_TAG = "HeroVideo"
+private val HERO_STREAM_BACKOFF_MS = longArrayOf(2_000L, 4_000L, 8_000L, 15_000L)
 
 fun PrinterCardLayout.icon(): ImageVector = when (this) {
     PrinterCardLayout.CLASSIC -> Icons.Filled.ViewAgenda
@@ -171,6 +180,9 @@ fun PrinterCardMedia(
     allowPrinterArtFallback: Boolean,
     onLiveFrameChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    streamLiveVideo: Boolean = false,
+    liveVideoFps: Int = 10,
+    mjpegClient: MjpegStreamClient? = null,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var isResumed by remember(lifecycleOwner) {
@@ -188,6 +200,9 @@ fun PrinterCardMedia(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val activeMjpegClient = remember(mjpegClient, streamLiveVideo) {
+        if (streamLiveVideo) mjpegClient ?: MjpegStreamClient() else null
+    }
     val latestCallback by rememberUpdatedState(onLiveFrameChanged)
     var liveBitmap by remember(printer.id) { mutableStateOf<ImageBitmap?>(null) }
 
@@ -198,24 +213,128 @@ fun PrinterCardMedia(
         }
     }
 
-    LaunchedEffect(printer.id, printer.state, isActive, isResumed, isDemoMode, maxPixelSize) {
+    LaunchedEffect(
+        printer.id,
+        printer.state,
+        isActive,
+        isResumed,
+        isDemoMode,
+        maxPixelSize,
+        streamLiveVideo,
+        liveVideoFps,
+    ) {
         if (printer.state != PrinterState.PRINTING || !isActive || !isResumed || isDemoMode) {
             return@LaunchedEffect
         }
-        while (currentCoroutineContext().isActive && isActive) {
-            val bytes = appStore.cameraSnapshotBytes(printer.id)
-            val decoded = if (bytes != null && bytes.isNotEmpty()) {
-                decodeDownsampledBitmap(bytes, maxPixelSize)
-            } else {
-                null
+
+        if (streamLiveVideo && activeMjpegClient != null) {
+            var failures = 0
+            var forceFreshToken = false
+            while (currentCoroutineContext().isActive && isActive) {
+                val url = appStore.liveStreamUrl(
+                    printerId = printer.id,
+                    fps = liveVideoFps,
+                    forceFreshToken = forceFreshToken,
+                )
+                if (url == null) {
+                    latestCallback(liveBitmap != null)
+                    val waitMs = HERO_STREAM_BACKOFF_MS[failures.coerceAtMost(HERO_STREAM_BACKOFF_MS.lastIndex)]
+                    failures++
+                    delay(waitMs)
+                    continue
+                }
+
+                Log.d(
+                    HERO_VIDEO_TAG,
+                    "Starting Hero stream for printer=${printer.id}: ${MjpegStreamClient.redactUrlForLogging(url)}",
+                )
+
+                val frameChannel = Channel<ByteArray>(Channel.CONFLATED)
+                var loggedFirstFrame = false
+                try {
+                    coroutineScope {
+                        val decoderJob = launch(Dispatchers.Default) {
+                            for (bytes in frameChannel) {
+                                val decoded = decodeDownsampledBitmap(bytes, maxPixelSize) ?: continue
+                                failures = 0
+                                forceFreshToken = false
+                                if (!loggedFirstFrame) {
+                                    loggedFirstFrame = true
+                                    Log.i(
+                                        HERO_VIDEO_TAG,
+                                        "First hero frame for printer=${printer.id}: ${decoded.width}x${decoded.height}",
+                                    )
+                                }
+                                withContext(Dispatchers.Main) {
+                                    liveBitmap = decoded
+                                    latestCallback(true)
+                                }
+                            }
+                        }
+                        try {
+                            activeMjpegClient.stream(url) { frameBytes ->
+                                frameChannel.trySend(frameBytes)
+                            }
+                        } finally {
+                            frameChannel.close()
+                        }
+                        decoderJob.join()
+                    }
+                    Log.w(HERO_VIDEO_TAG, "Hero stream ended unexpectedly for printer=${printer.id}")
+                    liveBitmap = null
+                    latestCallback(false)
+                    val waitMs = HERO_STREAM_BACKOFF_MS[failures.coerceAtMost(HERO_STREAM_BACKOFF_MS.lastIndex)]
+                    failures++
+                    delay(waitMs)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (http: BambuddyApiException.Http) {
+                    if (http.statusCode == 401 || http.statusCode == 403) {
+                        Log.w(
+                            HERO_VIDEO_TAG,
+                            "Hero stream auth error HTTP ${http.statusCode} for printer=${printer.id}; refreshing token",
+                        )
+                        forceFreshToken = true
+                        liveBitmap = null
+                        latestCallback(false)
+                        failures++
+                        delay(500L)
+                    } else {
+                        Log.w(
+                            HERO_VIDEO_TAG,
+                            "Hero stream HTTP ${http.statusCode} for printer=${printer.id}: ${http.message}",
+                        )
+                        liveBitmap = null
+                        latestCallback(false)
+                        val waitMs = HERO_STREAM_BACKOFF_MS[failures.coerceAtMost(HERO_STREAM_BACKOFF_MS.lastIndex)]
+                        failures++
+                        delay(waitMs)
+                    }
+                } catch (t: Throwable) {
+                    Log.w(HERO_VIDEO_TAG, "Hero stream error for printer=${printer.id}: ${t.message}", t)
+                    liveBitmap = null
+                    latestCallback(false)
+                    val waitMs = HERO_STREAM_BACKOFF_MS[failures.coerceAtMost(HERO_STREAM_BACKOFF_MS.lastIndex)]
+                    failures++
+                    delay(waitMs)
+                }
             }
-            if (decoded != null) {
-                liveBitmap = decoded
-                latestCallback(true)
-            } else {
-                latestCallback(liveBitmap != null)
+        } else {
+            while (currentCoroutineContext().isActive && isActive) {
+                val bytes = appStore.cameraSnapshotBytes(printer.id)
+                val decoded = if (bytes != null && bytes.isNotEmpty()) {
+                    decodeDownsampledBitmap(bytes, maxPixelSize)
+                } else {
+                    null
+                }
+                if (decoded != null) {
+                    liveBitmap = decoded
+                    latestCallback(true)
+                } else {
+                    latestCallback(liveBitmap != null)
+                }
+                delay(CAMERA_POLL_INTERVAL_MS)
             }
-            delay(CAMERA_POLL_INTERVAL_MS)
         }
     }
 
