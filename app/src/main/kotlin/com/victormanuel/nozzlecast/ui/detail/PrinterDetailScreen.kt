@@ -3,6 +3,7 @@ package com.victormanuel.nozzlecast.ui.detail
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,6 +69,7 @@ import com.victormanuel.nozzlecast.core.model.AMSUnit
 import com.victormanuel.nozzlecast.core.model.BambuddyMapper
 import com.victormanuel.nozzlecast.core.model.MaintenanceTask
 import com.victormanuel.nozzlecast.core.model.Printer
+import com.victormanuel.nozzlecast.core.model.ToolSlot
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.victormanuel.nozzlecast.R
@@ -222,6 +225,12 @@ fun PrinterDetailScreen(
 
             item(key = "temps-fans") {
                 TempsAndFansCard(printer = printer)
+            }
+
+            if (printer.toolSlots.isNotEmpty()) {
+                item(key = "tools") {
+                    ToolSlotsCard(toolSlots = printer.toolSlots)
+                }
             }
 
             if (printer.amsUnits.isNotEmpty()) {
@@ -855,6 +864,51 @@ private fun TempsAndFansCard(printer: Printer) {
                 fontSize = 12.5.sp,
                 color = NCColor.TextSecondary,
             )
+        }
+    }
+}
+
+/** The tools of a multi-tool Klipper printer: which is active, its nozzle, and what its sensors say. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ToolSlotsCard(toolSlots: List<ToolSlot>) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        SectionEyebrow(text = stringResource(R.string.detail_tools))
+        Spacer(modifier = Modifier.height(10.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            toolSlots.forEach { slot ->
+                val detail = buildList {
+                    if (slot.nozzleDiameter.isNotEmpty()) add("${slot.nozzleDiameter} mm")
+                    if (slot.isActive) add(stringResource(R.string.detail_tool_active))
+                    if (slot.isDocked == true) add(stringResource(R.string.detail_tool_docked))
+                    slot.filamentPresent?.let {
+                        add(stringResource(if (it) R.string.detail_tool_filament_loaded else R.string.detail_tool_no_filament))
+                    }
+                }.joinToString(" · ")
+                Column(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(NCColor.WellAlt)
+                        .border(
+                            width = if (slot.isActive) 1.5.dp else 0.dp,
+                            color = if (slot.isActive) NCColor.Accent else Color.Transparent,
+                            shape = RoundedCornerShape(12.dp),
+                        )
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        text = "T${slot.id}",
+                        fontWeight = FontWeight.SemiBold,
+                        color = NCColor.TextPrimary,
+                    )
+                    if (detail.isNotEmpty()) {
+                        Text(text = detail, fontSize = 11.sp, color = NCColor.TextTertiary)
+                    }
+                }
+            }
         }
     }
 }

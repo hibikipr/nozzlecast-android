@@ -120,4 +120,26 @@ class PrintBuddyTests {
         assertNull(store.state.value.coverImages["bb-1"])
         assertEquals(0, coverRequests.get())
     }
+
+    @Test
+    fun `tool slots of a multi-tool Klipper printer decode and map in tool order`() {
+        // A simulated PrintBuddy status, shaped like PrinterStatus.tool_slots in its source.
+        val json = """
+            {"id":4,"name":"U1","connected":true,"state":"RUNNING",
+             "tool_slots":[
+               {"id":1,"extruder":"extruder1","nozzle_diameter":"0.6","active":false,
+                "filament_present":null,"docked":true,"path_present":null},
+               {"id":0,"extruder":"extruder","nozzle_diameter":"0.4","active":true,
+                "filament_present":true,"docked":false,"path_present":null}]}
+        """.trimIndent()
+        val status = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+            .decodeFromString<com.victormanuel.nozzlecast.core.network.BambuddyStatusDto>(json)
+        val tools = com.victormanuel.nozzlecast.core.model.BambuddyMapper.mapToolSlots(status.toolSlots)
+
+        assertEquals(listOf(0, 1), tools.map { it.id })
+        assertEquals(com.victormanuel.nozzlecast.core.model.ToolSlot(0, "0.4", true, true, false), tools[0])
+        assertNull(tools[1].filamentPresent)
+        assertEquals(true, tools[1].isDocked)
+        assertTrue(com.victormanuel.nozzlecast.core.model.BambuddyMapper.mapToolSlots(null).isEmpty())
+    }
 }

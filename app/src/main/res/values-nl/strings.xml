@@ -142,6 +142,11 @@
     <string name="detail_light_on">Licht aan</string>
     <string name="detail_light_off">Licht uit</string>
     <string name="detail_door_open">Deur open</string>
+    <string name="detail_tools">Gereedschappen</string>
+    <string name="detail_tool_active">Actief</string>
+    <string name="detail_tool_docked">Gedockt</string>
+    <string name="detail_tool_filament_loaded">Filament geladen</string>
+    <string name="detail_tool_no_filament">Geen filament</string>
     <string name="detail_maintenance">Onderhoud</string>
     <string name="detail_print_hours">%1$.0f printuur</string>
     <string name="detail_maint_due">Te doen</string>

@@ -90,6 +90,19 @@ data class BambuddyNozzleRackSlotDto(
     @SerialName("filament_color") val filamentColor: String,
 )
 
+/**
+ * One tool of a multi-tool Klipper printer (PrintBuddy's `tool_slots`, e.g. a Snapmaker U1). Every
+ * field but the id is optional: the server builds them from whatever sensors the machine has.
+ */
+@Serializable
+data class BambuddyToolSlotDto(
+    val id: Int,
+    @SerialName("nozzle_diameter") val nozzleDiameter: String? = null,
+    val active: Boolean? = null,
+    @SerialName("filament_present") val filamentPresent: Boolean? = null,
+    val docked: Boolean? = null,
+)
+
 /** An archived print as `GET /archives/` lists it, newest first: only what choosing its thumbnail needs. */
 @Serializable
 data class BambuddyArchiveSummaryDto(
@@ -120,6 +133,8 @@ data class BambuddyStatusDto(
     @SerialName("hms_errors") val hmsErrors: List<BambuddyHmsErrorDto>? = null,
     val nozzles: List<BambuddyNozzleDto>? = null,
     @SerialName("nozzle_rack") val nozzleRack: List<BambuddyNozzleRackSlotDto>? = null,
+    /** PrintBuddy only, and only for a Klipper machine with more than one extruder. */
+    @SerialName("tool_slots") val toolSlots: List<BambuddyToolSlotDto>? = null,
     @SerialName("ams_switch_inlet") val amsSwitchInlet: Map<String, String>? = null,
     @SerialName("cooling_fan_speed") val coolingFanSpeed: Int? = null,
     @SerialName("big_fan1_speed") val bigFan1Speed: Int? = null,

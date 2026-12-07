@@ -142,6 +142,11 @@
     <string name="detail_light_on">Luz encendida</string>
     <string name="detail_light_off">Luz apagada</string>
     <string name="detail_door_open">Puerta abierta</string>
+    <string name="detail_tools">Herramientas</string>
+    <string name="detail_tool_active">Activa</string>
+    <string name="detail_tool_docked">Acoplada</string>
+    <string name="detail_tool_filament_loaded">Filamento cargado</string>
+    <string name="detail_tool_no_filament">Sin filamento</string>
     <string name="detail_maintenance">Mantenimiento</string>
     <string name="detail_print_hours">%1$.0f h de impresión</string>
     <string name="detail_maint_due">Pendiente</string>

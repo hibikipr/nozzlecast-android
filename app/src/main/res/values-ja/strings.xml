@@ -142,6 +142,11 @@
     <string name="detail_light_on">ライト点灯</string>
     <string name="detail_light_off">ライト消灯</string>
     <string name="detail_door_open">ドア開</string>
+    <string name="detail_tools">ツール</string>
+    <string name="detail_tool_active">使用中</string>
+    <string name="detail_tool_docked">ドック済み</string>
+    <string name="detail_tool_filament_loaded">フィラメント装填済み</string>
+    <string name="detail_tool_no_filament">フィラメントなし</string>
     <string name="detail_maintenance">メンテナンス</string>
     <string name="detail_print_hours">%1$.0f 印刷時間</string>
     <string name="detail_maint_due">期限</string>

@@ -142,6 +142,11 @@
     <string name="detail_light_on">Światło włączone</string>
     <string name="detail_light_off">Światło wyłączone</string>
     <string name="detail_door_open">Drzwi otwarte</string>
+    <string name="detail_tools">Narzędzia</string>
+    <string name="detail_tool_active">Aktywne</string>
+    <string name="detail_tool_docked">W stacji</string>
+    <string name="detail_tool_filament_loaded">Filament załadowany</string>
+    <string name="detail_tool_no_filament">Brak filamentu</string>
     <string name="detail_maintenance">Konserwacja</string>
     <string name="detail_print_hours">%1$.0f godz. druku</string>
     <string name="detail_maint_due">Do wykonania</string>

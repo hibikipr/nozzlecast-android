@@ -142,6 +142,11 @@
     <string name="detail_light_on">Işık Açık</string>
     <string name="detail_light_off">Işık Kapalı</string>
     <string name="detail_door_open">Kapak Açık</string>
+    <string name="detail_tools">Araçlar</string>
+    <string name="detail_tool_active">Etkin</string>
+    <string name="detail_tool_docked">Yuvada</string>
+    <string name="detail_tool_filament_loaded">Filament yüklü</string>
+    <string name="detail_tool_no_filament">Filament yok</string>
     <string name="detail_maintenance">Bakım</string>
     <string name="detail_print_hours">%1$.0f baskı saati</string>
     <string name="detail_maint_due">Zamanı geldi</string>

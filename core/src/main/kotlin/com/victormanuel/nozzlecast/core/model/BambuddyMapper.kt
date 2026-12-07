@@ -4,6 +4,7 @@ import com.victormanuel.nozzlecast.core.network.BambuddyAssignmentDto
 import com.victormanuel.nozzlecast.core.network.BambuddyMaintenanceItemDto
 import com.victormanuel.nozzlecast.core.network.BambuddyMaintenanceSummaryDto
 import com.victormanuel.nozzlecast.core.network.BambuddyObicoStatusDto
+import com.victormanuel.nozzlecast.core.network.BambuddyToolSlotDto
 import com.victormanuel.nozzlecast.core.network.BambuddyPrintLogEntryDto
 import com.victormanuel.nozzlecast.core.network.BambuddyPrinterDto
 import com.victormanuel.nozzlecast.core.network.BambuddyQueueItemDto
@@ -83,6 +84,18 @@ object BambuddyMapper {
             }
         }
     }
+
+    /** PrintBuddy's `tool_slots` for a multi-tool Klipper machine, ordered by tool number. */
+    fun mapToolSlots(dtos: List<BambuddyToolSlotDto>?): List<ToolSlot> =
+        dtos.orEmpty().sortedBy { it.id }.map {
+            ToolSlot(
+                id = it.id,
+                nozzleDiameter = it.nozzleDiameter.orEmpty(),
+                isActive = it.active ?: false,
+                filamentPresent = it.filamentPresent,
+                isDocked = it.docked,
+            )
+        }
 
     fun mapState(dto: BambuddyStatusDto?): PrinterState {
         if (dto == null || !dto.connected) return PrinterState.OFFLINE
@@ -254,6 +267,7 @@ object BambuddyMapper {
             isBambuProvider = dto.provider == null || dto.provider.equals("bambu", ignoreCase = true),
             nozzles = nozzles,
             nozzleRack = nozzleRack,
+            toolSlots = mapToolSlots(status?.toolSlots),
             totalPrintHours = extras.maintenance?.totalPrintHours,
             maintenanceOk = extras.maintenance?.let { it.dueCount == 0 && it.warningCount == 0 },
             maintenanceTasks = maintenanceTasks,

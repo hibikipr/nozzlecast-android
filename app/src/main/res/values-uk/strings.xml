@@ -142,6 +142,11 @@
     <string name="detail_light_on">Світло увімкн.</string>
     <string name="detail_light_off">Світло вимкн.</string>
     <string name="detail_door_open">Дверцята відчинено</string>
+    <string name="detail_tools">Інструменти</string>
+    <string name="detail_tool_active">Активний</string>
+    <string name="detail_tool_docked">У доці</string>
+    <string name="detail_tool_filament_loaded">Філамент завантажено</string>
+    <string name="detail_tool_no_filament">Немає філаменту</string>
     <string name="detail_maintenance">Обслуговування</string>
     <string name="detail_print_hours">%1$.0f год друку</string>
     <string name="detail_maint_due">Час</string>
