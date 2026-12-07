@@ -90,6 +90,15 @@ data class BambuddyNozzleRackSlotDto(
     @SerialName("filament_color") val filamentColor: String,
 )
 
+/** An archived print as `GET /archives/` lists it, newest first: only what choosing its thumbnail needs. */
+@Serializable
+data class BambuddyArchiveSummaryDto(
+    val id: Int,
+    val filename: String? = null,
+    @SerialName("print_name") val printName: String? = null,
+    @SerialName("thumbnail_path") val thumbnailPath: String? = null,
+)
+
 @Serializable
 data class BambuddyStatusDto(
     val id: Int = 0,

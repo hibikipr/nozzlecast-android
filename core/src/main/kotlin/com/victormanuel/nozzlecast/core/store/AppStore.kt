@@ -2,6 +2,8 @@ package com.victormanuel.nozzlecast.core.store
 
 import com.victormanuel.nozzlecast.core.model.AlertFeedState
 import com.victormanuel.nozzlecast.core.model.AlertHistoryEntry
+import com.victormanuel.nozzlecast.core.model.ArchiveCoverCandidate
+import com.victormanuel.nozzlecast.core.model.ArchiveCoverMatcher
 import com.victormanuel.nozzlecast.core.model.BambuddyMapper
 import com.victormanuel.nozzlecast.core.model.LivePrintNotificationData
 import com.victormanuel.nozzlecast.core.model.MaintenanceTask
@@ -1564,6 +1566,10 @@ class AppStore(
         }
         val bbId = bambuddyId(printer.id) ?: return null
         if (bbId in printersWithoutCover) return null
+        // A Klipper/Prusa/... printer on PrintBuddy never has a `/cover` (that renders a Bambu 3MF), so
+        // don't ask: use the slicer thumbnail PrintBuddy saved on the print's archive. A job picture,
+        // never a camera frame.
+        if (!printer.isBambuProvider) return archiveThumbnailCover(printer, bbId, client)
         return try {
             client.coverImageData(bbId)
         } catch (error: CancellationException) {
@@ -1575,6 +1581,18 @@ class AppStore(
             null
         }
     }
+
+    private suspend fun archiveThumbnailCover(printer: Printer, bbId: Int, client: BambuddyApiClient): ByteArray? =
+        try {
+            val candidates = client.recentArchives(bbId).map {
+                ArchiveCoverCandidate(it.id, it.printName ?: it.filename.orEmpty(), it.thumbnailPath != null)
+            }
+            ArchiveCoverMatcher.pick(candidates, printer.jobFileName)?.let { client.archiveThumbnailData(it) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        }
 
     private suspend fun refreshRelayStatus(config: RelayConfig?) {
         val delivery = if (config != null) relayAlertClient.delivery(config) else null
