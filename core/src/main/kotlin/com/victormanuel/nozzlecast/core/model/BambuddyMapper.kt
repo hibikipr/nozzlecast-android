@@ -42,9 +42,18 @@ object BambuddyMapper {
     private val COMPACT_OFFSET_REGEX = Regex("""([+-]\d{2})(\d{2})$""")
     private val COLON_OFFSET_REGEX = Regex("""([+-]\d{2}:\d{2})$""")
 
-    fun assetName(forModel: String): String? {
+    private val ENCLOSED_HINTS = listOf("VORON", "CORE ONE", "CENTAURI", "CREALITY K1", "CREALITY K2", "SNAPMAKER")
+    private val OPEN_FRAME_HINTS = listOf("MK3", "MK4", "XL", "MINI", "ENDER", "CR-10", "NEPTUNE")
+
+    /**
+     * The model's image. Bambu models have their own art; other printers get a stylised stand-in
+     * from PrintBuddy's model names (`frontend/src/utils/printerModels.ts`, free text and often
+     * empty for non-Bambu printers) and provider ids (klipper, mainsail, fluidd, prusalink,
+     * prusaconnect, elegoo_sdcp, octoprint). Anything unrecognised gets the generic art.
+     */
+    fun assetName(forModel: String, provider: String? = null): String {
         val m = forModel.uppercase(Locale.ROOT)
-        return when {
+        val bambu = when {
             "X1C" in m || "X1 CARBON" in m -> "PrinterX1C"
             "X1E" in m -> "PrinterX1E"
             "P1S" in m -> "PrinterP1S"
@@ -57,8 +66,21 @@ object BambuddyMapper {
             "H2D" in m -> "PrinterH2D"
             "X2D" in m -> "PrinterX2D"
             "A2L" in m -> "PrinterA2L"
-            m == "A1" -> "PrinterA1"
+            m == "A1" || m == "A1 F" || m == "A1 MINI" -> "PrinterA1"
+            m == "X1" -> "PrinterX1C"
             else -> null
+        }
+        if (bambu != null) return bambu
+        return when {
+            "SL1" in m -> "PrinterGeneric" // a resin printer, not a filament one
+            ENCLOSED_HINTS.any { it in m } -> "PrinterCoreXY"
+            OPEN_FRAME_HINTS.any { it in m } -> "PrinterCartesian"
+            "GENERIC FDM" in m -> "PrinterGeneric"
+            else -> when (provider?.lowercase(Locale.ROOT)) {
+                "klipper", "mainsail", "fluidd", "moonraker", "elegoo_sdcp" -> "PrinterCoreXY"
+                "prusalink", "prusaconnect", "octoprint" -> "PrinterCartesian"
+                else -> "PrinterGeneric"
+            }
         }
     }
 
@@ -201,7 +223,7 @@ object BambuddyMapper {
             id = id,
             name = dto.name,
             model = dto.model,
-            imageAssetName = assetName(dto.model),
+            imageAssetName = assetName(dto.model, dto.provider),
             state = state,
             jobPhase = mapJobPhase(status),
             jobFileName = job,

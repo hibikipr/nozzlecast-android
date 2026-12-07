@@ -40,16 +40,45 @@ class PrinterArtSpecTests {
         expected.forEach { (model, asset) ->
             assertEquals(asset, BambuddyMapper.assetName(model), "Failed for model '$model'")
         }
-        assertEquals(PrinterArtCatalog.ALL_ASSET_NAMES.toSet(), expected.values.toSet())
-        assertNull(BambuddyMapper.assetName("A1 Mini"))
-        assertNull(BambuddyMapper.assetName("Unknown Printer"))
+        assertEquals(
+            PrinterArtCatalog.ALL_ASSET_NAMES.toSet() - setOf("PrinterGeneric", "PrinterCoreXY", "PrinterCartesian"),
+            expected.values.toSet(),
+        )
+        assertEquals("PrinterA1", BambuddyMapper.assetName("A1 Mini"))
+        assertEquals("PrinterGeneric", BambuddyMapper.assetName("Unknown Printer"))
+    }
+
+    @Test
+    fun `non-Bambu models and providers map to the stand-in art`() {
+        val cases = listOf(
+            Triple("Voron 2.4", "klipper", "PrinterCoreXY"),
+            Triple("Creality K2 Plus", "fluidd", "PrinterCoreXY"),
+            Triple("Prusa CORE One", "prusalink", "PrinterCoreXY"),
+            Triple("Elegoo Centauri Carbon", "elegoo_sdcp", "PrinterCoreXY"),
+            Triple("Snapmaker U1", "mainsail", "PrinterCoreXY"),
+            Triple("Creality Ender-3 V2", "klipper", "PrinterCartesian"),
+            Triple("Elegoo Neptune 4 Pro", "klipper", "PrinterCartesian"),
+            Triple("Prusa MK4S", "prusalink", "PrinterCartesian"),
+            Triple("Prusa MINI+", "prusaconnect", "PrinterCartesian"),
+            Triple("Prusa XL", "prusalink", "PrinterCartesian"),
+            Triple("", "mainsail", "PrinterCoreXY"),
+            Triple("", "octoprint", "PrinterCartesian"),
+            Triple("", "prusalink", "PrinterCartesian"),
+            Triple("", null, "PrinterGeneric"),
+            Triple("Generic FDM Printer", "octoprint", "PrinterGeneric"),
+            Triple("Prusa SL1S SPEED", "prusalink", "PrinterGeneric"),
+            Triple("Mystery", "bambu", "PrinterGeneric"),
+        )
+        cases.forEach { (model, provider, asset) ->
+            assertEquals(asset, BambuddyMapper.assetName(model, provider), "Failed for '$model' / $provider")
+        }
     }
 
     @Test
     fun `every bundled model has valid geometry within 640px canvas and backdrop polarity`() {
-        assertEquals(13, PrinterArtCatalog.ALL_ASSET_NAMES.size)
+        assertEquals(16, PrinterArtCatalog.ALL_ASSET_NAMES.size)
 
-        val lightBackdropModels = setOf("PrinterH2C", "PrinterH3C", "PrinterP3C", "PrinterX1E")
+        val lightBackdropModels = setOf("PrinterH2C", "PrinterH3C", "PrinterP3C", "PrinterX1E", "PrinterCoreXY")
         val addedHeadModels = setOf("PrinterH3C", "PrinterP3C")
         val openFrameModels = setOf("PrinterA1", "PrinterA2L")
 

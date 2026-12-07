@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35], application = Application::class)
 class PrinterArtworkTests {
     @Test
-    fun `all 13 printer drawables exist and decode at 640x640`() {
+    fun `all 16 printer drawables exist and decode at 640x640`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
 
         for (assetName in PrinterArtCatalog.ALL_ASSET_NAMES) {

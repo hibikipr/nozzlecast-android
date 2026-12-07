@@ -96,6 +96,9 @@ object PrinterArtworkResources {
         "PrinterX1C" -> R.drawable.printer_x1c
         "PrinterX1E" -> R.drawable.printer_x1e
         "PrinterX2D" -> R.drawable.printer_x2d
+        "PrinterGeneric" -> R.drawable.printer_generic
+        "PrinterCoreXY" -> R.drawable.printer_corexy
+        "PrinterCartesian" -> R.drawable.printer_cartesian
         else -> null
     }
 
