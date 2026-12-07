@@ -253,7 +253,11 @@ fun PrinterDetailScreen(
                                 assignSlot = SlotSelection(unit.index, tray.trayIndex)
                             },
                             onSlotLongClick = { tray ->
-                                rereadSlot = SlotSelection(unit.index, tray.trayIndex)
+                                // The slot refresh route is Bambu-only: a PrintBuddy server has no
+                                // AMS behind its Klipper or Prusa printers (Bambu ones keep it).
+                                if (printer.isBambuProvider) {
+                                    rereadSlot = SlotSelection(unit.index, tray.trayIndex)
+                                }
                             },
                         )
                     }

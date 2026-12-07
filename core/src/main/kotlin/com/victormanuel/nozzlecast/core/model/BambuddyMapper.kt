@@ -229,6 +229,7 @@ object BambuddyMapper {
             awaitingPlateClear = status?.awaitingPlateClear ?: false,
             activeTrayId = if (activeJobState) status?.trayNow?.takeUnless { it == 255 } else null,
             lacksDeveloperMode = status?.developerMode == false,
+            isBambuProvider = dto.provider == null || dto.provider.equals("bambu", ignoreCase = true),
             nozzles = nozzles,
             nozzleRack = nozzleRack,
             totalPrintHours = extras.maintenance?.totalPrintHours,

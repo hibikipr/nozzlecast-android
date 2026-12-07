@@ -162,6 +162,13 @@ class AppStore(
     private var lowStockThreshold: Double = 20.0
     private var coverJobKeys: Map<String, String> = emptyMap()
     private val missingArchiveCovers = mutableSetOf<Int>()
+
+    /**
+     * Bambuddy ids of printers whose `/cover` answered 404 (PrintBuddy has none for non-Bambu
+     * printers). Remembered per server connection so the 404 isn't re-requested on every refresh;
+     * other errors are not remembered.
+     */
+    private val printersWithoutCover: MutableSet<Int> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private val missingQueueThumbs = mutableSetOf<String>()
 
     private var cachedPrinterDtos: Map<Int, BambuddyPrinterDto> = emptyMap()
@@ -1556,7 +1563,17 @@ class AppStore(
             }
         }
         val bbId = bambuddyId(printer.id) ?: return null
-        return runCatching { client.coverImageData(bbId) }.getOrNull()
+        if (bbId in printersWithoutCover) return null
+        return try {
+            client.coverImageData(bbId)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: BambuddyApiException.Http) {
+            if (error.statusCode == 404) printersWithoutCover.add(bbId)
+            null
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private suspend fun refreshRelayStatus(config: RelayConfig?) {
@@ -2068,6 +2085,7 @@ class AppStore(
             coverJobKeys = emptyMap()
             missingArchiveCovers.clear()
             missingQueueThumbs.clear()
+            printersWithoutCover.clear()
         }
         synchronized(liveStateLock) {
             cachedPrinterDtos = emptyMap()
