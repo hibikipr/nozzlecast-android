@@ -279,6 +279,11 @@ data class Printer(
     val awaitingPlateClear: Boolean = false,
     val activeTrayId: Int? = null,
     val lacksDeveloperMode: Boolean = false,
+    /**
+     * False for a PrintBuddy printer that isn't a Bambu Lab one (Klipper, Prusa, ...), which has
+     * no AMS slot refresh. Bambuddy never sets it.
+     */
+    val isBambuProvider: Boolean = true,
     val nozzles: List<NozzleInfo> = emptyList(),
     val nozzleRack: List<NozzleRackSlot> = emptyList(),
     val totalPrintHours: Double? = null,

@@ -29,6 +29,8 @@ data class BambuddyPrinterDto(
     val id: Int,
     val name: String,
     val model: String,
+    /** PrintBuddy's printer provider ("bambu", "moonraker", ...). Bambuddy omits it; null means Bambu. */
+    val provider: String? = null,
 )
 
 @Serializable

@@ -146,6 +146,13 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
 - **Dynamic `InventoryBackend`.** `BambuddyApiClient.inventoryBackend()` checks
   `/api/v1/spoolman/status` (falling back to `/api/v1/spoolman/inventory/spools` on 401/403) and
   keeps the prior backend on 5xx/network outages (`serverAnswered`).
+- **PrintBuddy servers are tolerated, not supported.** The PrintBuddy fork of Bambuddy sends a
+  `provider` per printer (`BambuddyPrinterDto.provider`, mapped to `Printer.isBambuProvider`; a
+  missing value means Bambu). The "Re-read RFID" long-press is ignored for non-Bambu printers,
+  because the slot-refresh route is Bambu-only. A 404 from `/printers/{id}/cover` is remembered per
+  printer for the server connection (`AppStore.printersWithoutCover`) so it isn't re-requested on
+  every refresh, and the notification then has no cover image (never the live camera snapshot).
+  There is no SpoolBuddy or queue "Start now" UI on Android, so nothing else needs hiding.
 - **`Spool.material` is a raw `String`.** Bambuddy accepts arbitrary material strings, so
   `FilamentMaterial` is only a coarse helper, never the source of truth.
 - **Bambuddy 1.3.0 queue holds & per-print verdicts.** `QueueStartFilamentHoldException` parses
