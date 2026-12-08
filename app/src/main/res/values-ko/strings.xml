@@ -142,6 +142,11 @@
     <string name="detail_light_on">조명 켜짐</string>
     <string name="detail_light_off">조명 꺼짐</string>
     <string name="detail_door_open">도어 열림</string>
+    <string name="detail_tools">툴</string>
+    <string name="detail_tool_active">사용 중</string>
+    <string name="detail_tool_docked">도킹됨</string>
+    <string name="detail_tool_filament_loaded">필라멘트 로드됨</string>
+    <string name="detail_tool_no_filament">필라멘트 없음</string>
     <string name="detail_maintenance">유지 관리</string>
     <string name="detail_print_hours">출력 %1$.0f시간</string>
     <string name="detail_maint_due">예정</string>

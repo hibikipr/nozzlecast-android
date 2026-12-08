@@ -142,6 +142,11 @@
     <string name="detail_light_on">燈光開啟</string>
     <string name="detail_light_off">燈光關閉</string>
     <string name="detail_door_open">艙門已開</string>
+    <string name="detail_tools">工具</string>
+    <string name="detail_tool_active">使用中</string>
+    <string name="detail_tool_docked">已停靠</string>
+    <string name="detail_tool_filament_loaded">已裝載耗材</string>
+    <string name="detail_tool_no_filament">無耗材</string>
     <string name="detail_maintenance">維護保養</string>
     <string name="detail_print_hours">已列印 %1$.0f 小時</string>
     <string name="detail_maint_due">到期</string>

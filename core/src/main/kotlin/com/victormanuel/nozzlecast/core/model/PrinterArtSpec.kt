@@ -71,12 +71,17 @@ object PrinterArtCatalog {
         "PrinterX1C",
         "PrinterX1E",
         "PrinterX2D",
+        // Non-Bambu stand-ins (iOS repo: design/printer-art), drawn on the P-series layout.
+        "PrinterGeneric",
+        "PrinterCoreXY",
+        "PrinterCartesian",
     )
 
     fun backdropFor(assetName: String?): PrinterArtBackdropKind? = when (assetName) {
-        "PrinterH2C", "PrinterH3C", "PrinterP3C", "PrinterX1E" -> PrinterArtBackdropKind.LIGHT
+        "PrinterH2C", "PrinterH3C", "PrinterP3C", "PrinterX1E", "PrinterCoreXY" -> PrinterArtBackdropKind.LIGHT
         "PrinterA1", "PrinterA2L", "PrinterH2D", "PrinterH2S",
         "PrinterP1P", "PrinterP1S", "PrinterP2S", "PrinterX1C", "PrinterX2D",
+        "PrinterGeneric", "PrinterCartesian",
         -> PrinterArtBackdropKind.DARK
         else -> null
     }
@@ -219,6 +224,10 @@ data class PrinterArtGeometry(
                 )
             }
 
+            "PrinterGeneric" -> narrowColored(window = 0xFF4A4640L, rail = 0xFF968D7EL, stripBase = 0xFFE3D9C6L, screenBase = 0xFF3A3F49L)
+            "PrinterCoreXY" -> narrowColored(window = 0xFF3B424EL, rail = 0xFF7A8392L, stripBase = 0xFF343841L, screenBase = 0xFF14181FL)
+            "PrinterCartesian" -> narrowColored(window = 0xFFE9EBEFL, rail = 0xFF979EA8L, stripBase = 0xFFC4C9D1L, screenBase = 0xFF3A3F49L)
+
             "PrinterA1" -> openFrame(strip = ArtRect(551f, 381f, 70f, 32f))
             "PrinterA2L" -> openFrame(strip = ArtRect(591f, 381f, 49f, 32f))
             else -> null
@@ -234,6 +243,15 @@ data class PrinterArtGeometry(
                 screenX = 61f,
                 strip = strip,
                 greyBody = greyBody,
+            )
+
+        /** The non-Bambu art shares the P-series layout; only the flat colours under moving parts differ. */
+        private fun narrowColored(window: Long, rail: Long, stripBase: Long, screenBase: Long): PrinterArtGeometry =
+            narrow(strip = ArtRect(541f, 213f, 8f, 138f), greyBody = false).copy(
+                windowColorArgb = window,
+                railColorArgb = rail,
+                stripBaseArgb = stripBase,
+                screenBaseArgb = screenBase,
             )
 
         private fun narrow(strip: ArtRect, greyBody: Boolean): PrinterArtGeometry =

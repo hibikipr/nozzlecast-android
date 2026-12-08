@@ -141,6 +141,18 @@ data class AMSUnit(
     }
 }
 
+/**
+ * One tool of a multi-tool Klipper printer, with what its sensors say. A null flag means the
+ * machine has no sensor for it, which is not the same as "no".
+ */
+data class ToolSlot(
+    val id: Int,
+    val nozzleDiameter: String,
+    val isActive: Boolean,
+    val filamentPresent: Boolean?,
+    val isDocked: Boolean?,
+)
+
 data class NozzleRackSlot(
     val id: Int,
     val diameter: String,
@@ -286,6 +298,8 @@ data class Printer(
     val isBambuProvider: Boolean = true,
     val nozzles: List<NozzleInfo> = emptyList(),
     val nozzleRack: List<NozzleRackSlot> = emptyList(),
+    /** The tools of a multi-tool Klipper printer (PrintBuddy); empty for everything else. */
+    val toolSlots: List<ToolSlot> = emptyList(),
     val totalPrintHours: Double? = null,
     val maintenanceOk: Boolean? = null,
     val maintenanceTasks: List<MaintenanceTask> = emptyList(),

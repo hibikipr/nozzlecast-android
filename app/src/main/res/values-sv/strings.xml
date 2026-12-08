@@ -142,6 +142,11 @@
     <string name="detail_light_on">Lampa på</string>
     <string name="detail_light_off">Lampa av</string>
     <string name="detail_door_open">Lucka öppen</string>
+    <string name="detail_tools">Verktyg</string>
+    <string name="detail_tool_active">Aktivt</string>
+    <string name="detail_tool_docked">Dockat</string>
+    <string name="detail_tool_filament_loaded">Filament laddat</string>
+    <string name="detail_tool_no_filament">Inget filament</string>
     <string name="detail_maintenance">Underhåll</string>
     <string name="detail_print_hours">%1$.0f utskriftstim.</string>
     <string name="detail_maint_due">Dags</string>

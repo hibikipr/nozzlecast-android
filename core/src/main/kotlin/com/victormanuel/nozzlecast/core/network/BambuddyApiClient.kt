@@ -341,6 +341,13 @@ class BambuddyApiClient(
     suspend fun printLogThumbnailData(entryId: Int): ByteArray =
         send("/api/v1/print-log/$entryId/thumbnail")
 
+    /** The printer's newest archived prints; PrintBuddy keeps a Klipper/Prusa print's slicer thumbnail on its archive. */
+    suspend fun recentArchives(printerId: Int, limit: Int = 10): List<BambuddyArchiveSummaryDto> =
+        get(
+            "/api/v1/archives/",
+            listOf("printer_id" to printerId.toString(), "limit" to limit.toString()),
+        )
+
     suspend fun archiveThumbnailData(archiveId: Int): ByteArray =
         send("/api/v1/archives/$archiveId/thumbnail")
 

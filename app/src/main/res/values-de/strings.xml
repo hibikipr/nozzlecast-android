@@ -142,6 +142,11 @@
     <string name="detail_light_on">Licht ein</string>
     <string name="detail_light_off">Licht aus</string>
     <string name="detail_door_open">Tür offen</string>
+    <string name="detail_tools">Werkzeuge</string>
+    <string name="detail_tool_active">Aktiv</string>
+    <string name="detail_tool_docked">Angedockt</string>
+    <string name="detail_tool_filament_loaded">Filament geladen</string>
+    <string name="detail_tool_no_filament">Kein Filament</string>
     <string name="detail_maintenance">Wartung</string>
     <string name="detail_print_hours">%1$.0f Druckstd.</string>
     <string name="detail_maint_due">Fällig</string>

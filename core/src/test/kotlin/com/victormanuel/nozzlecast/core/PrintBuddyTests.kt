@@ -19,6 +19,7 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -53,15 +54,14 @@ class PrintBuddyTests {
         assertFalse(map("prusalink").isBambuProvider)
     }
 
-    @Test
-    fun `a cover 404 is remembered and not requested again`() = runTest {
-        val coverRequests = AtomicInteger(0)
+    /** A simulated PrintBuddy with one Klipper printer running "Cube.gcode" and the given archive list. */
+    private suspend fun klipperStore(coverRequests: AtomicInteger, archivesJson: String, thumbnail: ByteArray): AppStore {
         val http = HttpClient(
             MockEngine { req ->
                 when (req.url.encodedPath) {
                     "/api/v1/auth/me" -> respond("""{"username":"vic","permissions":["printers:read"]}""", HttpStatusCode.OK, jsonHeaders)
                     "/api/v1/printers/" -> respond(
-                        """[{"id":1,"name":"Voron","model":"Voron 2.4","provider":"moonraker"}]""",
+                        """[{"id":1,"name":"Voron","model":"Voron 2.4","provider":"klipper"}]""",
                         HttpStatusCode.OK,
                         jsonHeaders,
                     )
@@ -74,6 +74,8 @@ class PrintBuddyTests {
                         coverRequests.incrementAndGet()
                         respond("Not Found", HttpStatusCode.NotFound)
                     }
+                    "/api/v1/archives/" -> respond(archivesJson, HttpStatusCode.OK, jsonHeaders)
+                    "/api/v1/archives/31/thumbnail" -> respond(thumbnail, HttpStatusCode.OK)
                     else -> respond("Not Found", HttpStatusCode.NotFound)
                 }
             },
@@ -87,9 +89,57 @@ class PrintBuddyTests {
         store.initialize()
         assertTrue(store.testAndSaveBambuddy("printbuddy.local:8000", "bb_key").isSuccess)
         store.refresh()
+        return store
+    }
+
+    @Test
+    fun `a non-Bambu printer takes its cover from the archive thumbnail and never asks for cover`() = runTest {
+        val coverRequests = AtomicInteger(0)
+        val png = byteArrayOf(1, 2, 3, 4)
+        val store = klipperStore(
+            coverRequests,
+            """[{"id":31,"filename":"Cube.gcode","print_name":"Cube","thumbnail_path":"archives/31/thumbnail.png"},
+                {"id":30,"filename":"Old.gcode","thumbnail_path":null}]""",
+            png,
+        )
 
         assertFalse(store.state.value.printers.single().isBambuProvider)
+        assertContentEquals(png, store.state.value.coverImages["bb-1"])
+        assertEquals(0, coverRequests.get())
+    }
+
+    @Test
+    fun `a running non-Bambu job with no matching archive gets no cover`() = runTest {
+        val coverRequests = AtomicInteger(0)
+        val store = klipperStore(
+            coverRequests,
+            """[{"id":31,"filename":"Other.gcode","thumbnail_path":"archives/31/thumbnail.png"}]""",
+            byteArrayOf(9),
+        )
+
         assertNull(store.state.value.coverImages["bb-1"])
-        assertEquals(1, coverRequests.get())
+        assertEquals(0, coverRequests.get())
+    }
+
+    @Test
+    fun `tool slots of a multi-tool Klipper printer decode and map in tool order`() {
+        // A simulated PrintBuddy status, shaped like PrinterStatus.tool_slots in its source.
+        val json = """
+            {"id":4,"name":"U1","connected":true,"state":"RUNNING",
+             "tool_slots":[
+               {"id":1,"extruder":"extruder1","nozzle_diameter":"0.6","active":false,
+                "filament_present":null,"docked":true,"path_present":null},
+               {"id":0,"extruder":"extruder","nozzle_diameter":"0.4","active":true,
+                "filament_present":true,"docked":false,"path_present":null}]}
+        """.trimIndent()
+        val status = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+            .decodeFromString<com.victormanuel.nozzlecast.core.network.BambuddyStatusDto>(json)
+        val tools = com.victormanuel.nozzlecast.core.model.BambuddyMapper.mapToolSlots(status.toolSlots)
+
+        assertEquals(listOf(0, 1), tools.map { it.id })
+        assertEquals(com.victormanuel.nozzlecast.core.model.ToolSlot(0, "0.4", true, true, false), tools[0])
+        assertNull(tools[1].filamentPresent)
+        assertEquals(true, tools[1].isDocked)
+        assertTrue(com.victormanuel.nozzlecast.core.model.BambuddyMapper.mapToolSlots(null).isEmpty())
     }
 }
