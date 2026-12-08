@@ -224,7 +224,7 @@ data class PrinterArtGeometry(
                 )
             }
 
-            "PrinterGeneric" -> narrowColored(window = 0xFF484D56L, rail = 0xFF89909BL, stripBase = 0xFFE4E6EAL, screenBase = 0xFF3A3F49L)
+            "PrinterGeneric" -> narrowColored(window = 0xFF4A4640L, rail = 0xFF968D7EL, stripBase = 0xFFE3D9C6L, screenBase = 0xFF3A3F49L)
             "PrinterCoreXY" -> narrowColored(window = 0xFF3B424EL, rail = 0xFF7A8392L, stripBase = 0xFF343841L, screenBase = 0xFF14181FL)
             "PrinterCartesian" -> narrowColored(window = 0xFFE9EBEFL, rail = 0xFF979EA8L, stripBase = 0xFFC4C9D1L, screenBase = 0xFF3A3F49L)
 
