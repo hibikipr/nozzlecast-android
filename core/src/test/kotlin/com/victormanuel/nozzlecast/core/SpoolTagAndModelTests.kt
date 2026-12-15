@@ -318,4 +318,29 @@ class SpoolTagAndModelTests {
         val byTray = taggedSpool("tray", tagUid = "99999999", trayUuid = tray)
         assertEquals(byTray, SpoolTagMatcher.find(listOf(byUid, byTray), tagUid = "04A39B2E", trayUuid = tray))
     }
+
+    @Test
+    fun `colorNameByMaterial asks the material-aware catalog and treats a missing name as unknown`() = runTest {
+        val jsonHeaders = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+        val urls = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            urls.add(request.url.encodedPath + "?" + request.url.encodedQuery)
+            val known = request.url.parameters["hex"] == "b39b84"
+            respond(
+                if (known) """{"color_name":"Iridium Gold Metallic"}""" else """{"color_name":null}""",
+                HttpStatusCode.OK,
+                jsonHeaders,
+            )
+        }
+        val client = BambuddyApiClient(
+            baseUrl = "https://bambuddy.test",
+            apiKey = "test-key",
+            inventory = InventoryBackend.BUILT_IN,
+            httpClient = HttpClient(engine),
+        )
+        assertEquals("Iridium Gold Metallic", client.colorNameByMaterial("b39b84", "PLA Metal"))
+        assertNull(client.colorNameByMaterial("123456", null))
+        assertEquals("/api/v1/inventory/colors/by-material?hex=b39b84&material=PLA+Metal", urls[0].replace("%20", "+"))
+        assertEquals("/api/v1/inventory/colors/by-material?hex=123456", urls[1])
+    }
 }

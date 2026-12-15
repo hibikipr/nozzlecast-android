@@ -86,13 +86,14 @@ import com.victormanuel.nozzlecast.core.scan.BambuddyMaterials
 import com.victormanuel.nozzlecast.core.scan.FilamentLabelReader
 import com.victormanuel.nozzlecast.core.scan.ScannedResult
 import com.victormanuel.nozzlecast.core.scan.SpoolEffectOptions
+import com.victormanuel.nozzlecast.core.scan.SpoolTagMatcher
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.scan.LabelImageAnalyzer
 import com.victormanuel.nozzlecast.scan.NfcReadOutcome
 import com.victormanuel.nozzlecast.scan.NfcSpoolReader
+import com.victormanuel.nozzlecast.ui.components.ColorHexField
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
-import com.victormanuel.nozzlecast.core.scan.SpoolTagMatcher
 import com.victormanuel.nozzlecast.ui.components.GlassCard
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import com.victormanuel.nozzlecast.ui.theme.localizedSpoolEffectLabel
@@ -290,7 +291,13 @@ fun ScanScreen(
                         when (outcome) {
                             is NfcReadOutcome.BambuTag -> {
                                 nfcStatusNote = null
-                                showNfcResult(outcome.data.toScannedResult(), src = "bambu-nfc")
+                                // The tag has the colour value but no name; ask the server's catalog.
+                                val scanned = outcome.data.toScannedResult()
+                                val catalogName = appStore.catalogColorName(
+                                    colorHex = scanned.colorHex,
+                                    material = outcome.data.detailedFilamentType.trim().ifEmpty { scanned.material },
+                                )
+                                showNfcResult(scanned.copy(colorName = catalogName ?: scanned.colorName), src = "bambu-nfc")
                             }
 
                             is NfcReadOutcome.GenericTag -> {
@@ -664,11 +671,10 @@ fun ScanScreen(
                                 singleLine = true,
                                 modifier = Modifier.weight(1.3f),
                             )
-                            OutlinedTextField(
+                            ColorHexField(
                                 value = colorHex,
                                 onValueChange = { colorHex = it },
-                                label = { Text(stringResource(R.string.scan_color_hex_label)) },
-                                singleLine = true,
+                                label = stringResource(R.string.scan_color_hex_label),
                                 modifier = Modifier.weight(1f),
                             )
                         }

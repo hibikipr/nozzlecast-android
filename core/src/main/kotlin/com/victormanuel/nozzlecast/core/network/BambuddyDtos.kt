@@ -480,6 +480,11 @@ internal data class ColorCatalogResponse(
 )
 
 @Serializable
+internal data class ColorNameResponse(
+    @SerialName("color_name") val colorName: String? = null,
+)
+
+@Serializable
 internal data class StreamTokenResponse(
     val token: String,
 )

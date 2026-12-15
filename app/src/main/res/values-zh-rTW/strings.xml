@@ -284,6 +284,9 @@
     <string name="scan_also_matches">也符合：%1$s</string>
     <string name="scan_subtype_label">子類型</string>
     <string name="scan_color_hex_label">顏色 #Hex</string>
+    <string name="color_picker_title">選擇顏色</string>
+    <string name="color_picker_camera">用相機辨識</string>
+    <string name="color_picker_camera_hint">將圓圈對準線材，然後輕點畫面進行取色。</string>
     <string name="scan_finish_effect">表面質感 / 效果</string>
     <string name="scan_weight_label">重量 (g)</string>
     <string name="scan_quantity_label">數量</string>

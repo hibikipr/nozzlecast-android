@@ -284,6 +284,9 @@
     <string name="scan_also_matches">Komt ook overeen: %1$s</string>
     <string name="scan_subtype_label">Subtype</string>
     <string name="scan_color_hex_label">Kleur #Hex</string>
+    <string name="color_picker_title">Kleur kiezen</string>
+    <string name="color_picker_camera">Herkennen met camera</string>
+    <string name="color_picker_camera_hint">Richt de cirkel op het filament en tik op het beeld om vast te leggen.</string>
     <string name="scan_finish_effect">Afwerking / Effect</string>
     <string name="scan_weight_label">Gewicht (g)</string>
     <string name="scan_quantity_label">Aantal</string>

@@ -284,6 +284,9 @@
     <string name="scan_also_matches">Pasuje też: %1$s</string>
     <string name="scan_subtype_label">Podtyp</string>
     <string name="scan_color_hex_label">Kolor #Hex</string>
+    <string name="color_picker_title">Wybierz kolor</string>
+    <string name="color_picker_camera">Rozpoznaj aparatem</string>
+    <string name="color_picker_camera_hint">Skieruj okrąg na filament, a następnie dotknij obrazu, aby przechwycić.</string>
     <string name="scan_finish_effect">Wykończenie / Efekt</string>
     <string name="scan_weight_label">Waga (g)</string>
     <string name="scan_quantity_label">Ilość</string>

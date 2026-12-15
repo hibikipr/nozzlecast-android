@@ -284,6 +284,9 @@
     <string name="scan_also_matches">Також відповідає: %1$s</string>
     <string name="scan_subtype_label">Підтип</string>
     <string name="scan_color_hex_label">Колір #Hex</string>
+    <string name="color_picker_title">Вибрати колір</string>
+    <string name="color_picker_camera">Визначити камерою</string>
+    <string name="color_picker_camera_hint">Наведіть коло на філамент і торкніться зображення, щоб зафіксувати.</string>
     <string name="scan_finish_effect">Оздоблення / Ефект</string>
     <string name="scan_weight_label">Вага (г)</string>
     <string name="scan_quantity_label">Кількість</string>

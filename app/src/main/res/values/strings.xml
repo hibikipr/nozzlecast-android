@@ -327,6 +327,9 @@
     <string name="scan_also_matches">Also matches: %1$s</string>
     <string name="scan_subtype_label">Subtype</string>
     <string name="scan_color_hex_label">Color #Hex</string>
+    <string name="color_picker_title">Choose Color</string>
+    <string name="color_picker_camera">Identify with Camera</string>
+    <string name="color_picker_camera_hint">Point the circle at the filament, then tap the image to capture.</string>
     <string name="scan_finish_effect">Finish / Effect</string>
     <string name="scan_weight_label">Weight (g)</string>
     <string name="scan_quantity_label">Quantity</string>

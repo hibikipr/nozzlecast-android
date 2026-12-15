@@ -284,6 +284,9 @@
     <string name="scan_also_matches">Также подходит: %1$s</string>
     <string name="scan_subtype_label">Подтип</string>
     <string name="scan_color_hex_label">Цвет #Hex</string>
+    <string name="color_picker_title">Выбрать цвет</string>
+    <string name="color_picker_camera">Определить камерой</string>
+    <string name="color_picker_camera_hint">Наведите круг на филамент и коснитесь изображения, чтобы зафиксировать.</string>
     <string name="scan_finish_effect">Отделка / Эффект</string>
     <string name="scan_weight_label">Вес (г)</string>
     <string name="scan_quantity_label">Количество</string>

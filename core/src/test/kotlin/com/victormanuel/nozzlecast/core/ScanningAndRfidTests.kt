@@ -279,5 +279,7 @@ class ScanningAndRfidTests {
         assertEquals("#FF0000", scanned.colorHex)
         assertEquals("FF0000,0050FF", scanned.createExtras.extraColors)
         assertEquals("04A39B2E", scanned.tagUid)
+        assertEquals("GFA02", scanned.createExtras.slicerFilament)
+        assertEquals("Bambu PLA Silk Dual", scanned.createExtras.slicerFilamentName)
     }
 }

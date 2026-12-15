@@ -284,6 +284,9 @@
     <string name="scan_also_matches">다른 일치 항목: %1$s</string>
     <string name="scan_subtype_label">하위 유형</string>
     <string name="scan_color_hex_label">색상 #Hex</string>
+    <string name="color_picker_title">색상 선택</string>
+    <string name="color_picker_camera">카메라로 식별</string>
+    <string name="color_picker_camera_hint">원을 필라멘트에 맞춘 다음 이미지를 탭하여 캡처하세요.</string>
     <string name="scan_finish_effect">마감 / 효과</string>
     <string name="scan_weight_label">무게 (g)</string>
     <string name="scan_quantity_label">수량</string>

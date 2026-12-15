@@ -939,6 +939,27 @@ class AppStore(
         }
     }
 
+    /**
+     * Names a scanned colour from the server's catalog. A Bambu RFID tag carries the colour value
+     * but no name, so this is what turns `B39B84` on "PLA Metal" into "Iridium Gold Metallic".
+     * Falls back to the cached hex-only catalog when the server lacks the material-aware lookup
+     * or can't be reached; null when neither knows the colour.
+     */
+    suspend fun catalogColorName(colorHex: String, material: String?): String? {
+        val hex = colorHex.trim().trim('#').lowercase().take(6)
+        if (hex.length < 6) return null
+        val fromServer = currentClient()?.let { client ->
+            try {
+                client.colorNameByMaterial(hex, material)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                null
+            }
+        }
+        return fromServer ?: colorCatalog[hex]
+    }
+
     suspend fun linkTag(
         spoolId: String,
         tagUid: String,
