@@ -20,6 +20,9 @@ object FilamentLabelReader {
         """^(?:SKU|ARTICLE(?:\s*(?:NO|NUMBER))?|ART\.?\s*NO|ITEM(?:\s*(?:NO|NUMBER))?|MPN|MODEL)\b\.?\s*[:#]?\s*""",
         RegexOption.IGNORE_CASE,
     )
+    private val filamentCodeLabelRegex = Regex("""FILAMENT\s*CODE""", RegexOption.IGNORE_CASE)
+    private val filamentCodeValueRegex = Regex("""(?<![\d.])\d{5}(?![\d.])""")
+    private val filamentCodeLineRegex = Regex("""^\d{5}$""")
     private val measurementSuffixRegex = Regex("""^\d+(?:MM|G|KG|C|F)$""", RegexOption.IGNORE_CASE)
     private val colorLineRegex = Regex("""^(?:COLOU?R|COLOU?R NAME)\s*[:：]\s*""", RegexOption.IGNORE_CASE)
     private val whitespaceRegex = Regex("""\s+""")
@@ -58,6 +61,7 @@ object FilamentLabelReader {
         }
         FilamentCode.extractBarcode(reading.text)?.let(::add)
         for (code in decoded) add(code)
+        for (code in filamentCodes(reading.text)) add(code)
         for (sku in labelledSKUs(reading.text)) add(sku)
         for (token in skuShapedTokens(reading.text)) {
             if (!isAmazonStockCode(token)) add(token)
@@ -81,6 +85,26 @@ object FilamentLabelReader {
         product = whitespaceRegex.replace(product, " ").trim { it.isWhitespace() || it == '-' }
         if (product.lowercase(Locale.ROOT) in colorShadeModifiers) return null
         return trimmedColor to product.takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * Bambu Lab boxes print an all-digit five-digit "Filament Code" that both lookup databases
+     * index as an article number. Bare numbers are too ambiguous to try unlabelled, so they only
+     * become candidates when the label itself is present. OCR often returns the label column and
+     * the value column as separate blocks, so when the value is not on the label's own line any
+     * line that is exactly five digits is accepted.
+     */
+    fun filamentCodes(text: String): List<String> {
+        val lines = text.lines().map { it.trim() }
+        val labelLines = lines.filter { filamentCodeLabelRegex.containsMatchIn(it) }
+        if (labelLines.isEmpty()) return emptyList()
+
+        val sameLine = labelLines.mapNotNull { line ->
+            val label = filamentCodeLabelRegex.find(line) ?: return@mapNotNull null
+            filamentCodeValueRegex.find(line, label.range.last + 1)?.value
+        }
+        if (sameLine.isNotEmpty()) return sameLine.distinct()
+        return lines.filter { filamentCodeLineRegex.matches(it) }.distinct()
     }
 
     fun labelledSKUs(text: String): List<String> {
