@@ -195,6 +195,78 @@ class ScanningAndRfidTests {
     }
 
     @Test
+    fun `FilamentLabelReader reads all-digit Bambu Filament Code only when labelled`() {
+        // Value on the same line as the bilingual label
+        assertEquals(
+            listOf("30603"),
+            FilamentLabelReader.filamentCodes("PETG Basic\nFilament Code (耗材编码) 30603\nNet Weight (净重) 1 kg"),
+        )
+
+        // OCR returns the label column and the value column as separate blocks,
+        // with the CJK text garbled by the Latin recognizer
+        val columns = """
+            PETG Basic
+            Diameter (H)
+            Printing Temp (TEDE)
+            Net Weight (#)
+            Filament Code (#MHB)
+            Drying Conditions (HHE)
+            1.75 ± 0.03 mm
+            230 - 260°C
+            1 kg
+            30502
+            65°C, 8 H
+            Green
+        """.trimIndent()
+        assertEquals(listOf("30502"), FilamentLabelReader.filamentCodes(columns))
+
+        // GTIN candidates stay ahead of the filament code
+        assertEquals(
+            listOf("6937285510174", "30502"),
+            FilamentLabelReader.codeCandidates(
+                FilamentLabelReader.Reading(text = columns, barcodes = listOf("6937285510174")),
+            ),
+        )
+
+        // Without the label, bare numbers never become candidates
+        val unlabelled = FilamentLabelReader.Reading(text = "PLA Basic\n30502\n1.75 mm 230 C")
+        assertEquals(emptyList(), FilamentLabelReader.filamentCodes(unlabelled.text))
+        assertEquals(emptyList(), FilamentLabelReader.codeCandidates(unlabelled))
+    }
+
+    @Test
+    fun `FilamentLookupService resolves a Bambu box by Filament Code when its barcode is unknown`() = runTest {
+        val ofdJson = """
+            {
+              "brands": [{"id": "b1", "name": "Bambu Lab"}],
+              "filaments": [{"id": "f1", "name": "PETG Basic", "brand_id": "b1", "material": "PETG", "min_print_temperature": 230, "max_print_temperature": 260}],
+              "variants": [{"id": "v1", "name": "Reflex Blue", "color_hex": "#2140B4", "filament_id": "f1"}],
+              "sizes": [{"gtin": "6937285509765", "article_number": "30603", "variant_id": "v1", "filament_weight": 1000}]
+            }
+        """.trimIndent()
+        val service = FilamentLookupService(
+            OfdClient(HttpClient(MockEngine { respond(ofdJson, HttpStatusCode.OK, jsonHeaders) }), InMemoryLookupCacheStorage()),
+            SpoolmanDbCommunityClient(HttpClient(MockEngine { respond("[]", HttpStatusCode.OK, jsonHeaders) }), InMemoryLookupCacheStorage()),
+        )
+
+        val outcome = service.analyze(
+            FilamentLabelReader.Reading(
+                text = "PETG Basic\nFilament Code (#MHB)\n1 kg\n30603\nReflex Blue",
+                barcodes = listOf("850081448143"),
+            ),
+        )
+
+        assertTrue(outcome.found)
+        assertEquals("ofd", outcome.source)
+        assertEquals("Bambu Lab", outcome.result.brand)
+        assertEquals("PETG", outcome.result.material)
+        assertEquals("Reflex Blue", outcome.result.colorName)
+        assertEquals("#2140B4", outcome.result.colorHex)
+        assertEquals("30603", outcome.result.matchedCode)
+        assertTrue(outcome.result.matchedCodeIsSku)
+    }
+
+    @Test
     fun `BambuRfidParser derives 16 HKDF keys and decodes dual-color Bambu 1K MIFARE blocks`() {
         val uid = byteArrayOf(0x04, 0xA3.toByte(), 0x9B.toByte(), 0x2E)
         val keys1 = BambuRfidParser.deriveSectorKeys(uid)
