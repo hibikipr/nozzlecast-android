@@ -364,6 +364,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic is unavailable for this tag or device; linking UID only.</string>
     <string name="nfc_not_bambu_tag">Tag is not a formatted Bambu spool tag; captured UID only.</string>
     <string name="nfc_read_failed_uid_only">Couldn\'t read tag blocks; captured UID only.</string>
+    <string name="nfc_tag_lost">Lost contact with the tag. Hold the phone still against the spool and scan again.</string>
 
     <!-- Notifications screen -->
     <string name="notifications_title">Notifications</string>

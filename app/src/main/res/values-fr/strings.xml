@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic indisponible pour ce tag ou cet appareil ; seul l\'UID sera associé.</string>
     <string name="nfc_not_bambu_tag">Ce tag n\'est pas un tag bobine Bambu formaté ; seul l\'UID a été capturé.</string>
     <string name="nfc_read_failed_uid_only">Impossible de lire les blocs du tag ; seul l\'UID a été capturé.</string>
+    <string name="nfc_tag_lost">Contact perdu avec le tag. Maintenez le téléphone immobile contre la bobine et scannez à nouveau.</string>
     <string name="notifications_title">Notifications</string>
     <string name="notifications_clear">Effacer</string>
     <string name="notifications_muted_count">Alertes masquées (%1$d)</string>

@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic ist für diesen Tag oder dieses Gerät nicht verfügbar; nur UID wird verknüpft.</string>
     <string name="nfc_not_bambu_tag">Tag ist kein formatierter Bambu-Spulen-Tag; nur UID erfasst.</string>
     <string name="nfc_read_failed_uid_only">Tag-Blöcke konnten nicht gelesen werden; nur UID erfasst.</string>
+    <string name="nfc_tag_lost">Kontakt zum Tag verloren. Halte das Telefon ruhig an die Spule und scanne erneut.</string>
     <string name="notifications_title">Benachrichtigungen</string>
     <string name="notifications_clear">Löschen</string>
     <string name="notifications_muted_count">Stummgeschaltete Alarme (%1$d)</string>

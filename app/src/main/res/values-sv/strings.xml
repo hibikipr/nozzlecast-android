@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic är inte tillgängligt för taggen eller enheten; endast UID kopplas.</string>
     <string name="nfc_not_bambu_tag">Taggen är inte en formaterad Bambu-spoletagg; endast UID lästes.</string>
     <string name="nfc_read_failed_uid_only">Det gick inte att läsa taggens block; endast UID lästes.</string>
+    <string name="nfc_tag_lost">Kontakten med taggen bröts. Håll telefonen stilla mot spolen och skanna igen.</string>
     <string name="notifications_title">Notiser</string>
     <string name="notifications_clear">Rensa</string>
     <string name="notifications_muted_count">Tystade varningar (%1$d)</string>

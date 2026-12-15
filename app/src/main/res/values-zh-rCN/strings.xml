@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">此标签或设备不支持 MIFARE Classic；仅关联 UID。</string>
     <string name="nfc_not_bambu_tag">此标签不是已格式化的 Bambu 料盘标签；仅获取了 UID。</string>
     <string name="nfc_read_failed_uid_only">无法读取标签数据块；仅获取了 UID。</string>
+    <string name="nfc_tag_lost">与标签的连接已断开。请将手机稳定贴近料盘后重新扫描。</string>
     <string name="notifications_title">通知</string>
     <string name="notifications_clear">清除</string>
     <string name="notifications_muted_count">已静音通知 (%1$d)</string>

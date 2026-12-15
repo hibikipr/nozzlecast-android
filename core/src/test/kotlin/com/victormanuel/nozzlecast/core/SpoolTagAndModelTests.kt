@@ -293,6 +293,12 @@ class SpoolTagAndModelTests {
         // The second RFID tag of a Bambu spool has another UID and the same tray UUID.
         assertEquals(bambu, SpoolTagMatcher.find(spools, tagUid = "11223344", trayUuid = tray.lowercase()))
         assertNull(SpoolTagMatcher.find(spools, tagUid = "DEADBEEF", trayUuid = null))
+
+        // Spools auto-added from the AMS store the UID padded to 8 bytes.
+        val amsAdded = taggedSpool("ams", tagUid = "6A696AAD00000100", trayUuid = "A3F583A6EDC246D5838161B01E033BEA")
+        assertEquals(amsAdded, SpoolTagMatcher.find(listOf(amsAdded), tagUid = "6A696AAD", trayUuid = null))
+        assertNull(SpoolTagMatcher.find(listOf(amsAdded), tagUid = "6A69", trayUuid = null))
+        assertNull(SpoolTagMatcher.find(listOf(amsAdded), tagUid = "FA5D67AD", trayUuid = null))
     }
 
     @Test

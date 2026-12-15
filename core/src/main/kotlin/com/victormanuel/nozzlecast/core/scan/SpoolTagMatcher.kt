@@ -15,11 +15,24 @@ object SpoolTagMatcher {
         val tray = normalize(trayUuid)
         if (uid == null && tray == null) return null
         fun matchesTray(spool: Spool) = tray != null && normalize(spool.trayUuid) == tray
-        fun matchesUid(spool: Spool) = uid != null && normalize(spool.tagUid) == uid
+        fun matchesUid(spool: Spool) = uid != null && sameUid(normalize(spool.tagUid), uid)
         return spools
             .filter { matchesTray(it) || matchesUid(it) }
             .minWithOrNull(compareBy<Spool>({ it.isArchived }, { !matchesTray(it) }))
     }
+
+    /**
+     * The AMS reports a tag UID padded to 8 bytes (`6A696AAD00000100`) where a phone reads the bare
+     * 4-byte UID (`6A696AAD`), so a UID also matches a longer one that starts with it.
+     */
+    private fun sameUid(stored: String?, scanned: String): Boolean {
+        if (stored == null) return false
+        if (stored == scanned) return true
+        val (short, long) = if (stored.length < scanned.length) stored to scanned else scanned to stored
+        return short.length >= MIN_UID_HEX && long.startsWith(short)
+    }
+
+    private const val MIN_UID_HEX = 8
 
     /** Hex digits only, upper case; blank and all-zero identifiers (no tag) never match. */
     private fun normalize(raw: String?): String? =

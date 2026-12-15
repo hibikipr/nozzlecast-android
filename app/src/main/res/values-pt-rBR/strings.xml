@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic indisponível para esta tag ou dispositivo; apenas o UID será vinculado.</string>
     <string name="nfc_not_bambu_tag">A tag não é uma tag de carretel Bambu formatada; apenas o UID foi capturado.</string>
     <string name="nfc_read_failed_uid_only">Não foi possível ler os blocos da tag; apenas o UID foi capturado.</string>
+    <string name="nfc_tag_lost">Contato com a tag perdido. Mantenha o telefone parado junto ao carretel e escaneie novamente.</string>
     <string name="notifications_title">Notificações</string>
     <string name="notifications_clear">Limpar</string>
     <string name="notifications_muted_count">Alertas silenciados (%1$d)</string>

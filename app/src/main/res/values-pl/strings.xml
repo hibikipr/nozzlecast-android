@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic jest niedostępny dla tego tagu lub urządzenia; powiązany zostanie tylko UID.</string>
     <string name="nfc_not_bambu_tag">Tag nie jest sformatowanym tagiem szpuli Bambu; zapisano tylko UID.</string>
     <string name="nfc_read_failed_uid_only">Nie udało się odczytać bloków tagu; zapisano tylko UID.</string>
+    <string name="nfc_tag_lost">Utracono kontakt z tagiem. Przytrzymaj telefon nieruchomo przy szpuli i zeskanuj ponownie.</string>
     <string name="notifications_title">Powiadomienia</string>
     <string name="notifications_clear">Wyczyść</string>
     <string name="notifications_muted_count">Wyciszone alerty (%1$d)</string>

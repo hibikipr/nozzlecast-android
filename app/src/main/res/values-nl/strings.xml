@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic is niet beschikbaar voor deze tag of dit apparaat; alleen UID wordt gekoppeld.</string>
     <string name="nfc_not_bambu_tag">Tag is geen geformatteerde Bambu-spoeltag; alleen UID vastgelegd.</string>
     <string name="nfc_read_failed_uid_only">Kan tagblokken niet lezen; alleen UID vastgelegd.</string>
+    <string name="nfc_tag_lost">Contact met de tag verloren. Houd de telefoon stil tegen de spoel en scan opnieuw.</string>
     <string name="notifications_title">Meldingen</string>
     <string name="notifications_clear">Wissen</string>
     <string name="notifications_muted_count">Gedempte meldingen (%1$d)</string>

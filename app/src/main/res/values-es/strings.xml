@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic no está disponible para esta etiqueta o dispositivo; solo se vinculará el UID.</string>
     <string name="nfc_not_bambu_tag">La etiqueta no es una etiqueta Bambu formateada; solo se capturó el UID.</string>
     <string name="nfc_read_failed_uid_only">No se pudieron leer los bloques de la etiqueta; solo se capturó el UID.</string>
+    <string name="nfc_tag_lost">Se perdió el contacto con la etiqueta. Mantén el teléfono quieto contra la bobina y vuelve a escanear.</string>
     <string name="notifications_title">Notificaciones</string>
     <string name="notifications_clear">Borrar</string>
     <string name="notifications_muted_count">Alertas silenciadas (%1$d)</string>

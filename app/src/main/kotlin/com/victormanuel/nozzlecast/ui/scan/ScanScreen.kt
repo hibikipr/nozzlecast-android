@@ -266,16 +266,25 @@ fun ScanScreen(
 
     val nfcAdapter = remember(context) { NfcAdapter.getDefaultAdapter(context) }
 
-    DisposableEffect(activity, nfcAdapter, mode, step) {
-        if (activity != null && nfcAdapter != null && nfcAdapter.isEnabled && mode == ScanMode.NFC && step == ScanStep.CAPTURE) {
+    // Reader mode has to stay on while a tag is being read (LOADING): turning it off restarts the
+    // NFC polling loop and drops the tag mid-read. Keying on this flag rather than on `step` keeps
+    // the CAPTURE -> LOADING transition from disposing the effect.
+    val nfcReaderActive = mode == ScanMode.NFC && (step == ScanStep.CAPTURE || step == ScanStep.LOADING)
+    DisposableEffect(activity, nfcAdapter, nfcReaderActive) {
+        if (activity != null && nfcAdapter != null && nfcAdapter.isEnabled && nfcReaderActive) {
             val flags = NfcAdapter.FLAG_READER_NFC_A or
                 NfcAdapter.FLAG_READER_NFC_B or
                 NfcAdapter.FLAG_READER_NFC_F or
-                NfcAdapter.FLAG_READER_NFC_V
+                NfcAdapter.FLAG_READER_NFC_V or
+                // The system NDEF probe authenticates with default keys, which Bambu tags reject;
+                // skipping it leaves the tag connected for our own read.
+                NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
             nfcAdapter.enableReaderMode(
                 activity,
                 { tag ->
                     scope.launch {
+                        // A tag rediscovered while one is already being read is ignored.
+                        if (step != ScanStep.CAPTURE) return@launch
                         step = ScanStep.LOADING
                         val outcome = withContext(Dispatchers.IO) { NfcSpoolReader.readTag(context, tag) }
                         when (outcome) {

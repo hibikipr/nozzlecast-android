@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">このタグまたは端末ではMIFARE Classicを使用できないため、UIDのみを紐付けます。</string>
     <string name="nfc_not_bambu_tag">フォーマット済みのBambuスプールタグではないため、UIDのみ取得しました。</string>
     <string name="nfc_read_failed_uid_only">タグブロックを読み取れませんでした。UIDのみ取得しました。</string>
+    <string name="nfc_tag_lost">タグとの接続が切れました。スマートフォンをスプールに当てたまま動かさず、もう一度スキャンしてください。</string>
     <string name="notifications_title">通知</string>
     <string name="notifications_clear">消去</string>
     <string name="notifications_muted_count">ミュート中の通知 (%1$d)</string>

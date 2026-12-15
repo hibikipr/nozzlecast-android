@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">Bu etiket veya cihaz için MIFARE Classic kullanılamıyor; yalnızca UID bağlanacak.</string>
     <string name="nfc_not_bambu_tag">Etiket biçimlendirilmiş bir Bambu makara etiketi değil; yalnızca UID alındı.</string>
     <string name="nfc_read_failed_uid_only">Etiket blokları okunamadı; yalnızca UID alındı.</string>
+    <string name="nfc_tag_lost">Etiketle bağlantı koptu. Telefonu makaraya sabit tutup yeniden tarayın.</string>
     <string name="notifications_title">Bildirimler</string>
     <string name="notifications_clear">Temizle</string>
     <string name="notifications_muted_count">Sessize Alınan Uyarılar (%1$d)</string>

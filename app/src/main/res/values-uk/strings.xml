@@ -312,6 +312,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic недоступний для цієї мітки чи пристрою; буде прив\'язано лише UID.</string>
     <string name="nfc_not_bambu_tag">Мітка не є відформатованою міткою Bambu; зчитано лише UID.</string>
     <string name="nfc_read_failed_uid_only">Не вдалося прочитати блоки мітки; зчитано лише UID.</string>
+    <string name="nfc_tag_lost">Зв\'язок із міткою втрачено. Тримайте телефон нерухомо біля котушки та відскануйте ще раз.</string>
     <string name="notifications_title">Сповіщення</string>
     <string name="notifications_clear">Очистити</string>
     <string name="notifications_muted_count">Заглушені сповіщення (%1$d)</string>
