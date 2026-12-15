@@ -402,7 +402,8 @@ object BambuddyMapper {
                 )
             },
             lastUsedAt = dto.lastUsed?.let(::parseBambuddyTimestamp),
-            hasTag = !dto.tagUid.isNullOrEmpty() || !dto.trayUuid.isNullOrEmpty(),
+            tagUid = dto.tagUid?.takeIf { it.isNotEmpty() },
+            trayUuid = dto.trayUuid?.takeIf { it.isNotEmpty() },
         )
     }
 

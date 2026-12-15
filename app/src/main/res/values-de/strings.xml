@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s verknüpft mit %2$s.</string>
     <string name="scan_view_inventory">Bestand anzeigen</string>
     <string name="scan_scan_another">Weitere scannen</string>
+    <string name="scan_existing_title">Bereits im Bestand</string>
+    <string name="scan_existing_subtitle">Tag %1$s ist bereits mit dieser Spule verknüpft.</string>
+    <string name="scan_existing_add_new">Trotzdem als neue Spule hinzufügen</string>
     <string name="scan_barcode_or_sku">Barcode oder SKU</string>
     <string name="scan_look_up">Nachschlagen</string>
     <string name="scan_parse_label_title">Etikett oder Produkttitel analysieren</string>

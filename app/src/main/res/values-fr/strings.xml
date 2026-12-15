@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s associé à %2$s.</string>
     <string name="scan_view_inventory">Voir l\'inventaire</string>
     <string name="scan_scan_another">Scanner une autre</string>
+    <string name="scan_existing_title">Déjà dans l\'inventaire</string>
+    <string name="scan_existing_subtitle">Le tag %1$s est déjà associé à cette bobine.</string>
+    <string name="scan_existing_add_new">Ajouter quand même comme nouvelle bobine</string>
     <string name="scan_barcode_or_sku">Code-barres ou SKU</string>
     <string name="scan_look_up">Rechercher</string>
     <string name="scan_parse_label_title">Analyser une étiquette ou un titre</string>

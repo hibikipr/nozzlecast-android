@@ -101,8 +101,12 @@ data class Spool(
     val materialNumber: String? = null,
     val suppliers: List<SpoolSupplier> = emptyList(),
     val lastUsedAt: Instant? = null,
-    val hasTag: Boolean = false,
+    val tagUid: String? = null,
+    val trayUuid: String? = null,
 ) {
+    val hasTag: Boolean
+        get() = !tagUid.isNullOrEmpty() || !trayUuid.isNullOrEmpty()
+
     val materialWithSubtype: String
         get() {
             val trimmed = subtype?.trim()?.takeIf { it.isNotEmpty() } ?: return material

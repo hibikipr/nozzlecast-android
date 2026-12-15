@@ -92,6 +92,7 @@ import com.victormanuel.nozzlecast.scan.LabelImageAnalyzer
 import com.victormanuel.nozzlecast.scan.NfcReadOutcome
 import com.victormanuel.nozzlecast.scan.NfcSpoolReader
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
+import com.victormanuel.nozzlecast.core.scan.SpoolTagMatcher
 import com.victormanuel.nozzlecast.ui.components.GlassCard
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import com.victormanuel.nozzlecast.ui.theme.localizedSpoolEffectLabel
@@ -109,6 +110,7 @@ private enum class ScanMode(@StringRes val labelRes: Int) {
 private enum class ScanStep {
     CAPTURE,
     LOADING,
+    EXISTING,
     REVIEW,
     DONE,
 }
@@ -159,6 +161,7 @@ fun ScanScreen(
     var isSaving by remember { mutableStateOf(false) }
     var addedCount by remember { mutableIntStateOf(0) }
     var linkedExistingSpoolName by remember { mutableStateOf<String?>(null) }
+    var existingSpool by remember { mutableStateOf<Spool?>(null) }
 
     fun applyScannedResult(result: ScannedResult, src: String?) {
         material = result.material.ifBlank { "PLA" }
@@ -187,6 +190,7 @@ fun ScanScreen(
         noticeMessage = null
         nfcStatusNote = null
         linkedExistingSpoolName = null
+        existingSpool = null
         addedCount = 0
         if (targetMode == ScanMode.MANUAL) {
             applyScannedResult(
@@ -250,6 +254,16 @@ fun ScanScreen(
         }
     }
 
+    // A tag that is already linked to a spool shows that spool instead of the add form, so a
+    // second scan doesn't create a duplicate. Reads the store directly: the reader callback
+    // outlives the composition that captured `state`.
+    fun showNfcResult(result: ScannedResult, src: String) {
+        applyScannedResult(result, src)
+        val match = SpoolTagMatcher.find(appStore.state.value.spools, result.tagUid, result.trayUuid)
+        existingSpool = match
+        step = if (match != null) ScanStep.EXISTING else ScanStep.REVIEW
+    }
+
     val nfcAdapter = remember(context) { NfcAdapter.getDefaultAdapter(context) }
 
     DisposableEffect(activity, nfcAdapter, mode, step) {
@@ -267,13 +281,12 @@ fun ScanScreen(
                         when (outcome) {
                             is NfcReadOutcome.BambuTag -> {
                                 nfcStatusNote = null
-                                applyScannedResult(outcome.data.toScannedResult(), src = "bambu-nfc")
-                                step = ScanStep.REVIEW
+                                showNfcResult(outcome.data.toScannedResult(), src = "bambu-nfc")
                             }
 
                             is NfcReadOutcome.GenericTag -> {
                                 nfcStatusNote = outcome.note
-                                applyScannedResult(
+                                showNfcResult(
                                     ScannedResult(
                                         material = "PLA",
                                         colorName = "",
@@ -284,7 +297,6 @@ fun ScanScreen(
                                     ),
                                     src = "nfc-uid",
                                 )
-                                step = ScanStep.REVIEW
                             }
 
                             is NfcReadOutcome.Error -> {
@@ -322,7 +334,7 @@ fun ScanScreen(
                     )
                 },
                 actions = {
-                    if (step == ScanStep.REVIEW) {
+                    if (step == ScanStep.REVIEW || step == ScanStep.EXISTING) {
                         IconButton(onClick = { resetToCapture(if (mode == ScanMode.MANUAL) ScanMode.BARCODE else mode) }) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.scan_reset_cd), tint = NCColor.TextPrimary)
                         }
@@ -813,6 +825,89 @@ fun ScanScreen(
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
+                    }
+                }
+
+                ScanStep.EXISTING -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        GlassCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.scan_existing_title),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = NCColor.TextPrimary,
+                                )
+                                Text(
+                                    text = stringResource(R.string.scan_existing_subtitle, tagUid.orEmpty()),
+                                    color = NCColor.TextSecondary,
+                                    fontSize = 13.5.sp,
+                                )
+                                existingSpool?.let { spool ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        FilamentSwatch(
+                                            colorHex = spool.colorHex,
+                                            colorAlpha = spool.colorAlpha,
+                                            extraColorHexes = spool.extraColorHexes,
+                                            size = 38.dp,
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "${spool.brand} · ${spool.materialWithSubtype}",
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = NCColor.TextPrimary,
+                                            )
+                                            val detailParts = buildList {
+                                                add(spool.colorName)
+                                                add("${spool.remainingPercent}%")
+                                                if (spool.isArchived) add(stringResource(R.string.spool_location_archived))
+                                            }
+                                            Text(
+                                                text = detailParts.joinToString(" · "),
+                                                fontSize = 12.sp,
+                                                color = NCColor.TextSecondary,
+                                            )
+                                        }
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Button(
+                                    onClick = {
+                                        resetToCapture(ScanMode.BARCODE)
+                                        onViewInventory()
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = NCColor.Accent,
+                                        contentColor = NCColor.OnAccent,
+                                    ),
+                                ) {
+                                    Text(stringResource(R.string.scan_view_inventory), fontWeight = FontWeight.SemiBold)
+                                }
+                                OutlinedButton(
+                                    onClick = { resetToCapture(ScanMode.NFC) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(stringResource(R.string.scan_scan_another))
+                                }
+                                TextButton(onClick = { step = ScanStep.REVIEW }) {
+                                    Text(stringResource(R.string.scan_existing_add_new), color = NCColor.AccentLight)
+                                }
+                            }
+                        }
                     }
                 }
 

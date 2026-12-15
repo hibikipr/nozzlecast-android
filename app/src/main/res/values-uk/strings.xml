@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">Мітку %1$s прив\'язано до %2$s.</string>
     <string name="scan_view_inventory">Переглянути склад</string>
     <string name="scan_scan_another">Сканувати ще</string>
+    <string name="scan_existing_title">Уже в інвентарі</string>
+    <string name="scan_existing_subtitle">Мітку %1$s уже прив\'язано до цієї котушки.</string>
+    <string name="scan_existing_add_new">Усе одно додати як нову котушку</string>
     <string name="scan_barcode_or_sku">Штрихкод або SKU</string>
     <string name="scan_look_up">Знайти</string>
     <string name="scan_parse_label_title">Розібрати етикетку або назву</string>

@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">Метка %1$s привязана к %2$s.</string>
     <string name="scan_view_inventory">Открыть склад</string>
     <string name="scan_scan_another">Сканировать ещё</string>
+    <string name="scan_existing_title">Уже в инвентаре</string>
+    <string name="scan_existing_subtitle">Метка %1$s уже привязана к этой катушке.</string>
+    <string name="scan_existing_add_new">Всё равно добавить как новую катушку</string>
     <string name="scan_barcode_or_sku">Штрихкод или SKU</string>
     <string name="scan_look_up">Найти</string>
     <string name="scan_parse_label_title">Распознать этикетку или название</string>

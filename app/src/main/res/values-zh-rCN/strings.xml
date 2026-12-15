@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">标签 %1$s 已关联到 %2$s。</string>
     <string name="scan_view_inventory">查看库存</string>
     <string name="scan_scan_another">继续扫描</string>
+    <string name="scan_existing_title">已在库存中</string>
+    <string name="scan_existing_subtitle">标签 %1$s 已关联到此料盘。</string>
+    <string name="scan_existing_add_new">仍作为新料盘添加</string>
     <string name="scan_barcode_or_sku">条码或 SKU</string>
     <string name="scan_look_up">查询</string>
     <string name="scan_parse_label_title">解析标签或产品名称</string>

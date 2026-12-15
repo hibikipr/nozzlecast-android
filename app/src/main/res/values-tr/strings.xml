@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">%1$s etiketi %2$s ile bağlandı.</string>
     <string name="scan_view_inventory">Envanteri Görüntüle</string>
     <string name="scan_scan_another">Başka Tara</string>
+    <string name="scan_existing_title">Zaten envanterde</string>
+    <string name="scan_existing_subtitle">%1$s etiketi zaten bu makaraya bağlı.</string>
+    <string name="scan_existing_add_new">Yine de yeni makara olarak ekle</string>
     <string name="scan_barcode_or_sku">Barkod veya SKU</string>
     <string name="scan_look_up">Ara</string>
     <string name="scan_parse_label_title">Etiketi veya Ürün Başlığını Ayrıştır</string>

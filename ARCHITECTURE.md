@@ -18,7 +18,7 @@ adapted for Android. Update this file in the same change whenever you alter one 
   runs in seconds on any JVM without an emulator or Android SDK:
   - `core/model`: `PrinterModels`, `PrinterArtSpec`, `SpoolModels`, `PrintJobModels`, `AlertModels`, `BambuddyMapper`, `MockData`.
   - `core/network`: `BambuddyApiClient`, `BambuddyEventStream`, `RelayCoverClient`, `RelayAlertClient`, `HmsCodeLookup`, `WebPushCrypto`, `BambuddyDtos`, `BambuddyApiError`.
-  - `core/scan`: `FilamentCode`, `FilamentLabelReader`, `FilamentTitleParser`, `FilamentDatabaseClients` (`OfdClient`, `SpoolmanDbCommunityClient`, `FilamentLookupService`), `BambuRfidParser`.
+  - `core/scan`: `FilamentCode`, `FilamentLabelReader`, `FilamentTitleParser`, `FilamentDatabaseClients` (`OfdClient`, `SpoolmanDbCommunityClient`, `FilamentLookupService`), `BambuRfidParser`, `SpoolTagMatcher`.
   - `core/storage`: `CredentialStore`, `BambuddyConfigStore`, `RelayConfigStore`, `WebPushKeyStore`, `AlertPersistence`.
   - `core/store`: `AppStore`, `AlertSyncEngine`.
 - **Thin Android `:app` shell (`minSdk = 31`, `compileSdk = 36`, `targetSdk = 36`).**
@@ -168,6 +168,12 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
     (bundled on-device ML Kit `barcode-scanning:17.3.0` and `text-recognition:16.0.1` — zero Play
     Services required), and `NfcSpoolReader` (direct Android `MifareClassic` reading with fallback to
     `GenericTag` UID-only linking via `AppStore.linkTag`).
+  - **An NFC scan checks inventory before offering to add.** `Spool` keeps the server's `tag_uid`
+    and `tray_uuid`, and `SpoolTagMatcher` compares a scanned tag against `AppStore.state` (tray
+    UUID or tag UID, ignoring case and separators; all-zero identifiers never match; active spools
+    win over archived ones). A match shows the existing spool instead of the add form, so a second
+    scan doesn't create a duplicate; "Add as New Spool Anyway" keeps reused tags workable. The
+    lookup is local to the already-loaded inventory and makes no extra request.
 - **Terminology.** Jobs the printer downloads from an `https://` link (MakerWorld, Handy, Studio)
   are always called **"HTTPS-dispatched prints"** in code, comments, logs, PRs, and UI text —
   never "cloud prints".

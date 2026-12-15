@@ -1,5 +1,6 @@
 package com.victormanuel.nozzlecast.core
 
+import com.victormanuel.nozzlecast.core.model.BambuddyMapper
 import com.victormanuel.nozzlecast.core.model.HMSError
 import com.victormanuel.nozzlecast.core.model.MaterialFamily
 import com.victormanuel.nozzlecast.core.model.PrintVerdict
@@ -9,10 +10,12 @@ import com.victormanuel.nozzlecast.core.model.ShoppingListItem
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.model.SpoolLocation
 import com.victormanuel.nozzlecast.core.network.BambuddyApiClient
+import com.victormanuel.nozzlecast.core.network.BambuddySpoolDto
 import com.victormanuel.nozzlecast.core.network.InventoryBackend
 import com.victormanuel.nozzlecast.core.network.NozzleCastJson
 import com.victormanuel.nozzlecast.core.network.SpoolCreateExtras
 import com.victormanuel.nozzlecast.core.network.TagLinkOrigin
+import com.victormanuel.nozzlecast.core.scan.SpoolTagMatcher
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -29,6 +32,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -235,5 +239,77 @@ class SpoolTagAndModelTests {
 
         assertEquals("vich2c", PrinterIdNormalizer.normalizedId("Vic H2C"))
         assertEquals("vich2c", PrinterIdNormalizer.normalizedId("vic-h2c"))
+    }
+
+    private fun taggedSpool(
+        id: String,
+        tagUid: String? = null,
+        trayUuid: String? = null,
+        archived: Boolean = false,
+    ) = Spool(
+        id = id,
+        material = "PLA",
+        colorName = "Jade White",
+        colorHex = "#FFFFFF",
+        brand = "Bambu Lab",
+        remainingPercent = 50,
+        netWeightGrams = 1000,
+        location = SpoolLocation.Storage(),
+        tagUid = tagUid,
+        trayUuid = trayUuid,
+        archivedAt = if (archived) Instant.EPOCH else null,
+    )
+
+    @Test
+    fun `mapSpool keeps the tag identifiers so a scan can be matched to inventory`() {
+        fun map(dto: BambuddySpoolDto) = BambuddyMapper.mapSpool(
+            dto = dto,
+            assignment = null,
+            locationNames = emptyMap(),
+            colorCatalog = emptyMap(),
+            lowStockThreshold = 20.0,
+            backend = InventoryBackend.BUILT_IN,
+        )
+        val tagged = map(BambuddySpoolDto(id = 1, material = "PLA", tagUid = "865947E2", trayUuid = ""))
+        assertEquals("865947E2", tagged.tagUid)
+        assertNull(tagged.trayUuid)
+        assertTrue(tagged.hasTag)
+
+        val untagged = map(BambuddySpoolDto(id = 2, material = "PLA"))
+        assertNull(untagged.tagUid)
+        assertFalse(untagged.hasTag)
+    }
+
+    @Test
+    fun `SpoolTagMatcher finds the spool a scanned tag is linked to`() {
+        val tray = "7E94D1A2001B4F309C112A8B05E14410"
+        val bambu = taggedSpool("bambu", tagUid = "04A39B2E", trayUuid = tray)
+        val generic = taggedSpool("generic", tagUid = "86:59:47:e2")
+        val untagged = taggedSpool("untagged")
+        val spools = listOf(untagged, generic, bambu)
+
+        // Tag UID, ignoring case and separators.
+        assertEquals(generic, SpoolTagMatcher.find(spools, tagUid = "865947E2", trayUuid = null))
+        // The second RFID tag of a Bambu spool has another UID and the same tray UUID.
+        assertEquals(bambu, SpoolTagMatcher.find(spools, tagUid = "11223344", trayUuid = tray.lowercase()))
+        assertNull(SpoolTagMatcher.find(spools, tagUid = "DEADBEEF", trayUuid = null))
+    }
+
+    @Test
+    fun `SpoolTagMatcher never matches missing identifiers and prefers active spools`() {
+        val zeroTray = "0".repeat(32)
+        val blank = taggedSpool("blank", tagUid = "", trayUuid = zeroTray)
+        assertNull(SpoolTagMatcher.find(listOf(blank), tagUid = null, trayUuid = null))
+        assertNull(SpoolTagMatcher.find(listOf(blank), tagUid = "", trayUuid = zeroTray))
+
+        val archived = taggedSpool("old", tagUid = "04A2B3C4", archived = true)
+        val active = taggedSpool("new", tagUid = "04A2B3C4")
+        assertEquals(active, SpoolTagMatcher.find(listOf(archived, active), tagUid = "04A2B3C4", trayUuid = null))
+        assertEquals(archived, SpoolTagMatcher.find(listOf(archived), tagUid = "04A2B3C4", trayUuid = null))
+
+        val tray = "7E94D1A2001B4F309C112A8B05E14410"
+        val byUid = taggedSpool("uid", tagUid = "04A39B2E")
+        val byTray = taggedSpool("tray", tagUid = "99999999", trayUuid = tray)
+        assertEquals(byTray, SpoolTagMatcher.find(listOf(byUid, byTray), tagUid = "04A39B2E", trayUuid = tray))
     }
 }

@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">Etiqueta %1$s vinculada a %2$s.</string>
     <string name="scan_view_inventory">Ver inventario</string>
     <string name="scan_scan_another">Escanear otra</string>
+    <string name="scan_existing_title">Ya está en el inventario</string>
+    <string name="scan_existing_subtitle">La etiqueta %1$s ya está vinculada a esta bobina.</string>
+    <string name="scan_existing_add_new">Añadir como bobina nueva de todos modos</string>
     <string name="scan_barcode_or_sku">Código de barras o SKU</string>
     <string name="scan_look_up">Buscar</string>
     <string name="scan_parse_label_title">Analizar etiqueta o título</string>

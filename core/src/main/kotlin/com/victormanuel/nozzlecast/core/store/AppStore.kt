@@ -951,7 +951,7 @@ class AppStore(
             _state.update { current ->
                 current.copy(
                     spools = current.spools.map { s ->
-                        if (s.id == spoolId) s.copy(hasTag = true) else s
+                        if (s.id == spoolId) s.copy(tagUid = cleanUid, trayUuid = trayUuid) else s
                     },
                 )
             }

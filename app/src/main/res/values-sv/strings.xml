@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">Tagg %1$s kopplad till %2$s.</string>
     <string name="scan_view_inventory">Visa lager</string>
     <string name="scan_scan_another">Skanna en till</string>
+    <string name="scan_existing_title">Finns redan i lagret</string>
+    <string name="scan_existing_subtitle">Taggen %1$s är redan kopplad till den här spolen.</string>
+    <string name="scan_existing_add_new">Lägg till som ny spole ändå</string>
     <string name="scan_barcode_or_sku">Streckkod eller SKU</string>
     <string name="scan_look_up">Slå upp</string>
     <string name="scan_parse_label_title">Tolka etikett eller produktnamn</string>

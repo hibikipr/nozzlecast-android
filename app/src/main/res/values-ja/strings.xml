@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">タグ %1$s を %2$s に紐付けました。</string>
     <string name="scan_view_inventory">在庫を表示</string>
     <string name="scan_scan_another">続けてスキャン</string>
+    <string name="scan_existing_title">すでに在庫にあります</string>
+    <string name="scan_existing_subtitle">タグ %1$s はすでにこのスプールに紐付けられています。</string>
+    <string name="scan_existing_add_new">新しいスプールとして追加</string>
     <string name="scan_barcode_or_sku">バーコードまたは SKU</string>
     <string name="scan_look_up">検索</string>
     <string name="scan_parse_label_title">ラベルまたは商品名を解析</string>

@@ -346,6 +346,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s linked to %2$s.</string>
     <string name="scan_view_inventory">View Inventory</string>
     <string name="scan_scan_another">Scan Another</string>
+    <string name="scan_existing_title">Already in Inventory</string>
+    <string name="scan_existing_subtitle">Tag %1$s is already linked to this spool.</string>
+    <string name="scan_existing_add_new">Add as New Spool Anyway</string>
     <string name="scan_barcode_or_sku">Barcode or SKU</string>
     <string name="scan_look_up">Look Up</string>
     <string name="scan_parse_label_title">Parse Label or Product Title</string>

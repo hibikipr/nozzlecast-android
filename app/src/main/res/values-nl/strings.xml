@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s gekoppeld aan %2$s.</string>
     <string name="scan_view_inventory">Voorraad bekijken</string>
     <string name="scan_scan_another">Nog een scannen</string>
+    <string name="scan_existing_title">Al in voorraad</string>
+    <string name="scan_existing_subtitle">Tag %1$s is al gekoppeld aan deze spoel.</string>
+    <string name="scan_existing_add_new">Toch als nieuwe spoel toevoegen</string>
     <string name="scan_barcode_or_sku">Streepjescode of SKU</string>
     <string name="scan_look_up">Opzoeken</string>
     <string name="scan_parse_label_title">Label of producttitel parseren</string>

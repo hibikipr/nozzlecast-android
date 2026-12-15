@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s vinculada a %2$s.</string>
     <string name="scan_view_inventory">Ver estoque</string>
     <string name="scan_scan_another">Escanear outro</string>
+    <string name="scan_existing_title">Já está no inventário</string>
+    <string name="scan_existing_subtitle">A tag %1$s já está vinculada a este carretel.</string>
+    <string name="scan_existing_add_new">Adicionar como novo carretel mesmo assim</string>
     <string name="scan_barcode_or_sku">Código de barras ou SKU</string>
     <string name="scan_look_up">Pesquisar</string>
     <string name="scan_parse_label_title">Analisar rótulo ou título</string>

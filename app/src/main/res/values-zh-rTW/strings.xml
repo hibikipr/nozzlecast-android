@@ -295,6 +295,9 @@
     <string name="scan_done_linked_subtitle">標籤 %1$s 已連結到 %2$s。</string>
     <string name="scan_view_inventory">檢視庫存</string>
     <string name="scan_scan_another">繼續掃描</string>
+    <string name="scan_existing_title">已在庫存中</string>
+    <string name="scan_existing_subtitle">標籤 %1$s 已連結至此線軸。</string>
+    <string name="scan_existing_add_new">仍新增為新線軸</string>
     <string name="scan_barcode_or_sku">條碼或 SKU</string>
     <string name="scan_look_up">查詢</string>
     <string name="scan_parse_label_title">解析標籤或產品名稱</string>
