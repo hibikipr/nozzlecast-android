@@ -78,7 +78,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.annotation.StringRes
 import com.victormanuel.nozzlecast.NozzleCastApplication
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.victormanuel.nozzlecast.R
+import com.victormanuel.nozzlecast.core.model.MeasuredWeight
+import com.victormanuel.nozzlecast.core.network.InventoryBackend
+import com.victormanuel.nozzlecast.ui.components.DEFAULT_CORE_WEIGHT_GRAMS
+import com.victormanuel.nozzlecast.ui.components.MeasuredWeightField
+import com.victormanuel.nozzlecast.ui.components.WeightTextField
+import com.victormanuel.nozzlecast.ui.components.currentWeightUnit
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.network.TagLinkOrigin
 import com.victormanuel.nozzlecast.core.scan.BambuRfidParser
@@ -100,6 +107,7 @@ import com.victormanuel.nozzlecast.ui.theme.localizedSpoolEffectLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 private enum class ScanMode(@StringRes val labelRes: Int) {
     BARCODE(R.string.scan_mode_barcode),
@@ -121,7 +129,7 @@ private enum class ScanStep {
 fun ScanScreen(
     state: AppState,
     appStore: AppStore,
-    onViewInventory: () -> Unit,
+    onViewInventory: (spoolId: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -129,9 +137,18 @@ fun ScanScreen(
     val app = remember(context) { context.applicationContext as NozzleCastApplication }
     val scope = rememberCoroutineScope()
 
-    var mode by remember { mutableStateOf(ScanMode.BARCODE) }
-    var step by remember { mutableStateOf(ScanStep.CAPTURE) }
-    var sourceLabel by remember { mutableStateOf<String?>(null) }
+    // Reopen on whichever add type the user picked last. Manual has no capture step, so it
+    // starts straight on the (default-filled) review form.
+    val initialMode = remember {
+        ScanMode.entries.firstOrNull { it.name == app.scanModePreferences.lastMode } ?: ScanMode.BARCODE
+    }
+    var mode by remember { mutableStateOf(initialMode) }
+    var step by remember {
+        mutableStateOf(if (initialMode == ScanMode.MANUAL) ScanStep.REVIEW else ScanStep.CAPTURE)
+    }
+    var sourceLabel by remember {
+        mutableStateOf(if (initialMode == ScanMode.MANUAL) "manual" else null)
+    }
 
     // Form / review state
     var material by remember { mutableStateOf("PLA") }
@@ -141,7 +158,14 @@ fun ScanScreen(
     var colorHex by remember { mutableStateOf("#808080") }
     var effectType by remember { mutableStateOf<String?>(null) }
     var extraColorHexes by remember { mutableStateOf<List<String>>(emptyList()) }
-    var weightText by remember { mutableStateOf("1000") }
+    // Weight fields hold text in the unit the user picked (g or oz).
+    val weightUnit = currentWeightUnit()
+    var weightText by remember { mutableStateOf(weightUnit.formatInput(1000.0)) }
+    var measuredText by remember { mutableStateOf("") }
+    var remainingText by remember { mutableStateOf("") }
+    var coreWeightText by remember { mutableStateOf(weightUnit.formatInput(DEFAULT_CORE_WEIGHT_GRAMS.toDouble())) }
+    val appState by appStore.state.collectAsStateWithLifecycle()
+    val tracksCoreWeight = appState.inventoryBackend == InventoryBackend.BUILT_IN
     var minTempText by remember { mutableStateOf("") }
     var maxTempText by remember { mutableStateOf("") }
     var matchedCode by remember { mutableStateOf<String?>(null) }
@@ -172,7 +196,10 @@ fun ScanScreen(
         colorHex = result.colorHex
         effectType = result.effectType
         extraColorHexes = result.extraColorHexes
-        weightText = result.netWeightGrams.toString()
+        weightText = weightUnit.formatInput(result.netWeightGrams.toDouble())
+        measuredText = ""
+        remainingText = ""
+        coreWeightText = weightUnit.formatInput((result.coreWeight ?: DEFAULT_CORE_WEIGHT_GRAMS).toDouble())
         minTempText = result.nozzleTempMin?.toString().orEmpty()
         maxTempText = result.nozzleTempMax?.toString().orEmpty()
         matchedCode = result.matchedCode ?: result.barcode
@@ -371,7 +398,10 @@ fun ScanScreen(
                     ScanMode.entries.forEachIndexed { index, entry ->
                         SegmentedButton(
                             selected = mode == entry,
-                            onClick = { resetToCapture(entry) },
+                            onClick = {
+                                app.scanModePreferences.setLastMode(entry.name)
+                                resetToCapture(entry)
+                            },
                             shape = SegmentedButtonDefaults.itemShape(
                                 index = index,
                                 count = ScanMode.entries.size,
@@ -705,13 +735,11 @@ fun ScanScreen(
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(
-                                value = weightText,
-                                onValueChange = { weightText = it },
-                                label = { Text(stringResource(R.string.scan_weight_label)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(1f),
+                            WeightTextField(
+                                text = weightText,
+                                onTextChange = { weightText = it },
+                                label = stringResource(R.string.scan_weight_label),
+                                modifier = Modifier.weight(1.2f),
                             )
                             OutlinedTextField(
                                 value = minTempText,
@@ -728,6 +756,22 @@ fun ScanScreen(
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.75f),
+                            )
+                        }
+
+                        val netGrams = weightUnit.parseToGrams(weightText)?.roundToInt()?.coerceAtLeast(1) ?: 1000
+                        val coreGrams = weightUnit.parseToGrams(coreWeightText)?.roundToInt() ?: DEFAULT_CORE_WEIGHT_GRAMS
+                        val remainingGrams = weightUnit.parseToGrams(remainingText)
+                        if (tracksCoreWeight) {
+                            MeasuredWeightField(
+                                remainingText = remainingText,
+                                onRemainingTextChange = { remainingText = it },
+                                measuredText = measuredText,
+                                onMeasuredTextChange = { measuredText = it },
+                                coreWeightGrams = coreGrams,
+                                labelWeightGrams = netGrams,
+                                coreWeightText = coreWeightText,
+                                onCoreWeightTextChange = { coreWeightText = it },
                             )
                         }
 
@@ -763,7 +807,6 @@ fun ScanScreen(
                             onClick = {
                                 scope.launch {
                                     isSaving = true
-                                    val netGrams = weightText.toIntOrNull()?.coerceAtLeast(1) ?: 1000
                                     val scanned = ScannedResult(
                                         material = BambuddyMaterials.canonical(material.ifBlank { "PLA" }),
                                         colorName = colorName.trim().ifBlank { material.trim().ifBlank { "PLA" } },
@@ -789,7 +832,16 @@ fun ScanScreen(
                                             colorHex = scanned.colorHex,
                                             brand = scanned.brand,
                                             netWeightGrams = scanned.netWeightGrams,
-                                            extras = scanned.createExtras,
+                                            extras = if (tracksCoreWeight) {
+                                                scanned.createExtras.copy(
+                                                    coreWeight = coreGrams,
+                                                    weightUsed = remainingGrams?.let {
+                                                        MeasuredWeight.usedFromRemaining(it, netGrams)
+                                                    },
+                                                )
+                                            } else {
+                                                scanned.createExtras
+                                            },
                                         )
                                         if (created != null) {
                                             createdCount += 1
@@ -812,7 +864,8 @@ fun ScanScreen(
                                     }
                                 }
                             },
-                            enabled = material.isNotBlank() && !isSaving,
+                            enabled = material.isNotBlank() && !isSaving &&
+                                (!tracksCoreWeight || remainingText.isBlank() || remainingGrams != null),
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = NCColor.Accent,
@@ -901,8 +954,10 @@ fun ScanScreen(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Button(
                                     onClick = {
+                                        // Capture before the reset clears the match.
+                                        val matchedSpoolId = existingSpool?.id
                                         resetToCapture(ScanMode.BARCODE)
-                                        onViewInventory()
+                                        onViewInventory(matchedSpoolId)
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = ButtonDefaults.buttonColors(
@@ -969,7 +1024,7 @@ fun ScanScreen(
                                 Button(
                                     onClick = {
                                         resetToCapture(ScanMode.BARCODE)
-                                        onViewInventory()
+                                        onViewInventory(null)
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = ButtonDefaults.buttonColors(

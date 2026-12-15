@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">颜色名称</string>
     <string name="edit_spool_hex_label">色值</string>
     <string name="edit_spool_brand_label">品牌</string>
-    <string name="edit_spool_net_weight_label">净重 (g)</string>
+    <string name="edit_spool_net_weight_label">标称重量</string>
+    <string name="edit_spool_remaining_weight_label">剩余</string>
+    <string name="edit_spool_measured_weight_label">实测重量</string>
+    <string name="weight_unit_switch_cd">在克和盎司之间切换</string>
+    <string name="edit_spool_core_weight_label">空料盘</string>
+    <string name="edit_spool_measured_weight_hint">含料盘的秤重读数。将减去空料盘（%1$s）。</string>
+    <string name="edit_spool_measured_weight_result">减去空料盘 %1$s：剩余 %2$s / %3$s</string>
     <string name="edit_spool_min_temp_label">最低 °C</string>
     <string name="edit_spool_max_temp_label">最高 °C</string>
     <string name="edit_spool_cost_label">价格/kg</string>
@@ -288,7 +294,7 @@
     <string name="color_picker_camera">用相机识别</string>
     <string name="color_picker_camera_hint">将圆圈对准耗材，然后轻点画面进行取色。</string>
     <string name="scan_finish_effect">表面质感 / 效果</string>
-    <string name="scan_weight_label">重量 (g)</string>
+    <string name="scan_weight_label">标称重量</string>
     <string name="scan_quantity_label">数量</string>
     <string name="scan_decrease_qty_cd">减少数量</string>
     <string name="scan_increase_qty_cd">增加数量</string>

@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">カラー名</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">ブランド</string>
-    <string name="edit_spool_net_weight_label">正味重量 (g)</string>
+    <string name="edit_spool_net_weight_label">ラベル重量</string>
+    <string name="edit_spool_remaining_weight_label">残量</string>
+    <string name="edit_spool_measured_weight_label">実測重量</string>
+    <string name="weight_unit_switch_cd">グラムとオンスを切り替え</string>
+    <string name="edit_spool_core_weight_label">空スプール</string>
+    <string name="edit_spool_measured_weight_hint">スプール込みのはかりの値。空スプール（%1$s）を差し引きます。</string>
+    <string name="edit_spool_measured_weight_result">空スプール %1$s を差し引き：残り %2$s / %3$s</string>
     <string name="edit_spool_min_temp_label">下限 °C</string>
     <string name="edit_spool_max_temp_label">上限 °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -288,7 +294,7 @@
     <string name="color_picker_camera">カメラで識別</string>
     <string name="color_picker_camera_hint">円をフィラメントに合わせ、画像をタップして取り込みます。</string>
     <string name="scan_finish_effect">質感 / 効果</string>
-    <string name="scan_weight_label">重量 (g)</string>
+    <string name="scan_weight_label">ラベル重量</string>
     <string name="scan_quantity_label">数量</string>
     <string name="scan_decrease_qty_cd">数量を減らす</string>
     <string name="scan_increase_qty_cd">数量を増やす</string>

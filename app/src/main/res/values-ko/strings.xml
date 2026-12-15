@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">색상 이름</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">브랜드</string>
-    <string name="edit_spool_net_weight_label">순중량 (g)</string>
+    <string name="edit_spool_net_weight_label">라벨 중량</string>
+    <string name="edit_spool_remaining_weight_label">남은 양</string>
+    <string name="edit_spool_measured_weight_label">측정 무게</string>
+    <string name="weight_unit_switch_cd">그램과 온스 전환</string>
+    <string name="edit_spool_core_weight_label">빈 스풀</string>
+    <string name="edit_spool_measured_weight_hint">스풀을 포함한 저울 값입니다. 빈 스풀(%1$s)을 뺍니다.</string>
+    <string name="edit_spool_measured_weight_result">빈 스풀 %1$s 제외: %3$s 중 %2$s 남음</string>
     <string name="edit_spool_min_temp_label">최소 °C</string>
     <string name="edit_spool_max_temp_label">최대 °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -288,7 +294,7 @@
     <string name="color_picker_camera">카메라로 식별</string>
     <string name="color_picker_camera_hint">원을 필라멘트에 맞춘 다음 이미지를 탭하여 캡처하세요.</string>
     <string name="scan_finish_effect">마감 / 효과</string>
-    <string name="scan_weight_label">무게 (g)</string>
+    <string name="scan_weight_label">라벨 중량</string>
     <string name="scan_quantity_label">수량</string>
     <string name="scan_decrease_qty_cd">수량 줄이기</string>
     <string name="scan_increase_qty_cd">수량 늘리기</string>

@@ -174,6 +174,22 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
     win over archived ones). A match shows the existing spool instead of the add form, so a second
     scan doesn't create a duplicate; "Add as New Spool Anyway" keeps reused tags workable. The
     lookup is local to the already-loaded inventory and makes no extra request.
+- **Weighing a spool uses Bambuddy's arithmetic.** The spool forms show Bambuddy's linked pair:
+  "Remaining" (filament left = `label_weight` − `weight_used`) and "Measured Weight" (the scale
+  reading, i.e. remaining + `core_weight`, the empty spool). Typing either fills the other via
+  `MeasuredWeight`, clamped to `0..label_weight`. Editing a spool reads both in from the server
+  (`Spool.usedWeightGrams` / `coreWeightGrams`) and sends `weight_used` on the `PATCH` only when
+  the remaining amount actually changed, so ordinary edits never touch it. The add forms (Add
+  Spool sheet and the scan review form) share the same `MeasuredWeightField` and also let the
+  user set the empty spool weight (250 g, Bambuddy's default, unless a scan supplies one); both
+  go out on the spool `POST`. The pair only appears when Bambuddy tracks `core_weight` (built-in
+  inventory; never Spoolman). `WeightUnit` (g default, oz) only affects typing and display —
+  everything stored or sent stays in grams — and is remembered by `WeightUnitPreferences`. The
+  unit sits inside each weight field (`WeightTextField`); tapping it switches all of them and
+  converts what is already typed.
+- **Scan mode.** The Scan screen reopens on the add type (barcode, label, NFC, manual) last
+  picked in its segmented control, remembered by `ScanModePreferences`. Only an explicit pick is
+  saved; the screen's own fallbacks to barcode (cancel, closing the manual form) are not.
 - **Terminology.** Jobs the printer downloads from an `https://` link (MakerWorld, Handy, Studio)
   are always called **"HTTPS-dispatched prints"** in code, comments, logs, PRs, and UI text —
   never "cloud prints".

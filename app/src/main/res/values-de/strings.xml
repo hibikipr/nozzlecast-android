@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Farbname</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Marke</string>
-    <string name="edit_spool_net_weight_label">Nettogewicht (g)</string>
+    <string name="edit_spool_net_weight_label">Etikettgewicht</string>
+    <string name="edit_spool_remaining_weight_label">Rest</string>
+    <string name="edit_spool_measured_weight_label">Gemessenes Gewicht</string>
+    <string name="weight_unit_switch_cd">Zwischen Gramm und Unzen wechseln</string>
+    <string name="edit_spool_core_weight_label">Leerspule</string>
+    <string name="edit_spool_measured_weight_hint">Waagenwert inklusive Spule. Die leere Spule (%1$s) wird abgezogen.</string>
+    <string name="edit_spool_measured_weight_result">Abzüglich %1$s Leerspule: %2$s von %3$s übrig.</string>
     <string name="edit_spool_min_temp_label">Min. °C</string>
     <string name="edit_spool_max_temp_label">Max. °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -288,7 +294,7 @@
     <string name="color_picker_camera">Mit Kamera erkennen</string>
     <string name="color_picker_camera_hint">Richte den Kreis auf das Filament und tippe zum Übernehmen auf das Bild.</string>
     <string name="scan_finish_effect">Oberfläche / Effekt</string>
-    <string name="scan_weight_label">Gewicht (g)</string>
+    <string name="scan_weight_label">Etikettgewicht</string>
     <string name="scan_quantity_label">Anzahl</string>
     <string name="scan_decrease_qty_cd">Menge verringern</string>
     <string name="scan_increase_qty_cd">Menge erhöhen</string>

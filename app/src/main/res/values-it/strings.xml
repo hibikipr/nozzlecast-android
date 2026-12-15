@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Nome colore</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Marca</string>
-    <string name="edit_spool_net_weight_label">Peso netto (g)</string>
+    <string name="edit_spool_net_weight_label">Peso etichetta</string>
+    <string name="edit_spool_remaining_weight_label">Rimanente</string>
+    <string name="edit_spool_measured_weight_label">Peso misurato</string>
+    <string name="weight_unit_switch_cd">Passa da grammi a once</string>
+    <string name="edit_spool_core_weight_label">Bobina vuota</string>
+    <string name="edit_spool_measured_weight_hint">Lettura della bilancia, bobina inclusa. La bobina vuota (%1$s) viene sottratta.</string>
+    <string name="edit_spool_measured_weight_result">Meno %1$s di bobina vuota: restano %2$s su %3$s.</string>
     <string name="edit_spool_min_temp_label">Min °C</string>
     <string name="edit_spool_max_temp_label">Max °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -288,7 +294,7 @@
     <string name="color_picker_camera">Identifica con la fotocamera</string>
     <string name="color_picker_camera_hint">Punta il cerchio sul filamento, poi tocca l\'immagine per acquisire.</string>
     <string name="scan_finish_effect">Finitura / Effetto</string>
-    <string name="scan_weight_label">Peso (g)</string>
+    <string name="scan_weight_label">Peso etichetta</string>
     <string name="scan_quantity_label">Quantità</string>
     <string name="scan_decrease_qty_cd">Diminuisci quantità</string>
     <string name="scan_increase_qty_cd">Aumenta quantità</string>

@@ -886,7 +886,9 @@ class AppStore(
             colorHex = cleanHex,
             extraColorHexes = BambuddyMapper.parseExtraColors(extras.extraColors),
             brand = brand.ifBlank { "Unknown" },
-            remainingPercent = 100,
+            remainingPercent = extras.weightUsed?.takeIf { netWeightGrams > 0 }
+                ?.let { (100.0 * (1.0 - it / netWeightGrams)).roundToInt().coerceIn(0, 100) }
+                ?: 100,
             netWeightGrams = netWeightGrams,
             location = SpoolLocation.Storage(null),
             subtype = extras.subtype,
@@ -1009,6 +1011,7 @@ class AppStore(
         nozzleTempMax: Int?,
         costPerKg: Double?,
         note: String?,
+        weightUsedGrams: Double? = null,
     ) {
         val existing = spoolById(spoolId) ?: return
         val bbId = bambuddyId(spoolId) ?: if (_state.value.isShowingDemoData) 0 else return
@@ -1021,6 +1024,7 @@ class AppStore(
             rgba = rgba,
             brand = brand,
             labelWeight = netWeightGrams,
+            weightUsed = weightUsedGrams,
             nozzleTempMin = nozzleTempMin,
             nozzleTempMax = nozzleTempMax,
             costPerKg = costPerKg,
@@ -1042,6 +1046,12 @@ class AppStore(
                                     brand = brand.ifBlank { "Unknown" },
                                     subtype = subtype?.takeIf { it.isNotBlank() },
                                     netWeightGrams = netWeightGrams,
+                                    usedWeightGrams = weightUsedGrams ?: s.usedWeightGrams,
+                                    remainingPercent = if (weightUsedGrams != null && netWeightGrams > 0) {
+                                        (100.0 * (1.0 - weightUsedGrams / netWeightGrams)).roundToInt().coerceIn(0, 100)
+                                    } else {
+                                        s.remainingPercent
+                                    },
                                     nozzleTempMin = nozzleTempMin,
                                     nozzleTempMax = nozzleTempMax,
                                     costPerKg = costPerKg,

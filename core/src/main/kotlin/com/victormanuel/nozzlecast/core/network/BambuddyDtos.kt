@@ -215,6 +215,7 @@ data class BambuddySpoolDto(
     val brand: String? = null,
     @SerialName("label_weight") val labelWeight: Int? = null,
     @SerialName("weight_used") val weightUsed: Double? = null,
+    @SerialName("core_weight") val coreWeight: Int? = null,
     @SerialName("location_id") val locationId: Int? = null,
     @SerialName("archived_at") val archivedAt: String? = null,
     @SerialName("storage_location") val storageLocation: String? = null,
@@ -289,6 +290,7 @@ data class BambuddySpoolUpdateBody(
     @SerialName("effect_type") val effectType: String? = null,
     val brand: String? = null,
     @SerialName("label_weight") val labelWeight: Int? = null,
+    @SerialName("weight_used") val weightUsed: Double? = null,
     @SerialName("slicer_filament") val slicerFilament: String? = null,
     @SerialName("nozzle_temp_min") val nozzleTempMin: Int? = null,
     @SerialName("nozzle_temp_max") val nozzleTempMax: Int? = null,
@@ -368,6 +370,7 @@ internal data class SpoolCreateBody(
     val rgba: String? = null,
     val brand: String? = null,
     @SerialName("label_weight") val labelWeight: Int,
+    @SerialName("weight_used") val weightUsed: Double? = null,
     val subtype: String? = null,
     @SerialName("extra_colors") val extraColors: String? = null,
     @SerialName("effect_type") val effectType: String? = null,
@@ -390,6 +393,8 @@ data class SpoolCreateExtras(
     val slicerFilamentName: String? = null,
     val nozzleTempMin: Int? = null,
     val nozzleTempMax: Int? = null,
+    /** Filament already gone from a weighed-in spool; built-in inventory only. */
+    val weightUsed: Double? = null,
 )
 
 @Serializable

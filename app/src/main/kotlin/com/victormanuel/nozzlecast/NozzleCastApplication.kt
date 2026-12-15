@@ -17,6 +17,8 @@ import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.notifications.AlertSyncWorker
 import com.victormanuel.nozzlecast.notifications.NotificationHelper
 import com.victormanuel.nozzlecast.storage.CardLayoutPreferences
+import com.victormanuel.nozzlecast.storage.ScanModePreferences
+import com.victormanuel.nozzlecast.storage.WeightUnitPreferences
 import com.victormanuel.nozzlecast.storage.FileAlertPersistence
 import com.victormanuel.nozzlecast.storage.FileLookupCacheStorage
 import com.victormanuel.nozzlecast.storage.TinkEncryptedCredentialStore
@@ -48,6 +50,14 @@ open class NozzleCastApplication : Application() {
 
     val cardLayoutPreferences: CardLayoutPreferences by lazy {
         CardLayoutPreferences(applicationContext)
+    }
+
+    val weightUnitPreferences: WeightUnitPreferences by lazy {
+        WeightUnitPreferences(applicationContext)
+    }
+
+    val scanModePreferences: ScanModePreferences by lazy {
+        ScanModePreferences(applicationContext)
     }
 
     val lookupCacheStorage: FileLookupCacheStorage by lazy {

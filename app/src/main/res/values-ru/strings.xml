@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Название цвета</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Бренд</string>
-    <string name="edit_spool_net_weight_label">Масса нетто (г)</string>
+    <string name="edit_spool_net_weight_label">Вес по этикетке</string>
+    <string name="edit_spool_remaining_weight_label">Остаток</string>
+    <string name="edit_spool_measured_weight_label">Измеренный вес</string>
+    <string name="weight_unit_switch_cd">Переключить граммы и унции</string>
+    <string name="edit_spool_core_weight_label">Пустая катушка</string>
+    <string name="edit_spool_measured_weight_hint">Показание весов вместе с катушкой. Пустая катушка (%1$s) вычитается.</string>
+    <string name="edit_spool_measured_weight_result">Минус %1$s пустой катушки: осталось %2$s из %3$s.</string>
     <string name="edit_spool_min_temp_label">Мин. °C</string>
     <string name="edit_spool_max_temp_label">Макс. °C</string>
     <string name="edit_spool_cost_label">$/кг</string>
@@ -288,7 +294,7 @@
     <string name="color_picker_camera">Определить камерой</string>
     <string name="color_picker_camera_hint">Наведите круг на филамент и коснитесь изображения, чтобы зафиксировать.</string>
     <string name="scan_finish_effect">Отделка / Эффект</string>
-    <string name="scan_weight_label">Вес (г)</string>
+    <string name="scan_weight_label">Вес по этикетке</string>
     <string name="scan_quantity_label">Количество</string>
     <string name="scan_decrease_qty_cd">Уменьшить количество</string>
     <string name="scan_increase_qty_cd">Увеличить количество</string>

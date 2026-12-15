@@ -161,6 +161,7 @@ private fun NozzleCastAppShell(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     var openServerSheetOnSettings by remember { mutableStateOf(false) }
+    var focusSpoolIdOnInventory by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(pendingDeepLink) {
         when (pendingDeepLink) {
@@ -264,7 +265,8 @@ private fun NozzleCastAppShell(
                     ScanScreen(
                         state = appState,
                         appStore = app.appStore,
-                        onViewInventory = {
+                        onViewInventory = { spoolId ->
+                            focusSpoolIdOnInventory = spoolId
                             navController.navigate(Routes.INVENTORY) {
                                 popUpTo(Routes.MONITOR) { inclusive = false }
                                 launchSingleTop = true
@@ -277,6 +279,8 @@ private fun NozzleCastAppShell(
                     InventoryScreen(
                         state = appState,
                         appStore = app.appStore,
+                        focusSpoolId = focusSpoolIdOnInventory,
+                        onFocusSpoolHandled = { focusSpoolIdOnInventory = null },
                         onOpenScan = {
                             navController.navigate(Routes.SCAN) {
                                 popUpTo(Routes.MONITOR) { inclusive = false }

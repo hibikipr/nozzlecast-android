@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Färgnamn</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Märke</string>
-    <string name="edit_spool_net_weight_label">Nettovikt (g)</string>
+    <string name="edit_spool_net_weight_label">Etikettvikt</string>
+    <string name="edit_spool_remaining_weight_label">Kvar</string>
+    <string name="edit_spool_measured_weight_label">Uppmätt vikt</string>
+    <string name="weight_unit_switch_cd">Växla mellan gram och ounce</string>
+    <string name="edit_spool_core_weight_label">Tom spole</string>
+    <string name="edit_spool_measured_weight_hint">Vågens värde inklusive spole. Den tomma spolen (%1$s) dras av.</string>
+    <string name="edit_spool_measured_weight_result">Minus %1$s tom spole: %2$s av %3$s kvar.</string>
     <string name="edit_spool_min_temp_label">Min °C</string>
     <string name="edit_spool_max_temp_label">Max °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -288,7 +294,7 @@
     <string name="color_picker_camera">Identifiera med kameran</string>
     <string name="color_picker_camera_hint">Rikta cirkeln mot filamentet och tryck på bilden för att fånga.</string>
     <string name="scan_finish_effect">Ytfinish / Effekt</string>
-    <string name="scan_weight_label">Vikt (g)</string>
+    <string name="scan_weight_label">Etikettvikt</string>
     <string name="scan_quantity_label">Antal</string>
     <string name="scan_decrease_qty_cd">Minska antal</string>
     <string name="scan_increase_qty_cd">Öka antal</string>

@@ -144,6 +144,8 @@ fun InventoryScreen(
     appStore: AppStore,
     onOpenScan: () -> Unit,
     modifier: Modifier = Modifier,
+    focusSpoolId: String? = null,
+    onFocusSpoolHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -156,6 +158,19 @@ fun InventoryScreen(
     var pendingDelete by remember { mutableStateOf<Spool?>(null) }
     var archivedToastSpool by remember { mutableStateOf<Spool?>(null) }
     var isRefreshing by remember { mutableStateOf(false) }
+
+    // Arriving from a scan match: show the matched spool and open it.
+    LaunchedEffect(focusSpoolId) {
+        val id = focusSpoolId ?: return@LaunchedEffect
+        val spool = state.spools.firstOrNull { it.id == id }
+            ?: state.archivedSpools.firstOrNull { it.id == id }
+        if (spool != null) {
+            filter = if (spool.isArchived) InventoryFilter.ARCHIVED else InventoryFilter.ALL
+            search = ""
+            editingSpool = spool
+        }
+        onFocusSpoolHandled()
+    }
 
     LaunchedEffect(archivedToastSpool?.id) {
         val current = archivedToastSpool ?: return@LaunchedEffect

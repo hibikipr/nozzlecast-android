@@ -280,7 +280,15 @@
     <string name="edit_spool_color_name_label">Color Name</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Brand</string>
-    <string name="edit_spool_net_weight_label">Net Weight (g)</string>
+    <string name="edit_spool_net_weight_label">Label Weight</string>
+    <string name="edit_spool_remaining_weight_label">Remaining</string>
+    <string name="edit_spool_measured_weight_label">Measured Weight</string>
+    <string name="weight_unit_switch_cd">Switch between grams and ounces</string>
+    <string name="edit_spool_core_weight_label">Empty Spool</string>
+    <string name="edit_spool_measured_weight_hint">Scale reading, spool included. The %1$s empty spool is subtracted.</string>
+    <string name="edit_spool_measured_weight_result">Minus the %1$s empty spool: %2$s of %3$s left.</string>
+    <string name="weight_unit_g" translatable="false">g</string>
+    <string name="weight_unit_oz" translatable="false">oz</string>
     <string name="edit_spool_min_temp_label">Min °C</string>
     <string name="edit_spool_max_temp_label">Max °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -331,7 +339,7 @@
     <string name="color_picker_camera">Identify with Camera</string>
     <string name="color_picker_camera_hint">Point the circle at the filament, then tap the image to capture.</string>
     <string name="scan_finish_effect">Finish / Effect</string>
-    <string name="scan_weight_label">Weight (g)</string>
+    <string name="scan_weight_label">Label Weight</string>
     <string name="scan_quantity_label">Quantity</string>
     <string name="scan_decrease_qty_cd">Decrease quantity</string>
     <string name="scan_increase_qty_cd">Increase quantity</string>

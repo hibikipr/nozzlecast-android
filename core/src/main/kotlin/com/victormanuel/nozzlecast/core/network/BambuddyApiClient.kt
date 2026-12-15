@@ -464,6 +464,7 @@ class BambuddyApiClient(
             rgba = rgba,
             brand = brand,
             labelWeight = labelWeight,
+            weightUsed = if (spoolman) null else extras.weightUsed,
             subtype = extras.subtype,
             extraColors = extras.extraColors,
             effectType = extras.effectType,
