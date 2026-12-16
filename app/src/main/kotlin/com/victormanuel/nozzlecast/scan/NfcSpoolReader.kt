@@ -49,7 +49,9 @@ object NfcSpoolReader {
                 }
             } catch (e: TagLostException) {
                 if (attempt < READ_ATTEMPTS - 1) Thread.sleep(RETRY_DELAY_MS)
-            } catch (t: Throwable) {
+            } catch (e: InterruptedException) {
+                throw e
+            } catch (e: Exception) {
                 return NfcReadOutcome.GenericTag(
                     tagUid = uidHex,
                     note = context.getString(R.string.nfc_read_failed_uid_only),

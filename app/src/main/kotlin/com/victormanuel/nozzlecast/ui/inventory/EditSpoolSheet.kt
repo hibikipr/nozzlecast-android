@@ -45,6 +45,7 @@ import com.victormanuel.nozzlecast.core.model.SpoolUsageRecord
 import com.victormanuel.nozzlecast.core.network.InventoryBackend
 import com.victormanuel.nozzlecast.core.network.SpoolCreateExtras
 import com.victormanuel.nozzlecast.core.store.AppStore
+import com.victormanuel.nozzlecast.ui.components.ColorHexField
 import com.victormanuel.nozzlecast.ui.components.DEFAULT_CORE_WEIGHT_GRAMS
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
 import com.victormanuel.nozzlecast.ui.components.MeasuredWeightField
@@ -193,14 +194,13 @@ fun EditSpoolSheet(
                     onValueChange = { colorName = it },
                     label = { Text(stringResource(R.string.edit_spool_color_name_label)) },
                     singleLine = true,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1.3f),
                 )
-                OutlinedTextField(
+                ColorHexField(
                     value = colorHex,
                     onValueChange = { colorHex = it },
-                    label = { Text(stringResource(R.string.edit_spool_hex_label)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(0.7f),
+                    label = stringResource(R.string.edit_spool_hex_label),
+                    modifier = Modifier.weight(1f),
                 )
             }
 
