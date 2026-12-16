@@ -252,6 +252,19 @@ class BambuddyApiClient(
         return response.colors
     }
 
+    /**
+     * Catalog name for a colour within a material ("PLA Matte" black is "Charcoal", "PLA Basic"
+     * black is "Black"), or null when the catalog has no entry.
+     */
+    suspend fun colorNameByMaterial(hex: String, material: String?): String? {
+        val query = buildList {
+            add("hex" to hex)
+            material?.takeIf { it.isNotBlank() }?.let { add("material" to it) }
+        }
+        val response: ColorNameResponse = get("/api/v1/inventory/colors/by-material", query)
+        return response.colorName?.takeIf { it.isNotBlank() }
+    }
+
     suspend fun notificationProviders(): List<BambuddyNotificationProviderDto> =
         get("/api/v1/notifications/")
 
@@ -451,6 +464,7 @@ class BambuddyApiClient(
             rgba = rgba,
             brand = brand,
             labelWeight = labelWeight,
+            weightUsed = if (spoolman) null else extras.weightUsed,
             subtype = extras.subtype,
             extraColors = extras.extraColors,
             effectType = extras.effectType,

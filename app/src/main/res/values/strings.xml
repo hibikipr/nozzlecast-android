@@ -280,7 +280,15 @@
     <string name="edit_spool_color_name_label">Color Name</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Brand</string>
-    <string name="edit_spool_net_weight_label">Net Weight (g)</string>
+    <string name="edit_spool_net_weight_label">Label Weight</string>
+    <string name="edit_spool_remaining_weight_label">Remaining</string>
+    <string name="edit_spool_measured_weight_label">Measured Weight</string>
+    <string name="weight_unit_switch_cd">Switch between grams and ounces</string>
+    <string name="edit_spool_core_weight_label">Empty Spool</string>
+    <string name="edit_spool_measured_weight_hint">Scale reading, spool included. The %1$s empty spool is subtracted.</string>
+    <string name="edit_spool_measured_weight_result">Minus the %1$s empty spool: %2$s of %3$s left.</string>
+    <string name="weight_unit_g" translatable="false">g</string>
+    <string name="weight_unit_oz" translatable="false">oz</string>
     <string name="edit_spool_min_temp_label">Min °C</string>
     <string name="edit_spool_max_temp_label">Max °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -327,8 +335,11 @@
     <string name="scan_also_matches">Also matches: %1$s</string>
     <string name="scan_subtype_label">Subtype</string>
     <string name="scan_color_hex_label">Color #Hex</string>
+    <string name="color_picker_title">Choose Color</string>
+    <string name="color_picker_camera">Identify with Camera</string>
+    <string name="color_picker_camera_hint">Point the circle at the filament, then tap the image to capture.</string>
     <string name="scan_finish_effect">Finish / Effect</string>
-    <string name="scan_weight_label">Weight (g)</string>
+    <string name="scan_weight_label">Label Weight</string>
     <string name="scan_quantity_label">Quantity</string>
     <string name="scan_decrease_qty_cd">Decrease quantity</string>
     <string name="scan_increase_qty_cd">Increase quantity</string>
@@ -346,6 +357,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s linked to %2$s.</string>
     <string name="scan_view_inventory">View Inventory</string>
     <string name="scan_scan_another">Scan Another</string>
+    <string name="scan_existing_title">Already in Inventory</string>
+    <string name="scan_existing_subtitle">Tag %1$s is already linked to this spool.</string>
+    <string name="scan_existing_add_new">Add as New Spool Anyway</string>
     <string name="scan_barcode_or_sku">Barcode or SKU</string>
     <string name="scan_look_up">Look Up</string>
     <string name="scan_parse_label_title">Parse Label or Product Title</string>
@@ -361,6 +375,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic is unavailable for this tag or device; linking UID only.</string>
     <string name="nfc_not_bambu_tag">Tag is not a formatted Bambu spool tag; captured UID only.</string>
     <string name="nfc_read_failed_uid_only">Couldn\'t read tag blocks; captured UID only.</string>
+    <string name="nfc_tag_lost">Lost contact with the tag. Hold the phone still against the spool and scan again.</string>
 
     <!-- Notifications screen -->
     <string name="notifications_title">Notifications</string>

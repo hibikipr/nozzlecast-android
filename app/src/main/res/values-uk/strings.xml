@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Назва кольору</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Бренд</string>
-    <string name="edit_spool_net_weight_label">Вага нетто (г)</string>
+    <string name="edit_spool_net_weight_label">Вага за етикеткою</string>
+    <string name="edit_spool_remaining_weight_label">Залишок</string>
+    <string name="edit_spool_measured_weight_label">Виміряна вага</string>
+    <string name="weight_unit_switch_cd">Перемкнути грами й унції</string>
+    <string name="edit_spool_core_weight_label">Порожня котушка</string>
+    <string name="edit_spool_measured_weight_hint">Показник ваг разом із котушкою. Порожня котушка (%1$s) віднімається.</string>
+    <string name="edit_spool_measured_weight_result">Мінус %1$s порожньої котушки: залишилось %2$s із %3$s.</string>
     <string name="edit_spool_min_temp_label">Мін. °C</string>
     <string name="edit_spool_max_temp_label">Макс. °C</string>
     <string name="edit_spool_cost_label">$/кг</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">Також відповідає: %1$s</string>
     <string name="scan_subtype_label">Підтип</string>
     <string name="scan_color_hex_label">Колір #Hex</string>
+    <string name="color_picker_title">Вибрати колір</string>
+    <string name="color_picker_camera">Визначити камерою</string>
+    <string name="color_picker_camera_hint">Наведіть коло на філамент і торкніться зображення, щоб зафіксувати.</string>
     <string name="scan_finish_effect">Оздоблення / Ефект</string>
-    <string name="scan_weight_label">Вага (г)</string>
+    <string name="scan_weight_label">Вага за етикеткою</string>
     <string name="scan_quantity_label">Кількість</string>
     <string name="scan_decrease_qty_cd">Зменшити кількість</string>
     <string name="scan_increase_qty_cd">Збільшити кількість</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">Мітку %1$s прив\'язано до %2$s.</string>
     <string name="scan_view_inventory">Переглянути склад</string>
     <string name="scan_scan_another">Сканувати ще</string>
+    <string name="scan_existing_title">Уже в інвентарі</string>
+    <string name="scan_existing_subtitle">Мітку %1$s уже прив\'язано до цієї котушки.</string>
+    <string name="scan_existing_add_new">Усе одно додати як нову котушку</string>
     <string name="scan_barcode_or_sku">Штрихкод або SKU</string>
     <string name="scan_look_up">Знайти</string>
     <string name="scan_parse_label_title">Розібрати етикетку або назву</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic недоступний для цієї мітки чи пристрою; буде прив\'язано лише UID.</string>
     <string name="nfc_not_bambu_tag">Мітка не є відформатованою міткою Bambu; зчитано лише UID.</string>
     <string name="nfc_read_failed_uid_only">Не вдалося прочитати блоки мітки; зчитано лише UID.</string>
+    <string name="nfc_tag_lost">Зв\'язок із міткою втрачено. Тримайте телефон нерухомо біля котушки та відскануйте ще раз.</string>
     <string name="notifications_title">Сповіщення</string>
     <string name="notifications_clear">Очистити</string>
     <string name="notifications_muted_count">Заглушені сповіщення (%1$d)</string>

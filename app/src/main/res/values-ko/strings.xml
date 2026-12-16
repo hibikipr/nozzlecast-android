@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">색상 이름</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">브랜드</string>
-    <string name="edit_spool_net_weight_label">순중량 (g)</string>
+    <string name="edit_spool_net_weight_label">라벨 중량</string>
+    <string name="edit_spool_remaining_weight_label">남은 양</string>
+    <string name="edit_spool_measured_weight_label">측정 무게</string>
+    <string name="weight_unit_switch_cd">그램과 온스 전환</string>
+    <string name="edit_spool_core_weight_label">빈 스풀</string>
+    <string name="edit_spool_measured_weight_hint">스풀을 포함한 저울 값입니다. 빈 스풀(%1$s)을 뺍니다.</string>
+    <string name="edit_spool_measured_weight_result">빈 스풀 %1$s 제외: %3$s 중 %2$s 남음</string>
     <string name="edit_spool_min_temp_label">최소 °C</string>
     <string name="edit_spool_max_temp_label">최대 °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">다른 일치 항목: %1$s</string>
     <string name="scan_subtype_label">하위 유형</string>
     <string name="scan_color_hex_label">색상 #Hex</string>
+    <string name="color_picker_title">색상 선택</string>
+    <string name="color_picker_camera">카메라로 식별</string>
+    <string name="color_picker_camera_hint">원을 필라멘트에 맞춘 다음 이미지를 탭하여 캡처하세요.</string>
     <string name="scan_finish_effect">마감 / 효과</string>
-    <string name="scan_weight_label">무게 (g)</string>
+    <string name="scan_weight_label">라벨 중량</string>
     <string name="scan_quantity_label">수량</string>
     <string name="scan_decrease_qty_cd">수량 줄이기</string>
     <string name="scan_increase_qty_cd">수량 늘리기</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">태그 %1$s이(가) %2$s에 연결되었습니다.</string>
     <string name="scan_view_inventory">인벤토리 보기</string>
     <string name="scan_scan_another">다른 스풀 스캔</string>
+    <string name="scan_existing_title">이미 재고에 있음</string>
+    <string name="scan_existing_subtitle">태그 %1$s은(는) 이미 이 스풀에 연결되어 있습니다.</string>
+    <string name="scan_existing_add_new">새 스풀로 추가</string>
     <string name="scan_barcode_or_sku">바코드 또는 SKU</string>
     <string name="scan_look_up">검색</string>
     <string name="scan_parse_label_title">라벨 또는 제품명 분석</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">이 태그 또는 기기에서는 MIFARE Classic을 사용할 수 없어 UID만 연결합니다.</string>
     <string name="nfc_not_bambu_tag">포맷된 Bambu 스풀 태그가 아니므로 UID만 가져왔습니다.</string>
     <string name="nfc_read_failed_uid_only">태그 블록을 읽을 수 없어 UID만 가져왔습니다.</string>
+    <string name="nfc_tag_lost">태그와의 연결이 끊어졌습니다. 휴대전화를 스풀에 대고 움직이지 않은 채 다시 스캔하세요.</string>
     <string name="notifications_title">알림</string>
     <string name="notifications_clear">지우기</string>
     <string name="notifications_muted_count">무음 처리된 알림 (%1$d)</string>

@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">颜色名称</string>
     <string name="edit_spool_hex_label">色值</string>
     <string name="edit_spool_brand_label">品牌</string>
-    <string name="edit_spool_net_weight_label">净重 (g)</string>
+    <string name="edit_spool_net_weight_label">标称重量</string>
+    <string name="edit_spool_remaining_weight_label">剩余</string>
+    <string name="edit_spool_measured_weight_label">实测重量</string>
+    <string name="weight_unit_switch_cd">在克和盎司之间切换</string>
+    <string name="edit_spool_core_weight_label">空料盘</string>
+    <string name="edit_spool_measured_weight_hint">含料盘的秤重读数。将减去空料盘（%1$s）。</string>
+    <string name="edit_spool_measured_weight_result">减去空料盘 %1$s：剩余 %2$s / %3$s</string>
     <string name="edit_spool_min_temp_label">最低 °C</string>
     <string name="edit_spool_max_temp_label">最高 °C</string>
     <string name="edit_spool_cost_label">价格/kg</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">也匹配：%1$s</string>
     <string name="scan_subtype_label">子类型</string>
     <string name="scan_color_hex_label">颜色 #Hex</string>
+    <string name="color_picker_title">选择颜色</string>
+    <string name="color_picker_camera">用相机识别</string>
+    <string name="color_picker_camera_hint">将圆圈对准耗材，然后轻点画面进行取色。</string>
     <string name="scan_finish_effect">表面质感 / 效果</string>
-    <string name="scan_weight_label">重量 (g)</string>
+    <string name="scan_weight_label">标称重量</string>
     <string name="scan_quantity_label">数量</string>
     <string name="scan_decrease_qty_cd">减少数量</string>
     <string name="scan_increase_qty_cd">增加数量</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">标签 %1$s 已关联到 %2$s。</string>
     <string name="scan_view_inventory">查看库存</string>
     <string name="scan_scan_another">继续扫描</string>
+    <string name="scan_existing_title">已在库存中</string>
+    <string name="scan_existing_subtitle">标签 %1$s 已关联到此料盘。</string>
+    <string name="scan_existing_add_new">仍作为新料盘添加</string>
     <string name="scan_barcode_or_sku">条码或 SKU</string>
     <string name="scan_look_up">查询</string>
     <string name="scan_parse_label_title">解析标签或产品名称</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">此标签或设备不支持 MIFARE Classic；仅关联 UID。</string>
     <string name="nfc_not_bambu_tag">此标签不是已格式化的 Bambu 料盘标签；仅获取了 UID。</string>
     <string name="nfc_read_failed_uid_only">无法读取标签数据块；仅获取了 UID。</string>
+    <string name="nfc_tag_lost">与标签的连接已断开。请将手机稳定贴近料盘后重新扫描。</string>
     <string name="notifications_title">通知</string>
     <string name="notifications_clear">清除</string>
     <string name="notifications_muted_count">已静音通知 (%1$d)</string>

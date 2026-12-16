@@ -402,7 +402,10 @@ object BambuddyMapper {
                 )
             },
             lastUsedAt = dto.lastUsed?.let(::parseBambuddyTimestamp),
-            hasTag = !dto.tagUid.isNullOrEmpty() || !dto.trayUuid.isNullOrEmpty(),
+            tagUid = dto.tagUid?.takeIf { it.isNotEmpty() },
+            trayUuid = dto.trayUuid?.takeIf { it.isNotEmpty() },
+            usedWeightGrams = dto.weightUsed,
+            coreWeightGrams = dto.coreWeight?.takeIf { backend == InventoryBackend.BUILT_IN && it >= 0 },
         )
     }
 

@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Kleurnaam</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Merk</string>
-    <string name="edit_spool_net_weight_label">Nettogewicht (g)</string>
+    <string name="edit_spool_net_weight_label">Etiketgewicht</string>
+    <string name="edit_spool_remaining_weight_label">Resterend</string>
+    <string name="edit_spool_measured_weight_label">Gemeten gewicht</string>
+    <string name="weight_unit_switch_cd">Wisselen tussen gram en ounce</string>
+    <string name="edit_spool_core_weight_label">Lege spoel</string>
+    <string name="edit_spool_measured_weight_hint">Weegschaalwaarde inclusief spoel. De lege spoel (%1$s) wordt afgetrokken.</string>
+    <string name="edit_spool_measured_weight_result">Min %1$s lege spoel: %2$s van %3$s over.</string>
     <string name="edit_spool_min_temp_label">Min °C</string>
     <string name="edit_spool_max_temp_label">Max °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">Komt ook overeen: %1$s</string>
     <string name="scan_subtype_label">Subtype</string>
     <string name="scan_color_hex_label">Kleur #Hex</string>
+    <string name="color_picker_title">Kleur kiezen</string>
+    <string name="color_picker_camera">Herkennen met camera</string>
+    <string name="color_picker_camera_hint">Richt de cirkel op het filament en tik op het beeld om vast te leggen.</string>
     <string name="scan_finish_effect">Afwerking / Effect</string>
-    <string name="scan_weight_label">Gewicht (g)</string>
+    <string name="scan_weight_label">Etiketgewicht</string>
     <string name="scan_quantity_label">Aantal</string>
     <string name="scan_decrease_qty_cd">Aantal verlagen</string>
     <string name="scan_increase_qty_cd">Aantal verhogen</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s gekoppeld aan %2$s.</string>
     <string name="scan_view_inventory">Voorraad bekijken</string>
     <string name="scan_scan_another">Nog een scannen</string>
+    <string name="scan_existing_title">Al in voorraad</string>
+    <string name="scan_existing_subtitle">Tag %1$s is al gekoppeld aan deze spoel.</string>
+    <string name="scan_existing_add_new">Toch als nieuwe spoel toevoegen</string>
     <string name="scan_barcode_or_sku">Streepjescode of SKU</string>
     <string name="scan_look_up">Opzoeken</string>
     <string name="scan_parse_label_title">Label of producttitel parseren</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic is niet beschikbaar voor deze tag of dit apparaat; alleen UID wordt gekoppeld.</string>
     <string name="nfc_not_bambu_tag">Tag is geen geformatteerde Bambu-spoeltag; alleen UID vastgelegd.</string>
     <string name="nfc_read_failed_uid_only">Kan tagblokken niet lezen; alleen UID vastgelegd.</string>
+    <string name="nfc_tag_lost">Contact met de tag verloren. Houd de telefoon stil tegen de spoel en scan opnieuw.</string>
     <string name="notifications_title">Meldingen</string>
     <string name="notifications_clear">Wissen</string>
     <string name="notifications_muted_count">Gedempte meldingen (%1$d)</string>

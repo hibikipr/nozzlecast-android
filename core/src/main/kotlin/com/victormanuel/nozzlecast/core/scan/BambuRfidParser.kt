@@ -56,7 +56,8 @@ data class BambuRfidTagData(
             tagUid = tagUid,
             trayUuid = trayUuid,
             slicerFilament = materialId.takeIf { it.isNotEmpty() },
-            slicerFilamentName = detailed.takeIf { it.isNotEmpty() },
+            // Bambuddy names Bambu presets "Bambu PLA Metal"; the tag only says "PLA Metal".
+            slicerFilamentName = detailed.takeIf { it.isNotEmpty() }?.let { "Bambu $it" },
         )
     }
 }

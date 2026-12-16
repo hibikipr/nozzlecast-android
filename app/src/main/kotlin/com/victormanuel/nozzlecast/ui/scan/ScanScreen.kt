@@ -78,7 +78,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.annotation.StringRes
 import com.victormanuel.nozzlecast.NozzleCastApplication
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.victormanuel.nozzlecast.R
+import com.victormanuel.nozzlecast.core.model.MeasuredWeight
+import com.victormanuel.nozzlecast.core.network.InventoryBackend
+import com.victormanuel.nozzlecast.ui.components.DEFAULT_CORE_WEIGHT_GRAMS
+import com.victormanuel.nozzlecast.ui.components.MeasuredWeightField
+import com.victormanuel.nozzlecast.ui.components.WeightTextField
+import com.victormanuel.nozzlecast.ui.components.currentWeightUnit
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.network.TagLinkOrigin
 import com.victormanuel.nozzlecast.core.scan.BambuRfidParser
@@ -86,11 +93,13 @@ import com.victormanuel.nozzlecast.core.scan.BambuddyMaterials
 import com.victormanuel.nozzlecast.core.scan.FilamentLabelReader
 import com.victormanuel.nozzlecast.core.scan.ScannedResult
 import com.victormanuel.nozzlecast.core.scan.SpoolEffectOptions
+import com.victormanuel.nozzlecast.core.scan.SpoolTagMatcher
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.scan.LabelImageAnalyzer
 import com.victormanuel.nozzlecast.scan.NfcReadOutcome
 import com.victormanuel.nozzlecast.scan.NfcSpoolReader
+import com.victormanuel.nozzlecast.ui.components.ColorHexField
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
 import com.victormanuel.nozzlecast.ui.components.GlassCard
 import com.victormanuel.nozzlecast.ui.theme.NCColor
@@ -98,6 +107,7 @@ import com.victormanuel.nozzlecast.ui.theme.localizedSpoolEffectLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 private enum class ScanMode(@StringRes val labelRes: Int) {
     BARCODE(R.string.scan_mode_barcode),
@@ -109,6 +119,7 @@ private enum class ScanMode(@StringRes val labelRes: Int) {
 private enum class ScanStep {
     CAPTURE,
     LOADING,
+    EXISTING,
     REVIEW,
     DONE,
 }
@@ -118,7 +129,7 @@ private enum class ScanStep {
 fun ScanScreen(
     state: AppState,
     appStore: AppStore,
-    onViewInventory: () -> Unit,
+    onViewInventory: (spoolId: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -126,9 +137,18 @@ fun ScanScreen(
     val app = remember(context) { context.applicationContext as NozzleCastApplication }
     val scope = rememberCoroutineScope()
 
-    var mode by remember { mutableStateOf(ScanMode.BARCODE) }
-    var step by remember { mutableStateOf(ScanStep.CAPTURE) }
-    var sourceLabel by remember { mutableStateOf<String?>(null) }
+    // Reopen on whichever add type the user picked last. Manual has no capture step, so it
+    // starts straight on the (default-filled) review form.
+    val initialMode = remember {
+        ScanMode.entries.firstOrNull { it.name == app.scanModePreferences.lastMode } ?: ScanMode.BARCODE
+    }
+    var mode by remember { mutableStateOf(initialMode) }
+    var step by remember {
+        mutableStateOf(if (initialMode == ScanMode.MANUAL) ScanStep.REVIEW else ScanStep.CAPTURE)
+    }
+    var sourceLabel by remember {
+        mutableStateOf(if (initialMode == ScanMode.MANUAL) "manual" else null)
+    }
 
     // Form / review state
     var material by remember { mutableStateOf("PLA") }
@@ -138,7 +158,14 @@ fun ScanScreen(
     var colorHex by remember { mutableStateOf("#808080") }
     var effectType by remember { mutableStateOf<String?>(null) }
     var extraColorHexes by remember { mutableStateOf<List<String>>(emptyList()) }
-    var weightText by remember { mutableStateOf("1000") }
+    // Weight fields hold text in the unit the user picked (g or oz).
+    val weightUnit = currentWeightUnit()
+    var weightText by remember { mutableStateOf(weightUnit.formatInput(1000.0)) }
+    var measuredText by remember { mutableStateOf("") }
+    var remainingText by remember { mutableStateOf("") }
+    var coreWeightText by remember { mutableStateOf(weightUnit.formatInput(DEFAULT_CORE_WEIGHT_GRAMS.toDouble())) }
+    val appState by appStore.state.collectAsStateWithLifecycle()
+    val tracksCoreWeight = appState.inventoryBackend == InventoryBackend.BUILT_IN
     var minTempText by remember { mutableStateOf("") }
     var maxTempText by remember { mutableStateOf("") }
     var matchedCode by remember { mutableStateOf<String?>(null) }
@@ -159,6 +186,7 @@ fun ScanScreen(
     var isSaving by remember { mutableStateOf(false) }
     var addedCount by remember { mutableIntStateOf(0) }
     var linkedExistingSpoolName by remember { mutableStateOf<String?>(null) }
+    var existingSpool by remember { mutableStateOf<Spool?>(null) }
 
     fun applyScannedResult(result: ScannedResult, src: String?) {
         material = result.material.ifBlank { "PLA" }
@@ -168,7 +196,10 @@ fun ScanScreen(
         colorHex = result.colorHex
         effectType = result.effectType
         extraColorHexes = result.extraColorHexes
-        weightText = result.netWeightGrams.toString()
+        weightText = weightUnit.formatInput(result.netWeightGrams.toDouble())
+        measuredText = ""
+        remainingText = ""
+        coreWeightText = weightUnit.formatInput((result.coreWeight ?: DEFAULT_CORE_WEIGHT_GRAMS).toDouble())
         minTempText = result.nozzleTempMin?.toString().orEmpty()
         maxTempText = result.nozzleTempMax?.toString().orEmpty()
         matchedCode = result.matchedCode ?: result.barcode
@@ -187,6 +218,7 @@ fun ScanScreen(
         noticeMessage = null
         nfcStatusNote = null
         linkedExistingSpoolName = null
+        existingSpool = null
         addedCount = 0
         if (targetMode == ScanMode.MANUAL) {
             applyScannedResult(
@@ -250,30 +282,56 @@ fun ScanScreen(
         }
     }
 
+    // A tag that is already linked to a spool shows that spool instead of the add form, so a
+    // second scan doesn't create a duplicate. Reads the store directly: the reader callback
+    // outlives the composition that captured `state`.
+    fun showNfcResult(result: ScannedResult, src: String) {
+        applyScannedResult(result, src)
+        val match = SpoolTagMatcher.find(
+            appStore.state.value.let { it.spools + it.archivedSpools },
+            result.tagUid, result.trayUuid)
+        existingSpool = match
+        step = if (match != null) ScanStep.EXISTING else ScanStep.REVIEW
+    }
+
     val nfcAdapter = remember(context) { NfcAdapter.getDefaultAdapter(context) }
 
-    DisposableEffect(activity, nfcAdapter, mode, step) {
-        if (activity != null && nfcAdapter != null && nfcAdapter.isEnabled && mode == ScanMode.NFC && step == ScanStep.CAPTURE) {
+    // Reader mode has to stay on while a tag is being read (LOADING): turning it off restarts the
+    // NFC polling loop and drops the tag mid-read. Keying on this flag rather than on `step` keeps
+    // the CAPTURE -> LOADING transition from disposing the effect.
+    val nfcReaderActive = mode == ScanMode.NFC && (step == ScanStep.CAPTURE || step == ScanStep.LOADING)
+    DisposableEffect(activity, nfcAdapter, nfcReaderActive) {
+        if (activity != null && nfcAdapter != null && nfcAdapter.isEnabled && nfcReaderActive) {
             val flags = NfcAdapter.FLAG_READER_NFC_A or
                 NfcAdapter.FLAG_READER_NFC_B or
                 NfcAdapter.FLAG_READER_NFC_F or
-                NfcAdapter.FLAG_READER_NFC_V
+                NfcAdapter.FLAG_READER_NFC_V or
+                // The system NDEF probe authenticates with default keys, which Bambu tags reject;
+                // skipping it leaves the tag connected for our own read.
+                NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
             nfcAdapter.enableReaderMode(
                 activity,
                 { tag ->
                     scope.launch {
+                        // A tag rediscovered while one is already being read is ignored.
+                        if (step != ScanStep.CAPTURE) return@launch
                         step = ScanStep.LOADING
                         val outcome = withContext(Dispatchers.IO) { NfcSpoolReader.readTag(context, tag) }
                         when (outcome) {
                             is NfcReadOutcome.BambuTag -> {
                                 nfcStatusNote = null
-                                applyScannedResult(outcome.data.toScannedResult(), src = "bambu-nfc")
-                                step = ScanStep.REVIEW
+                                // The tag has the colour value but no name; ask the server's catalog.
+                                val scanned = outcome.data.toScannedResult()
+                                val catalogName = appStore.catalogColorName(
+                                    colorHex = scanned.colorHex,
+                                    material = outcome.data.detailedFilamentType.trim().ifEmpty { scanned.material },
+                                )
+                                showNfcResult(scanned.copy(colorName = catalogName ?: scanned.colorName), src = "bambu-nfc")
                             }
 
                             is NfcReadOutcome.GenericTag -> {
                                 nfcStatusNote = outcome.note
-                                applyScannedResult(
+                                showNfcResult(
                                     ScannedResult(
                                         material = "PLA",
                                         colorName = "",
@@ -284,7 +342,6 @@ fun ScanScreen(
                                     ),
                                     src = "nfc-uid",
                                 )
-                                step = ScanStep.REVIEW
                             }
 
                             is NfcReadOutcome.Error -> {
@@ -322,7 +379,7 @@ fun ScanScreen(
                     )
                 },
                 actions = {
-                    if (step == ScanStep.REVIEW) {
+                    if (step == ScanStep.REVIEW || step == ScanStep.EXISTING) {
                         IconButton(onClick = { resetToCapture(if (mode == ScanMode.MANUAL) ScanMode.BARCODE else mode) }) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.scan_reset_cd), tint = NCColor.TextPrimary)
                         }
@@ -343,7 +400,10 @@ fun ScanScreen(
                     ScanMode.entries.forEachIndexed { index, entry ->
                         SegmentedButton(
                             selected = mode == entry,
-                            onClick = { resetToCapture(entry) },
+                            onClick = {
+                                app.scanModePreferences.setLastMode(entry.name)
+                                resetToCapture(entry)
+                            },
                             shape = SegmentedButtonDefaults.itemShape(
                                 index = index,
                                 count = ScanMode.entries.size,
@@ -643,11 +703,10 @@ fun ScanScreen(
                                 singleLine = true,
                                 modifier = Modifier.weight(1.3f),
                             )
-                            OutlinedTextField(
+                            ColorHexField(
                                 value = colorHex,
                                 onValueChange = { colorHex = it },
-                                label = { Text(stringResource(R.string.scan_color_hex_label)) },
-                                singleLine = true,
+                                label = stringResource(R.string.scan_color_hex_label),
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -678,13 +737,11 @@ fun ScanScreen(
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(
-                                value = weightText,
-                                onValueChange = { weightText = it },
-                                label = { Text(stringResource(R.string.scan_weight_label)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(1f),
+                            WeightTextField(
+                                text = weightText,
+                                onTextChange = { weightText = it },
+                                label = stringResource(R.string.scan_weight_label),
+                                modifier = Modifier.weight(1.2f),
                             )
                             OutlinedTextField(
                                 value = minTempText,
@@ -701,6 +758,22 @@ fun ScanScreen(
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.75f),
+                            )
+                        }
+
+                        val netGrams = weightUnit.parseToGrams(weightText)?.roundToInt()?.coerceAtLeast(1) ?: 1000
+                        val coreGrams = weightUnit.parseToGrams(coreWeightText)?.roundToInt() ?: DEFAULT_CORE_WEIGHT_GRAMS
+                        val remainingGrams = weightUnit.parseToGrams(remainingText)
+                        if (tracksCoreWeight) {
+                            MeasuredWeightField(
+                                remainingText = remainingText,
+                                onRemainingTextChange = { remainingText = it },
+                                measuredText = measuredText,
+                                onMeasuredTextChange = { measuredText = it },
+                                coreWeightGrams = coreGrams,
+                                labelWeightGrams = netGrams,
+                                coreWeightText = coreWeightText,
+                                onCoreWeightTextChange = { coreWeightText = it },
                             )
                         }
 
@@ -736,7 +809,6 @@ fun ScanScreen(
                             onClick = {
                                 scope.launch {
                                     isSaving = true
-                                    val netGrams = weightText.toIntOrNull()?.coerceAtLeast(1) ?: 1000
                                     val scanned = ScannedResult(
                                         material = BambuddyMaterials.canonical(material.ifBlank { "PLA" }),
                                         colorName = colorName.trim().ifBlank { material.trim().ifBlank { "PLA" } },
@@ -762,7 +834,16 @@ fun ScanScreen(
                                             colorHex = scanned.colorHex,
                                             brand = scanned.brand,
                                             netWeightGrams = scanned.netWeightGrams,
-                                            extras = scanned.createExtras,
+                                            extras = if (tracksCoreWeight) {
+                                                scanned.createExtras.copy(
+                                                    coreWeight = coreGrams,
+                                                    weightUsed = remainingGrams?.let {
+                                                        MeasuredWeight.usedFromRemaining(it, netGrams)
+                                                    },
+                                                )
+                                            } else {
+                                                scanned.createExtras
+                                            },
                                         )
                                         if (created != null) {
                                             createdCount += 1
@@ -785,7 +866,8 @@ fun ScanScreen(
                                     }
                                 }
                             },
-                            enabled = material.isNotBlank() && !isSaving,
+                            enabled = material.isNotBlank() && !isSaving &&
+                                (!tracksCoreWeight || remainingText.isBlank() || remainingGrams != null),
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = NCColor.Accent,
@@ -813,6 +895,91 @@ fun ScanScreen(
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
+                    }
+                }
+
+                ScanStep.EXISTING -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        GlassCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.scan_existing_title),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = NCColor.TextPrimary,
+                                )
+                                Text(
+                                    text = stringResource(R.string.scan_existing_subtitle, tagUid.orEmpty()),
+                                    color = NCColor.TextSecondary,
+                                    fontSize = 13.5.sp,
+                                )
+                                existingSpool?.let { spool ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        FilamentSwatch(
+                                            colorHex = spool.colorHex,
+                                            colorAlpha = spool.colorAlpha,
+                                            extraColorHexes = spool.extraColorHexes,
+                                            size = 38.dp,
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "${spool.brand} · ${spool.materialWithSubtype}",
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = NCColor.TextPrimary,
+                                            )
+                                            val detailParts = buildList {
+                                                add(spool.colorName)
+                                                add("${spool.remainingPercent}%")
+                                                if (spool.isArchived) add(stringResource(R.string.spool_location_archived))
+                                            }
+                                            Text(
+                                                text = detailParts.joinToString(" · "),
+                                                fontSize = 12.sp,
+                                                color = NCColor.TextSecondary,
+                                            )
+                                        }
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Button(
+                                    onClick = {
+                                        // Capture before the reset clears the match.
+                                        val matchedSpoolId = existingSpool?.id
+                                        resetToCapture(ScanMode.BARCODE)
+                                        onViewInventory(matchedSpoolId)
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = NCColor.Accent,
+                                        contentColor = NCColor.OnAccent,
+                                    ),
+                                ) {
+                                    Text(stringResource(R.string.scan_view_inventory), fontWeight = FontWeight.SemiBold)
+                                }
+                                OutlinedButton(
+                                    onClick = { resetToCapture(ScanMode.NFC) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(stringResource(R.string.scan_scan_another))
+                                }
+                                TextButton(onClick = { step = ScanStep.REVIEW }) {
+                                    Text(stringResource(R.string.scan_existing_add_new), color = NCColor.AccentLight)
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -859,7 +1026,7 @@ fun ScanScreen(
                                 Button(
                                     onClick = {
                                         resetToCapture(ScanMode.BARCODE)
-                                        onViewInventory()
+                                        onViewInventory(null)
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = ButtonDefaults.buttonColors(

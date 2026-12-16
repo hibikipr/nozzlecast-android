@@ -36,16 +36,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.FilamentMaterial
+import com.victormanuel.nozzlecast.core.model.MeasuredWeight
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.model.SpoolUsageRecord
+import com.victormanuel.nozzlecast.core.network.InventoryBackend
 import com.victormanuel.nozzlecast.core.network.SpoolCreateExtras
 import com.victormanuel.nozzlecast.core.store.AppStore
+import com.victormanuel.nozzlecast.ui.components.ColorHexField
+import com.victormanuel.nozzlecast.ui.components.DEFAULT_CORE_WEIGHT_GRAMS
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
+import com.victormanuel.nozzlecast.ui.components.MeasuredWeightField
+import com.victormanuel.nozzlecast.ui.components.WeightTextField
+import com.victormanuel.nozzlecast.ui.components.currentWeightUnit
 import com.victormanuel.nozzlecast.ui.components.SectionEyebrow
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -63,12 +72,47 @@ fun EditSpoolSheet(
     var colorName by remember { mutableStateOf(existingSpool?.colorName.orEmpty()) }
     var colorHex by remember { mutableStateOf(existingSpool?.colorHex ?: "#4F7FE0") }
     var brand by remember { mutableStateOf(existingSpool?.brand?.takeUnless { it == "Unknown" }.orEmpty()) }
-    var netWeightText by remember { mutableStateOf((existingSpool?.netWeightGrams ?: 1000).toString()) }
+    // Weight fields hold text in the unit the user picked (g or oz); grams are derived below.
+    val weightUnit = currentWeightUnit()
+    var netWeightText by remember {
+        mutableStateOf(weightUnit.formatInput((existingSpool?.netWeightGrams ?: 1000).toDouble()))
+    }
     var tempMinText by remember { mutableStateOf(existingSpool?.nozzleTempMin?.toString().orEmpty()) }
     var tempMaxText by remember { mutableStateOf(existingSpool?.nozzleTempMax?.toString().orEmpty()) }
     var costText by remember { mutableStateOf(existingSpool?.costPerKg?.toString().orEmpty()) }
     var note by remember { mutableStateOf(existingSpool?.note.orEmpty()) }
     var isSaving by remember { mutableStateOf(false) }
+
+    // Weigh-in: needs the empty spool weight, which only Bambuddy's built-in inventory tracks.
+    // Existing spools use the server's value; new ones let the user set it.
+    val appState by appStore.state.collectAsStateWithLifecycle()
+    var coreWeightText by remember { mutableStateOf(weightUnit.formatInput(DEFAULT_CORE_WEIGHT_GRAMS.toDouble())) }
+    val coreWeightGrams = when {
+        existingSpool != null -> existingSpool.coreWeightGrams
+        appState.inventoryBackend == InventoryBackend.BUILT_IN -> 
+            weightUnit.parseToGrams(coreWeightText)?.roundToInt() ?: DEFAULT_CORE_WEIGHT_GRAMS
+        else -> null
+    }
+    // Remaining filament as the server has it; Measured Weight is that plus the empty spool.
+    val initialRemainingText = remember {
+        existingSpool?.exactRemainingGrams?.let { weightUnit.formatInput(it) }.orEmpty()
+    }
+    var remainingText by remember { mutableStateOf(initialRemainingText) }
+    var measuredText by remember {
+        val remaining = existingSpool?.exactRemainingGrams
+        val core = existingSpool?.coreWeightGrams
+        mutableStateOf(if (remaining != null && core != null) weightUnit.formatInput(remaining + core) else "")
+    }
+    val labelGrams = weightUnit.parseToGrams(netWeightText)?.roundToInt()?.coerceAtLeast(1) ?: 1000
+    val remainingGrams = weightUnit.parseToGrams(remainingText)
+    // Only a weight the user actually changed is sent; an untouched spool keeps the server's value.
+    // Compared in grams with half a gram of slack, so switching g/oz and back is not a change.
+    val serverRemainingGrams = existingSpool?.exactRemainingGrams
+    fun weightUsedToSend(labelWeightGrams: Int): Double? {
+        if (coreWeightGrams == null || remainingGrams == null) return null
+        if (serverRemainingGrams != null && abs(remainingGrams - serverRemainingGrams) <= 0.5) return null
+        return MeasuredWeight.usedFromRemaining(remainingGrams, labelWeightGrams)
+    }
 
     var usageRecords by remember { mutableStateOf<List<SpoolUsageRecord>?>(null) }
 
@@ -150,14 +194,13 @@ fun EditSpoolSheet(
                     onValueChange = { colorName = it },
                     label = { Text(stringResource(R.string.edit_spool_color_name_label)) },
                     singleLine = true,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1.3f),
                 )
-                OutlinedTextField(
+                ColorHexField(
                     value = colorHex,
                     onValueChange = { colorHex = it },
-                    label = { Text(stringResource(R.string.edit_spool_hex_label)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(0.7f),
+                    label = stringResource(R.string.edit_spool_hex_label),
+                    modifier = Modifier.weight(1f),
                 )
             }
 
@@ -172,13 +215,11 @@ fun EditSpoolSheet(
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
-                OutlinedTextField(
-                    value = netWeightText,
-                    onValueChange = { netWeightText = it.filter { ch -> ch.isDigit() } },
-                    label = { Text(stringResource(R.string.edit_spool_net_weight_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(0.8f),
+                WeightTextField(
+                    text = netWeightText,
+                    onTextChange = { netWeightText = it },
+                    label = stringResource(R.string.edit_spool_net_weight_label),
+                    modifier = Modifier.weight(1f),
                 )
             }
 
@@ -214,6 +255,19 @@ fun EditSpoolSheet(
                 }
             }
 
+            if (coreWeightGrams != null) {
+                MeasuredWeightField(
+                    remainingText = remainingText,
+                    onRemainingTextChange = { remainingText = it },
+                    measuredText = measuredText,
+                    onMeasuredTextChange = { measuredText = it },
+                    coreWeightGrams = coreWeightGrams,
+                    labelWeightGrams = labelGrams,
+                    coreWeightText = if (existingSpool == null) coreWeightText else null,
+                    onCoreWeightTextChange = { coreWeightText = it },
+                )
+            }
+
             if (existingSpool != null) {
                 OutlinedTextField(
                     value = note,
@@ -226,7 +280,7 @@ fun EditSpoolSheet(
             Spacer(modifier = Modifier.height(4.dp))
             Button(
                 onClick = {
-                    val weight = netWeightText.toIntOrNull()?.coerceAtLeast(1) ?: 1000
+                    val weight = labelGrams
                     val minT = tempMinText.toIntOrNull()
                     val maxT = tempMaxText.toIntOrNull()
                     val cost = costText.toDoubleOrNull()
@@ -243,6 +297,8 @@ fun EditSpoolSheet(
                                     subtype = subtype.trim().takeIf { it.isNotEmpty() },
                                     nozzleTempMin = minT,
                                     nozzleTempMax = maxT,
+                                    coreWeight = coreWeightGrams,
+                                    weightUsed = weightUsedToSend(weight),
                                 ),
                             )
                         } else {
@@ -258,13 +314,14 @@ fun EditSpoolSheet(
                                 nozzleTempMax = maxT,
                                 costPerKg = cost,
                                 note = note.trim().takeIf { it.isNotEmpty() },
+                                weightUsedGrams = weightUsedToSend(weight),
                             )
                         }
                         isSaving = false
                         onDismiss()
                     }
                 },
-                enabled = material.isNotBlank() && !isSaving,
+                enabled = material.isNotBlank() && !isSaving && (remainingText.isBlank() || remainingGrams != null),
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = NCColor.Accent,

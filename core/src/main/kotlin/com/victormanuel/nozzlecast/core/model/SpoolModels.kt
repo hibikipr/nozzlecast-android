@@ -101,8 +101,16 @@ data class Spool(
     val materialNumber: String? = null,
     val suppliers: List<SpoolSupplier> = emptyList(),
     val lastUsedAt: Instant? = null,
-    val hasTag: Boolean = false,
+    val tagUid: String? = null,
+    val trayUuid: String? = null,
+    /** Empty spool weight from Bambuddy; null when the server does not report one (Spoolman). */
+    val coreWeightGrams: Int? = null,
+    /** Bambuddy's exact `weight_used`; [remainingPercent] is the rounded view of it. */
+    val usedWeightGrams: Double? = null,
 ) {
+    val hasTag: Boolean
+        get() = !tagUid.isNullOrEmpty() || !trayUuid.isNullOrEmpty()
+
     val materialWithSubtype: String
         get() {
             val trimmed = subtype?.trim()?.takeIf { it.isNotEmpty() } ?: return material
@@ -118,6 +126,10 @@ data class Spool(
             val clamped = min(max(remainingPercent, 0), 100)
             return (max(0, netWeightGrams).toDouble() * clamped / 100.0).roundToInt()
         }
+
+    /** Filament left to the gram-fraction Bambuddy stores, or null when usage is unknown. */
+    val exactRemainingGrams: Double?
+        get() = usedWeightGrams?.let { MeasuredWeight.remainingFromUsed(it, netWeightGrams) }
 
     fun locationCaption(
         printerName: (String) -> String?,

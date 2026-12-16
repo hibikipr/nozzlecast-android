@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Färgnamn</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Märke</string>
-    <string name="edit_spool_net_weight_label">Nettovikt (g)</string>
+    <string name="edit_spool_net_weight_label">Etikettvikt</string>
+    <string name="edit_spool_remaining_weight_label">Kvar</string>
+    <string name="edit_spool_measured_weight_label">Uppmätt vikt</string>
+    <string name="weight_unit_switch_cd">Växla mellan gram och ounce</string>
+    <string name="edit_spool_core_weight_label">Tom spole</string>
+    <string name="edit_spool_measured_weight_hint">Vågens värde inklusive spole. Den tomma spolen (%1$s) dras av.</string>
+    <string name="edit_spool_measured_weight_result">Minus %1$s tom spole: %2$s av %3$s kvar.</string>
     <string name="edit_spool_min_temp_label">Min °C</string>
     <string name="edit_spool_max_temp_label">Max °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">Matchar även: %1$s</string>
     <string name="scan_subtype_label">Undertyp</string>
     <string name="scan_color_hex_label">Färg #Hex</string>
+    <string name="color_picker_title">Välj färg</string>
+    <string name="color_picker_camera">Identifiera med kameran</string>
+    <string name="color_picker_camera_hint">Rikta cirkeln mot filamentet och tryck på bilden för att fånga.</string>
     <string name="scan_finish_effect">Ytfinish / Effekt</string>
-    <string name="scan_weight_label">Vikt (g)</string>
+    <string name="scan_weight_label">Etikettvikt</string>
     <string name="scan_quantity_label">Antal</string>
     <string name="scan_decrease_qty_cd">Minska antal</string>
     <string name="scan_increase_qty_cd">Öka antal</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">Tagg %1$s kopplad till %2$s.</string>
     <string name="scan_view_inventory">Visa lager</string>
     <string name="scan_scan_another">Skanna en till</string>
+    <string name="scan_existing_title">Finns redan i lagret</string>
+    <string name="scan_existing_subtitle">Taggen %1$s är redan kopplad till den här spolen.</string>
+    <string name="scan_existing_add_new">Lägg till som ny spole ändå</string>
     <string name="scan_barcode_or_sku">Streckkod eller SKU</string>
     <string name="scan_look_up">Slå upp</string>
     <string name="scan_parse_label_title">Tolka etikett eller produktnamn</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic är inte tillgängligt för taggen eller enheten; endast UID kopplas.</string>
     <string name="nfc_not_bambu_tag">Taggen är inte en formaterad Bambu-spoletagg; endast UID lästes.</string>
     <string name="nfc_read_failed_uid_only">Det gick inte att läsa taggens block; endast UID lästes.</string>
+    <string name="nfc_tag_lost">Kontakten med taggen bröts. Håll telefonen stilla mot spolen och skanna igen.</string>
     <string name="notifications_title">Notiser</string>
     <string name="notifications_clear">Rensa</string>
     <string name="notifications_muted_count">Tystade varningar (%1$d)</string>

@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Renk Adı</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Marka</string>
-    <string name="edit_spool_net_weight_label">Net Ağırlık (g)</string>
+    <string name="edit_spool_net_weight_label">Etiket ağırlığı</string>
+    <string name="edit_spool_remaining_weight_label">Kalan</string>
+    <string name="edit_spool_measured_weight_label">Ölçülen ağırlık</string>
+    <string name="weight_unit_switch_cd">Gram ve ons arasında geçiş yap</string>
+    <string name="edit_spool_core_weight_label">Boş makara</string>
+    <string name="edit_spool_measured_weight_hint">Makara dahil terazi değeri. Boş makara (%1$s) düşülür.</string>
+    <string name="edit_spool_measured_weight_result">Eksi %1$s boş makara: %3$s içinden %2$s kaldı.</string>
     <string name="edit_spool_min_temp_label">Min °C</string>
     <string name="edit_spool_max_temp_label">Maks °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">Ayrıca eşleşenler: %1$s</string>
     <string name="scan_subtype_label">Alt tür</string>
     <string name="scan_color_hex_label">Renk #Hex</string>
+    <string name="color_picker_title">Renk seç</string>
+    <string name="color_picker_camera">Kamerayla tanımla</string>
+    <string name="color_picker_camera_hint">Daireyi filamente doğrultun, ardından yakalamak için görüntüye dokunun.</string>
     <string name="scan_finish_effect">Doku / Efekt</string>
-    <string name="scan_weight_label">Ağırlık (g)</string>
+    <string name="scan_weight_label">Etiket ağırlığı</string>
     <string name="scan_quantity_label">Adet</string>
     <string name="scan_decrease_qty_cd">Adedi azalt</string>
     <string name="scan_increase_qty_cd">Adedi artır</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">%1$s etiketi %2$s ile bağlandı.</string>
     <string name="scan_view_inventory">Envanteri Görüntüle</string>
     <string name="scan_scan_another">Başka Tara</string>
+    <string name="scan_existing_title">Zaten envanterde</string>
+    <string name="scan_existing_subtitle">%1$s etiketi zaten bu makaraya bağlı.</string>
+    <string name="scan_existing_add_new">Yine de yeni makara olarak ekle</string>
     <string name="scan_barcode_or_sku">Barkod veya SKU</string>
     <string name="scan_look_up">Ara</string>
     <string name="scan_parse_label_title">Etiketi veya Ürün Başlığını Ayrıştır</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">Bu etiket veya cihaz için MIFARE Classic kullanılamıyor; yalnızca UID bağlanacak.</string>
     <string name="nfc_not_bambu_tag">Etiket biçimlendirilmiş bir Bambu makara etiketi değil; yalnızca UID alındı.</string>
     <string name="nfc_read_failed_uid_only">Etiket blokları okunamadı; yalnızca UID alındı.</string>
+    <string name="nfc_tag_lost">Etiketle bağlantı koptu. Telefonu makaraya sabit tutup yeniden tarayın.</string>
     <string name="notifications_title">Bildirimler</string>
     <string name="notifications_clear">Temizle</string>
     <string name="notifications_muted_count">Sessize Alınan Uyarılar (%1$d)</string>

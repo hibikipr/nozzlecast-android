@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Farbname</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Marke</string>
-    <string name="edit_spool_net_weight_label">Nettogewicht (g)</string>
+    <string name="edit_spool_net_weight_label">Etikettgewicht</string>
+    <string name="edit_spool_remaining_weight_label">Rest</string>
+    <string name="edit_spool_measured_weight_label">Gemessenes Gewicht</string>
+    <string name="weight_unit_switch_cd">Zwischen Gramm und Unzen wechseln</string>
+    <string name="edit_spool_core_weight_label">Leerspule</string>
+    <string name="edit_spool_measured_weight_hint">Waagenwert inklusive Spule. Die leere Spule (%1$s) wird abgezogen.</string>
+    <string name="edit_spool_measured_weight_result">Abzüglich %1$s Leerspule: %2$s von %3$s übrig.</string>
     <string name="edit_spool_min_temp_label">Min. °C</string>
     <string name="edit_spool_max_temp_label">Max. °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">Passt auch zu: %1$s</string>
     <string name="scan_subtype_label">Untertyp</string>
     <string name="scan_color_hex_label">Farbe #Hex</string>
+    <string name="color_picker_title">Farbe wählen</string>
+    <string name="color_picker_camera">Mit Kamera erkennen</string>
+    <string name="color_picker_camera_hint">Richte den Kreis auf das Filament und tippe zum Übernehmen auf das Bild.</string>
     <string name="scan_finish_effect">Oberfläche / Effekt</string>
-    <string name="scan_weight_label">Gewicht (g)</string>
+    <string name="scan_weight_label">Etikettgewicht</string>
     <string name="scan_quantity_label">Anzahl</string>
     <string name="scan_decrease_qty_cd">Menge verringern</string>
     <string name="scan_increase_qty_cd">Menge erhöhen</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s verknüpft mit %2$s.</string>
     <string name="scan_view_inventory">Bestand anzeigen</string>
     <string name="scan_scan_another">Weitere scannen</string>
+    <string name="scan_existing_title">Bereits im Bestand</string>
+    <string name="scan_existing_subtitle">Tag %1$s ist bereits mit dieser Spule verknüpft.</string>
+    <string name="scan_existing_add_new">Trotzdem als neue Spule hinzufügen</string>
     <string name="scan_barcode_or_sku">Barcode oder SKU</string>
     <string name="scan_look_up">Nachschlagen</string>
     <string name="scan_parse_label_title">Etikett oder Produkttitel analysieren</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic ist für diesen Tag oder dieses Gerät nicht verfügbar; nur UID wird verknüpft.</string>
     <string name="nfc_not_bambu_tag">Tag ist kein formatierter Bambu-Spulen-Tag; nur UID erfasst.</string>
     <string name="nfc_read_failed_uid_only">Tag-Blöcke konnten nicht gelesen werden; nur UID erfasst.</string>
+    <string name="nfc_tag_lost">Kontakt zum Tag verloren. Halte das Telefon ruhig an die Spule und scanne erneut.</string>
     <string name="notifications_title">Benachrichtigungen</string>
     <string name="notifications_clear">Löschen</string>
     <string name="notifications_muted_count">Stummgeschaltete Alarme (%1$d)</string>

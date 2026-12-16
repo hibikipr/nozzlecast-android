@@ -886,7 +886,9 @@ class AppStore(
             colorHex = cleanHex,
             extraColorHexes = BambuddyMapper.parseExtraColors(extras.extraColors),
             brand = brand.ifBlank { "Unknown" },
-            remainingPercent = 100,
+            remainingPercent = extras.weightUsed?.takeIf { netWeightGrams > 0 }
+                ?.let { (100.0 * (1.0 - it / netWeightGrams)).roundToInt().coerceIn(0, 100) }
+                ?: 100,
             netWeightGrams = netWeightGrams,
             location = SpoolLocation.Storage(null),
             subtype = extras.subtype,
@@ -939,6 +941,27 @@ class AppStore(
         }
     }
 
+    /**
+     * Names a scanned colour from the server's catalog. A Bambu RFID tag carries the colour value
+     * but no name, so this is what turns `B39B84` on "PLA Metal" into "Iridium Gold Metallic".
+     * Falls back to the cached hex-only catalog when the server lacks the material-aware lookup
+     * or can't be reached; null when neither knows the colour.
+     */
+    suspend fun catalogColorName(colorHex: String, material: String?): String? {
+        val hex = colorHex.trim().trim('#').lowercase().take(6)
+        if (hex.length < 6) return null
+        val fromServer = currentClient()?.let { client ->
+            try {
+                client.colorNameByMaterial(hex, material)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                null
+            }
+        }
+        return fromServer ?: colorCatalog[hex]
+    }
+
     suspend fun linkTag(
         spoolId: String,
         tagUid: String,
@@ -951,7 +974,7 @@ class AppStore(
             _state.update { current ->
                 current.copy(
                     spools = current.spools.map { s ->
-                        if (s.id == spoolId) s.copy(hasTag = true) else s
+                        if (s.id == spoolId) s.copy(tagUid = cleanUid, trayUuid = trayUuid) else s
                     },
                 )
             }
@@ -988,6 +1011,7 @@ class AppStore(
         nozzleTempMax: Int?,
         costPerKg: Double?,
         note: String?,
+        weightUsedGrams: Double? = null,
     ) {
         val existing = spoolById(spoolId) ?: return
         val bbId = bambuddyId(spoolId) ?: if (_state.value.isShowingDemoData) 0 else return
@@ -1000,6 +1024,7 @@ class AppStore(
             rgba = rgba,
             brand = brand,
             labelWeight = netWeightGrams,
+            weightUsed = weightUsedGrams,
             nozzleTempMin = nozzleTempMin,
             nozzleTempMax = nozzleTempMax,
             costPerKg = costPerKg,
@@ -1021,6 +1046,12 @@ class AppStore(
                                     brand = brand.ifBlank { "Unknown" },
                                     subtype = subtype?.takeIf { it.isNotBlank() },
                                     netWeightGrams = netWeightGrams,
+                                    usedWeightGrams = weightUsedGrams ?: s.usedWeightGrams,
+                                    remainingPercent = if (weightUsedGrams != null && netWeightGrams > 0) {
+                                        (100.0 * (1.0 - weightUsedGrams / netWeightGrams)).roundToInt().coerceIn(0, 100)
+                                    } else {
+                                        s.remainingPercent
+                                    },
                                     nozzleTempMin = nozzleTempMin,
                                     nozzleTempMax = nozzleTempMax,
                                     costPerKg = costPerKg,

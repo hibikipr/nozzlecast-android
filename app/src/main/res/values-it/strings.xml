@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Nome colore</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Marca</string>
-    <string name="edit_spool_net_weight_label">Peso netto (g)</string>
+    <string name="edit_spool_net_weight_label">Peso etichetta</string>
+    <string name="edit_spool_remaining_weight_label">Rimanente</string>
+    <string name="edit_spool_measured_weight_label">Peso misurato</string>
+    <string name="weight_unit_switch_cd">Passa da grammi a once</string>
+    <string name="edit_spool_core_weight_label">Bobina vuota</string>
+    <string name="edit_spool_measured_weight_hint">Lettura della bilancia, bobina inclusa. La bobina vuota (%1$s) viene sottratta.</string>
+    <string name="edit_spool_measured_weight_result">Meno %1$s di bobina vuota: restano %2$s su %3$s.</string>
     <string name="edit_spool_min_temp_label">Min °C</string>
     <string name="edit_spool_max_temp_label">Max °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">Corrisponde anche a: %1$s</string>
     <string name="scan_subtype_label">Sottotipo</string>
     <string name="scan_color_hex_label">Colore #Hex</string>
+    <string name="color_picker_title">Scegli colore</string>
+    <string name="color_picker_camera">Identifica con la fotocamera</string>
+    <string name="color_picker_camera_hint">Punta il cerchio sul filamento, poi tocca l\'immagine per acquisire.</string>
     <string name="scan_finish_effect">Finitura / Effetto</string>
-    <string name="scan_weight_label">Peso (g)</string>
+    <string name="scan_weight_label">Peso etichetta</string>
     <string name="scan_quantity_label">Quantità</string>
     <string name="scan_decrease_qty_cd">Diminuisci quantità</string>
     <string name="scan_increase_qty_cd">Aumenta quantità</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s collegato a %2$s.</string>
     <string name="scan_view_inventory">Vedi inventario</string>
     <string name="scan_scan_another">Scansiona un\'altra</string>
+    <string name="scan_existing_title">Già nell\'inventario</string>
+    <string name="scan_existing_subtitle">Il tag %1$s è già collegato a questa bobina.</string>
+    <string name="scan_existing_add_new">Aggiungi comunque come nuova bobina</string>
     <string name="scan_barcode_or_sku">Codice a barre o SKU</string>
     <string name="scan_look_up">Cerca</string>
     <string name="scan_parse_label_title">Analizza etichetta o titolo prodotto</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic non disponibile per questo tag o dispositivo; verrà collegato solo l\'UID.</string>
     <string name="nfc_not_bambu_tag">Il tag non è un tag bobina Bambu formattato; acquisito solo l\'UID.</string>
     <string name="nfc_read_failed_uid_only">Impossibile leggere i blocchi del tag; acquisito solo l\'UID.</string>
+    <string name="nfc_tag_lost">Contatto con il tag perso. Tieni fermo il telefono contro la bobina e scansiona di nuovo.</string>
     <string name="notifications_title">Notifiche</string>
     <string name="notifications_clear">Cancella</string>
     <string name="notifications_muted_count">Avvisi silenziati (%1$d)</string>

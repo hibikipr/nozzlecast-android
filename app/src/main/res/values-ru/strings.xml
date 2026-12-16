@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Название цвета</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Бренд</string>
-    <string name="edit_spool_net_weight_label">Масса нетто (г)</string>
+    <string name="edit_spool_net_weight_label">Вес по этикетке</string>
+    <string name="edit_spool_remaining_weight_label">Остаток</string>
+    <string name="edit_spool_measured_weight_label">Измеренный вес</string>
+    <string name="weight_unit_switch_cd">Переключить граммы и унции</string>
+    <string name="edit_spool_core_weight_label">Пустая катушка</string>
+    <string name="edit_spool_measured_weight_hint">Показание весов вместе с катушкой. Пустая катушка (%1$s) вычитается.</string>
+    <string name="edit_spool_measured_weight_result">Минус %1$s пустой катушки: осталось %2$s из %3$s.</string>
     <string name="edit_spool_min_temp_label">Мин. °C</string>
     <string name="edit_spool_max_temp_label">Макс. °C</string>
     <string name="edit_spool_cost_label">$/кг</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">Также подходит: %1$s</string>
     <string name="scan_subtype_label">Подтип</string>
     <string name="scan_color_hex_label">Цвет #Hex</string>
+    <string name="color_picker_title">Выбрать цвет</string>
+    <string name="color_picker_camera">Определить камерой</string>
+    <string name="color_picker_camera_hint">Наведите круг на филамент и коснитесь изображения, чтобы зафиксировать.</string>
     <string name="scan_finish_effect">Отделка / Эффект</string>
-    <string name="scan_weight_label">Вес (г)</string>
+    <string name="scan_weight_label">Вес по этикетке</string>
     <string name="scan_quantity_label">Количество</string>
     <string name="scan_decrease_qty_cd">Уменьшить количество</string>
     <string name="scan_increase_qty_cd">Увеличить количество</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">Метка %1$s привязана к %2$s.</string>
     <string name="scan_view_inventory">Открыть склад</string>
     <string name="scan_scan_another">Сканировать ещё</string>
+    <string name="scan_existing_title">Уже в инвентаре</string>
+    <string name="scan_existing_subtitle">Метка %1$s уже привязана к этой катушке.</string>
+    <string name="scan_existing_add_new">Всё равно добавить как новую катушку</string>
     <string name="scan_barcode_or_sku">Штрихкод или SKU</string>
     <string name="scan_look_up">Найти</string>
     <string name="scan_parse_label_title">Распознать этикетку или название</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic недоступен для этой метки или устройства; будет привязан только UID.</string>
     <string name="nfc_not_bambu_tag">Метка не отформатирована как Bambu; считан только UID.</string>
     <string name="nfc_read_failed_uid_only">Не удалось прочитать блоки метки; считан только UID.</string>
+    <string name="nfc_tag_lost">Связь с меткой потеряна. Держите телефон неподвижно у катушки и отсканируйте снова.</string>
     <string name="notifications_title">Уведомления</string>
     <string name="notifications_clear">Очистить</string>
     <string name="notifications_muted_count">Заглушённые оповещения (%1$d)</string>

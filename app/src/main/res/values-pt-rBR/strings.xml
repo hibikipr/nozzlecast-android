@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Nome da cor</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Marca</string>
-    <string name="edit_spool_net_weight_label">Peso líquido (g)</string>
+    <string name="edit_spool_net_weight_label">Peso do rótulo</string>
+    <string name="edit_spool_remaining_weight_label">Restante</string>
+    <string name="edit_spool_measured_weight_label">Peso medido</string>
+    <string name="weight_unit_switch_cd">Alternar entre gramas e onças</string>
+    <string name="edit_spool_core_weight_label">Carretel vazio</string>
+    <string name="edit_spool_measured_weight_hint">Leitura da balança com o carretel. O carretel vazio (%1$s) é subtraído.</string>
+    <string name="edit_spool_measured_weight_result">Menos %1$s do carretel vazio: restam %2$s de %3$s.</string>
     <string name="edit_spool_min_temp_label">Mín. °C</string>
     <string name="edit_spool_max_temp_label">Máx. °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">Também corresponde a: %1$s</string>
     <string name="scan_subtype_label">Subtipo</string>
     <string name="scan_color_hex_label">Cor #Hex</string>
+    <string name="color_picker_title">Escolher cor</string>
+    <string name="color_picker_camera">Identificar com a câmera</string>
+    <string name="color_picker_camera_hint">Aponte o círculo para o filamento e toque na imagem para capturar.</string>
     <string name="scan_finish_effect">Acabamento / Efeito</string>
-    <string name="scan_weight_label">Peso (g)</string>
+    <string name="scan_weight_label">Peso do rótulo</string>
     <string name="scan_quantity_label">Quantidade</string>
     <string name="scan_decrease_qty_cd">Diminuir quantidade</string>
     <string name="scan_increase_qty_cd">Aumentar quantidade</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s vinculada a %2$s.</string>
     <string name="scan_view_inventory">Ver estoque</string>
     <string name="scan_scan_another">Escanear outro</string>
+    <string name="scan_existing_title">Já está no inventário</string>
+    <string name="scan_existing_subtitle">A tag %1$s já está vinculada a este carretel.</string>
+    <string name="scan_existing_add_new">Adicionar como novo carretel mesmo assim</string>
     <string name="scan_barcode_or_sku">Código de barras ou SKU</string>
     <string name="scan_look_up">Pesquisar</string>
     <string name="scan_parse_label_title">Analisar rótulo ou título</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic indisponível para esta tag ou dispositivo; apenas o UID será vinculado.</string>
     <string name="nfc_not_bambu_tag">A tag não é uma tag de carretel Bambu formatada; apenas o UID foi capturado.</string>
     <string name="nfc_read_failed_uid_only">Não foi possível ler os blocos da tag; apenas o UID foi capturado.</string>
+    <string name="nfc_tag_lost">Contato com a tag perdido. Mantenha o telefone parado junto ao carretel e escaneie novamente.</string>
     <string name="notifications_title">Notificações</string>
     <string name="notifications_clear">Limpar</string>
     <string name="notifications_muted_count">Alertas silenciados (%1$d)</string>

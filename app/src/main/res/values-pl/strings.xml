@@ -240,7 +240,13 @@
     <string name="edit_spool_color_name_label">Nazwa koloru</string>
     <string name="edit_spool_hex_label">Hex</string>
     <string name="edit_spool_brand_label">Producent</string>
-    <string name="edit_spool_net_weight_label">Waga netto (g)</string>
+    <string name="edit_spool_net_weight_label">Waga z etykiety</string>
+    <string name="edit_spool_remaining_weight_label">Pozostało</string>
+    <string name="edit_spool_measured_weight_label">Zmierzona waga</string>
+    <string name="weight_unit_switch_cd">Przełącz gramy i uncje</string>
+    <string name="edit_spool_core_weight_label">Pusta szpula</string>
+    <string name="edit_spool_measured_weight_hint">Odczyt wagi razem ze szpulą. Pusta szpula (%1$s) jest odejmowana.</string>
+    <string name="edit_spool_measured_weight_result">Minus %1$s pustej szpuli: zostało %2$s z %3$s.</string>
     <string name="edit_spool_min_temp_label">Min. °C</string>
     <string name="edit_spool_max_temp_label">Maks. °C</string>
     <string name="edit_spool_cost_label">$/kg</string>
@@ -284,8 +290,11 @@
     <string name="scan_also_matches">Pasuje też: %1$s</string>
     <string name="scan_subtype_label">Podtyp</string>
     <string name="scan_color_hex_label">Kolor #Hex</string>
+    <string name="color_picker_title">Wybierz kolor</string>
+    <string name="color_picker_camera">Rozpoznaj aparatem</string>
+    <string name="color_picker_camera_hint">Skieruj okrąg na filament, a następnie dotknij obrazu, aby przechwycić.</string>
     <string name="scan_finish_effect">Wykończenie / Efekt</string>
-    <string name="scan_weight_label">Waga (g)</string>
+    <string name="scan_weight_label">Waga z etykiety</string>
     <string name="scan_quantity_label">Ilość</string>
     <string name="scan_decrease_qty_cd">Zmniejsz ilość</string>
     <string name="scan_increase_qty_cd">Zwiększ ilość</string>
@@ -295,6 +304,9 @@
     <string name="scan_done_linked_subtitle">Tag %1$s powiązany z %2$s.</string>
     <string name="scan_view_inventory">Zobacz magazyn</string>
     <string name="scan_scan_another">Skanuj kolejną</string>
+    <string name="scan_existing_title">Już w magazynie</string>
+    <string name="scan_existing_subtitle">Tag %1$s jest już powiązany z tą szpulą.</string>
+    <string name="scan_existing_add_new">Dodaj mimo to jako nową szpulę</string>
     <string name="scan_barcode_or_sku">Kod kreskowy lub SKU</string>
     <string name="scan_look_up">Wyszukaj</string>
     <string name="scan_parse_label_title">Analizuj etykietę lub nazwę</string>
@@ -309,6 +321,7 @@
     <string name="nfc_mifare_unavailable">MIFARE Classic jest niedostępny dla tego tagu lub urządzenia; powiązany zostanie tylko UID.</string>
     <string name="nfc_not_bambu_tag">Tag nie jest sformatowanym tagiem szpuli Bambu; zapisano tylko UID.</string>
     <string name="nfc_read_failed_uid_only">Nie udało się odczytać bloków tagu; zapisano tylko UID.</string>
+    <string name="nfc_tag_lost">Utracono kontakt z tagiem. Przytrzymaj telefon nieruchomo przy szpuli i zeskanuj ponownie.</string>
     <string name="notifications_title">Powiadomienia</string>
     <string name="notifications_clear">Wyczyść</string>
     <string name="notifications_muted_count">Wyciszone alerty (%1$d)</string>
