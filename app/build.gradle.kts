@@ -24,8 +24,8 @@ android {
         applicationId = "com.victormanuel.nozzlecast"
         minSdk = 31
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.0.0-beta7"
+        versionCode = 8
+        versionName = "1.0.0-beta8"
     }
 
     signingConfigs {
