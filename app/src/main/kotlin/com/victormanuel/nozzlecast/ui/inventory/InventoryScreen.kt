@@ -167,7 +167,8 @@ fun InventoryScreen(
         if (spool != null) {
             filter = if (spool.isArchived) InventoryFilter.ARCHIVED else InventoryFilter.ALL
             search = ""
-            editingSpool = spool
+            // Archived spools are restore/delete only, so focusing one must not open the editor.
+            if (!spool.isArchived) editingSpool = spool
         }
         onFocusSpoolHandled()
     }

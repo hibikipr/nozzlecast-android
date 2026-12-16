@@ -287,7 +287,9 @@ fun ScanScreen(
     // outlives the composition that captured `state`.
     fun showNfcResult(result: ScannedResult, src: String) {
         applyScannedResult(result, src)
-        val match = SpoolTagMatcher.find(appStore.state.value.spools, result.tagUid, result.trayUuid)
+        val match = SpoolTagMatcher.find(
+            appStore.state.value.let { it.spools + it.archivedSpools },
+            result.tagUid, result.trayUuid)
         existingSpool = match
         step = if (match != null) ScanStep.EXISTING else ScanStep.REVIEW
     }

@@ -316,6 +316,9 @@ private fun CameraColorSampler(
 
     DisposableEffect(lifecycleOwner, previewView) {
         val executor = Executors.newSingleThreadExecutor()
+        val mainExecutor = ContextCompat.getMainExecutor(context)
+        // Written only on the main thread; checked before every deferred bind or color delivery.
+        var disposed = false
         val providerFuture = ProcessCameraProvider.getInstance(context)
         val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
         val analysis = ImageAnalysis.Builder()
@@ -329,12 +332,15 @@ private fun CameraColorSampler(
             if (rgb != null) {
                 val next = smoothed?.let { prev -> FloatArray(3) { prev[it] * 0.7f + rgb[it] * 0.3f } } ?: rgb
                 smoothed = next
-                latestOnColor(Color(next[0] / 255f, next[1] / 255f, next[2] / 255f))
+                val color = Color(next[0] / 255f, next[1] / 255f, next[2] / 255f)
+                // Compose state must change on the main thread, and a frame still in flight after
+                // capture or dismiss must not overwrite the chosen color.
+                mainExecutor.execute { if (!disposed) latestOnColor(color) }
             }
         }
         providerFuture.addListener(
             {
-                runCatching {
+                if (!disposed) runCatching {
                     providerFuture.get().bindToLifecycle(
                         lifecycleOwner,
                         CameraSelector.DEFAULT_BACK_CAMERA,
@@ -343,9 +349,10 @@ private fun CameraColorSampler(
                     )
                 }.onFailure { latestOnError() }
             },
-            ContextCompat.getMainExecutor(context),
+            mainExecutor,
         )
         onDispose {
+            disposed = true
             runCatching { if (providerFuture.isDone) providerFuture.get().unbind(preview, analysis) }
             executor.shutdown()
         }

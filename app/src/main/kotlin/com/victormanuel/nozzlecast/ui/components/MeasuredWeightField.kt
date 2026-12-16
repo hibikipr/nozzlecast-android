@@ -130,18 +130,21 @@ fun MeasuredWeightField(
 
     fun withUnit(grams: Double) = "${unit.format(grams)} $unitLabel"
 
-    // A different empty spool weight changes what the scale would read for the same filament.
-    val currentRemainingText by rememberUpdatedState(remainingText)
-    val currentOnMeasured by rememberUpdatedState(onMeasuredTextChange)
-    LaunchedEffect(coreWeightGrams) {
-        unit.parseToGrams(currentRemainingText)?.let { currentOnMeasured(unit.formatInput(it + coreWeightGrams)) }
-    }
-
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (coreWeightText != null) {
             WeightTextField(
                 text = coreWeightText,
-                onTextChange = onCoreWeightTextChange,
+                onTextChange = { typed ->
+                    onCoreWeightTextChange(typed)
+                    // A different empty spool weight changes what the scale would read for the same
+                    // filament. Only on typing: a g/oz switch converts every field, so recomputing
+                    // there would parse a stale text in the new unit and overwrite a clamped reading.
+                    val newCore = unit.parseToGrams(typed)?.let { Math.round(it).toInt() }
+                    val remaining = unit.parseToGrams(remainingText)
+                    if (newCore != null && remaining != null) {
+                        onMeasuredTextChange(unit.formatInput(remaining + newCore))
+                    }
+                },
                 label = stringResource(R.string.edit_spool_core_weight_label),
                 modifier = Modifier.fillMaxWidth(),
             )
