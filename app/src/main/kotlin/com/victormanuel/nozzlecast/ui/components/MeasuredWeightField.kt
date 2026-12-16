@@ -127,6 +127,8 @@ fun MeasuredWeightField(
     val unit = currentWeightUnit()
     val unitLabel = unitLabel(unit)
     val remainingGrams = unit.parseToGrams(remainingText)
+    // True once the user typed Measured Weight last (a scale reading), false after Remaining.
+    var measuredIsAnchor by remember { mutableStateOf(false) }
 
     fun withUnit(grams: Double) = "${unit.format(grams)} $unitLabel"
 
@@ -136,13 +138,21 @@ fun MeasuredWeightField(
                 text = coreWeightText,
                 onTextChange = { typed ->
                     onCoreWeightTextChange(typed)
-                    // A different empty spool weight changes what the scale would read for the same
-                    // filament. Only on typing: a g/oz switch converts every field, so recomputing
-                    // there would parse a stale text in the new unit and overwrite a clamped reading.
+                    // A different empty spool weight changes either the scale reading or the filament
+                    // left. Whichever the user typed last is the fact they know, so it is held fixed.
+                    // Only on typing: a g/oz switch converts every field, so recomputing there would
+                    // parse a stale text in the new unit and overwrite a clamped reading.
                     val newCore = unit.parseToGrams(typed)?.let { Math.round(it).toInt() }
+                    val measured = unit.parseToGrams(measuredText)
                     val remaining = unit.parseToGrams(remainingText)
-                    if (newCore != null && remaining != null) {
-                        onMeasuredTextChange(unit.formatInput(remaining + newCore))
+                    if (newCore != null) {
+                        if (measuredIsAnchor && measured != null) {
+                            onRemainingTextChange(
+                                unit.formatInput(MeasuredWeight.remainingGrams(measured, newCore, labelWeightGrams)),
+                            )
+                        } else if (remaining != null) {
+                            onMeasuredTextChange(unit.formatInput(remaining + newCore))
+                        }
                     }
                 },
                 label = stringResource(R.string.edit_spool_core_weight_label),
@@ -153,6 +163,7 @@ fun MeasuredWeightField(
             WeightTextField(
                 text = remainingText,
                 onTextChange = { typed ->
+                    measuredIsAnchor = false
                     onRemainingTextChange(typed)
                     onMeasuredTextChange(
                         unit.parseToGrams(typed)?.let { unit.formatInput(it + coreWeightGrams) }.orEmpty(),
@@ -165,6 +176,7 @@ fun MeasuredWeightField(
             WeightTextField(
                 text = measuredText,
                 onTextChange = { typed ->
+                    measuredIsAnchor = true
                     onMeasuredTextChange(typed)
                     onRemainingTextChange(
                         unit.parseToGrams(typed)

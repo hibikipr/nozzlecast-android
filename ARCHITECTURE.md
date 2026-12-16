@@ -182,7 +182,9 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   the remaining amount actually changed, so ordinary edits never touch it. The add forms (Add
   Spool sheet and the scan review form) share the same `MeasuredWeightField` and also let the
   user set the empty spool weight (250 g, Bambuddy's default, unless a scan supplies one); both
-  go out on the spool `POST`. The pair only appears when Bambuddy tracks `core_weight` (built-in
+  go out on the spool `POST`. Changing the empty spool weight holds fixed whichever of the pair was
+  typed last: a typed Measured Weight (a real scale reading) stays and Remaining is recomputed,
+  otherwise Measured Weight follows Remaining. The pair only appears when Bambuddy tracks `core_weight` (built-in
   inventory; never Spoolman). `WeightUnit` (g default, oz) only affects typing and display —
   everything stored or sent stays in grams — and is remembered by `WeightUnitPreferences`. The
   unit sits inside each weight field (`WeightTextField`); tapping it switches all of them and
