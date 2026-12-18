@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      # The Robolectric android-all jar must match the SDK level the tests pin with
+      # @Config(sdk = [35]); bump it by hand together with those tests.
+      - dependency-name: "org.robolectric:android-all-instrumented"
 
   - package-ecosystem: "github-actions"
     directory: "/"
