@@ -971,4 +971,4 @@ private fun RelayConnectionSheet(
     }
 }
 
-private const val SITE_URL = "https://nozzlecast.townsvile.cc"
+private const val SITE_URL = "https://nozzlecast.townsville.cc"
