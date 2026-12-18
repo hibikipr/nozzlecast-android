@@ -55,10 +55,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.victormanuel.nozzlecast.NozzleCastApplication
@@ -554,6 +556,15 @@ fun SettingsScreen(
                         color = NCColor.TextPrimary,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
+                    val uriHandler = LocalUriHandler.current
+                    Text(
+                        text = SITE_URL.removePrefix("https://"),
+                        fontSize = 12.5.sp,
+                        color = NCColor.Accent,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier.clickable { uriHandler.openUri(SITE_URL) },
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.settings_about_body),
                         fontSize = 12.5.sp,
@@ -959,3 +970,5 @@ private fun RelayConnectionSheet(
         }
     }
 }
+
+private const val SITE_URL = "https://nozzlecast.townsvile.cc"
