@@ -12,3 +12,4 @@
 - [ ] `./gradlew :app:assembleDebug` succeeds
 - [ ] `ARCHITECTURE.md` updated if this changes design decisions, storage, or push flow
 - [ ] No credentials, hostnames, API keys, keystores, or `local.properties` committed
+- [ ] Jobs the printer downloads from an https:// link are called "HTTPS-dispatched prints", never "cloud prints"
