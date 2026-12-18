@@ -27,8 +27,11 @@ jobs:
         include:
           - language: actions
             build-mode: none
-          - language: java-kotlin
-            build-mode: manual
+          # java-kotlin is disabled: the CodeQL Kotlin extractor rejects Kotlin 2.5.0
+          # ("currently supports versions below 2.4.30"), including with codeql-action v4.
+          # Re-enable once CodeQL supports the Kotlin version in gradle/libs.versions.toml.
+          # - language: java-kotlin
+          #   build-mode: manual
 
     steps:
       - name: Checkout repository
@@ -46,7 +49,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
@@ -56,6 +59,6 @@ jobs:
         run: ./gradlew --no-daemon :core:compileKotlin :app:compileDebugKotlin
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           category: "/language:${{ matrix.language }}"
