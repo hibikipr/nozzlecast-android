@@ -1,6 +1,8 @@
 package com.victormanuel.nozzlecast.core
 
 import com.victormanuel.nozzlecast.core.model.PrintRecord
+import com.victormanuel.nozzlecast.core.network.BambuddyApiClient
+import com.victormanuel.nozzlecast.core.network.BambuddyDryingPlanDto
 import com.victormanuel.nozzlecast.core.network.BambuddyPrintLogPageDto
 import com.victormanuel.nozzlecast.core.network.NozzleCastJson
 import com.victormanuel.nozzlecast.core.network.QueueStartFilamentHoldException
@@ -39,6 +41,23 @@ class Bambuddy130Tests {
         assertNull(QueueStartFilamentHoldException.parse("""{"detail":"Can only start pending items"}"""))
         assertNull(QueueStartFilamentHoldException.parse("""{"detail":{"code":"budget_exceeded"}}"""))
         assertNull(QueueStartFilamentHoldException.parse("not json"))
+    }
+
+    @Test
+    fun `drying errors show the server detail text`() {
+        assertEquals("AMS is busy", BambuddyApiClient.serverDetail("""{"detail":"AMS is busy"}"""))
+        assertNull(BambuddyApiClient.serverDetail("""{"detail":{"code":"x"}}"""))
+        assertNull(BambuddyApiClient.serverDetail("""{"detail":""}"""))
+        assertNull(BambuddyApiClient.serverDetail("Bad Gateway"))
+    }
+
+    @Test
+    fun `drying plan tolerates missing fields`() {
+        val full = NozzleCastJson.decodeFromString<BambuddyDryingPlanDto>("""{"dryer":"ams_2_pro","printing":false,"temp":55,"hours":8,"filament":"PLA"}""")
+        assertEquals(55, full.temp)
+        assertEquals(8, full.hours)
+        assertEquals("PLA", full.filament)
+        assertNull(NozzleCastJson.decodeFromString<BambuddyDryingPlanDto>("{}").temp)
     }
 
     private fun record(

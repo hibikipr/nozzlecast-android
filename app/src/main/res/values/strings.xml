@@ -98,6 +98,15 @@
     <!-- Components & Monitor -->
     <string name="ams_drying_prefix">Drying</string>
     <string name="ams_drying_filament">Drying %1$s</string>
+    <string name="ams_dry_filament">Dry filament</string>
+    <string name="ams_stop_drying">Stop drying</string>
+    <string name="ams_dry_title">Dry filament · %1$s</string>
+    <string name="ams_dry_temperature">Temperature</string>
+    <string name="ams_dry_time">Time</string>
+    <string name="ams_dry_hours">%1$d h</string>
+    <string name="ams_dry_filament_label">Filament</string>
+    <string name="ams_dry_footer">Starts from the server\'s suggestion for the spools in this unit. The AMS 2 Pro dries up to 65°C; the server or printer refuses a cycle it can\'t run and says why.</string>
+    <string name="ams_dry_start">Start</string>
     <string name="ams_drying_temp">%1$d°C</string>
     <string name="ams_humidity_rh">%1$d%% RH</string>
     <string name="ams_temp_c">%1$d°C</string>
@@ -477,4 +486,36 @@
     <string name="inventory_action_delete_ellipsis">Delete…</string>
     <string name="inventory_archived_undo_message">Archived %1$s %2$s</string>
     <string name="action_undo">Undo</string>
+
+    <string name="spool_card_title">Spool</string>
+    <string name="spool_card_edit">Edit</string>
+    <string name="spool_card_brand_number">%1$s · Spool #%2$s</string>
+    <string name="spool_card_empty_chip">Empty</string>
+    <string name="spool_card_stock">Stock</string>
+    <string name="spool_card_grams_left">%1$d g left</string>
+    <string name="spool_card_of_grams">of %1$d g</string>
+    <string name="spool_card_grams">%1$d g</string>
+    <string name="spool_card_is_empty">This spool is empty</string>
+    <string name="spool_card_running_low">Running low</string>
+    <string name="spool_card_retire_ams_list">Unassign, Archive and Add to Shopping List</string>
+    <string name="spool_card_retire_ams">Unassign and Archive</string>
+    <string name="spool_card_retire_list">Archive and Add to Shopping List</string>
+    <string name="spool_card_retire">Archive Spool</string>
+    <string name="spool_card_on_list">On your shopping list · %1$s</string>
+    <string name="spool_card_add_shopping">Add to Shopping List</string>
+    <string name="spool_card_location">Location</string>
+    <string name="spool_card_restore">Restore Spool</string>
+    <string name="spool_card_move">Move…</string>
+    <string name="spool_card_unassign">Unassign</string>
+    <string name="spool_card_assign_anyway">Assign to AMS Anyway…</string>
+    <string name="spool_card_choose_slot">Choose AMS Slot…</string>
+    <string name="spool_card_suggestion_reason">Loaded, with no spool assigned, and the printer reports a matching filament.</string>
+    <string name="spool_card_assign_this_slot">Assign to This Slot</string>
+    <string name="spool_card_assign_title">Assign to this slot?</string>
+    <string name="spool_card_assign_message">Your server will send this spool\'s filament settings (%1$s, %2$s) to the printer for %3$s.</string>
+    <string name="spool_card_assign_confirm">Assign to AMS</string>
+    <string name="spool_card_picker_title">Choose AMS Slot</string>
+    <string name="spool_card_picker_empty_slot">Empty</string>
+    <string name="spool_card_not_found">That spool isn\'t in your inventory.</string>
+    <string name="spool_card_picker_empty">No AMS slots found.</string>
 </resources>

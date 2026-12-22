@@ -153,6 +153,20 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   printer for the server connection (`AppStore.printersWithoutCover`) so it isn't re-requested on
   every refresh, and the notification then has no cover image (never the live camera snapshot).
   There is no SpoolBuddy or queue "Start now" UI on Android, so nothing else needs hiding.
+- **AMS drying (Bambuddy 1.4), gated like pause and stop.** Dry/Stop buttons show on a unit that
+  reports humidity, is an AMS HT or is a rack unit, only for a Bambu printer whose server reports
+  Developer LAN mode on (`AppStore.canControlDrying`), because drying is an MQTT command. `DryingSheet`
+  starts from the server's `drying-plan` (temperature, hours, filament) and the server's `detail`
+  text is shown on a 400/409 refusal. Untested on hardware, same as iOS.
+- **Multi-model queue jobs (Bambuddy 1.4.1).** `extra_target_models` is decoded and a job queued for
+  several models reads "Any X1C / P1S" (`BambuddyMapper.anyModelsLabel`); older servers keep one model.
+- **A scanned spool label opens a read-only spool card.** `nozzlecast://spool/<id>` (the QR on labels
+  the iOS app prints) is parsed by `SpoolDeepLink`, from the system Camera through the `MainActivity`
+  intent filter or from the in-app barcode scanner, which must not send it to a catalog lookup. The
+  card (`SpoolCardSheet`) shows stock and location, with reorder, assign and move actions and Edit one
+  tap away. An empty spool leads with archive and reorder, and assigning it is demoted. `SlotSuggestion`
+  offers the loaded, unassigned slot whose material family and colour (RGB distance up to 60) match, and
+  assigning always asks first because Bambuddy then pushes filament settings to the printer.
 - **`Spool.material` is a raw `String`.** Bambuddy accepts arbitrary material strings, so
   `FilamentMaterial` is only a coarse helper, never the source of truth.
 - **Bambuddy 1.3.0 queue holds & per-print verdicts.** `QueueStartFilamentHoldException` parses

@@ -42,10 +42,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.victormanuel.nozzlecast.core.scan.SpoolDeepLink
 import com.victormanuel.nozzlecast.notifications.NotificationHelper
 import com.victormanuel.nozzlecast.ui.camera.LiveCameraScreen
 import com.victormanuel.nozzlecast.ui.detail.PrinterDetailScreen
 import com.victormanuel.nozzlecast.ui.inventory.InventoryScreen
+import com.victormanuel.nozzlecast.ui.inventory.SpoolCardSheet
 import com.victormanuel.nozzlecast.ui.monitor.MonitorScreen
 import com.victormanuel.nozzlecast.ui.notifications.NotificationsScreen
 import com.victormanuel.nozzlecast.ui.prints.PrintsScreen
@@ -112,6 +114,11 @@ class MainActivity : ComponentActivity() {
         val route = intent.getStringExtra(NotificationHelper.EXTRA_OPEN_ROUTE)
         if (route == NotificationHelper.ROUTE_NOTIFICATIONS) {
             pendingDeepLink = DeepLinkTarget.Notifications
+            return
+        }
+        // A scanned spool label (nozzlecast://spool/<id>), from the system Camera or another app.
+        intent.dataString?.let(SpoolDeepLink::spoolId)?.let {
+            pendingDeepLink = DeepLinkTarget.Spool(it)
         }
     }
 }
@@ -119,6 +126,7 @@ class MainActivity : ComponentActivity() {
 private sealed interface DeepLinkTarget {
     data object Notifications : DeepLinkTarget
     data class Printer(val printerId: String) : DeepLinkTarget
+    data class Spool(val spoolId: String) : DeepLinkTarget
 }
 
 private object Routes {
@@ -162,6 +170,7 @@ private fun NozzleCastAppShell(
     val currentRoute = backStackEntry?.destination?.route
     var openServerSheetOnSettings by remember { mutableStateOf(false) }
     var focusSpoolIdOnInventory by remember { mutableStateOf<String?>(null) }
+    var openSpoolCardId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(pendingDeepLink) {
         when (pendingDeepLink) {
@@ -179,8 +188,22 @@ private fun NozzleCastAppShell(
                 onDeepLinkConsumed()
             }
 
+            is DeepLinkTarget.Spool -> {
+                openSpoolCardId = pendingDeepLink.spoolId
+                onDeepLinkConsumed()
+            }
+
             null -> Unit
         }
+    }
+
+    openSpoolCardId?.let { spoolId ->
+        SpoolCardSheet(
+            spoolId = spoolId,
+            state = appState,
+            appStore = app.appStore,
+            onDismiss = { openSpoolCardId = null },
+        )
     }
 
     val showBottomBar = TopTabs.any { it.route == currentRoute }
@@ -265,6 +288,7 @@ private fun NozzleCastAppShell(
                     ScanScreen(
                         state = appState,
                         appStore = app.appStore,
+                        onOpenSpoolCard = { openSpoolCardId = it },
                         onViewInventory = { spoolId ->
                             focusSpoolIdOnInventory = spoolId
                             navController.navigate(Routes.INVENTORY) {

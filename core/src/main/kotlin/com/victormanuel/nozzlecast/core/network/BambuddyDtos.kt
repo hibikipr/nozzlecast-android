@@ -415,6 +415,8 @@ data class BambuddyQueueItemDto(
     @SerialName("printer_id") val printerId: Int? = null,
     @SerialName("printer_name") val printerName: String? = null,
     @SerialName("target_model") val targetModel: String? = null,
+    /** Other models of the same G-code family the job may also run on (Bambuddy 1.4.1). Absent on older servers. */
+    @SerialName("extra_target_models") val extraTargetModels: List<String>? = null,
     @SerialName("archive_id") val archiveId: Int? = null,
     @SerialName("library_file_id") val libraryFileId: Int? = null,
     @SerialName("archive_name") val archiveName: String? = null,
@@ -506,3 +508,13 @@ enum class TagLinkOrigin(val rawValue: String) {
     NEW_SPOOL("spoolbuddy"),
     EXISTING_SPOOL("nfc_link"),
 }
+
+/** `GET /printers/{id}/ams/{ams}/drying-plan`: the server's suggestion; `temp` is null when no loaded tray has settings. */
+@Serializable
+data class BambuddyDryingPlanDto(
+    val dryer: String? = null,
+    val printing: Boolean? = null,
+    val temp: Int? = null,
+    val hours: Int? = null,
+    val filament: String? = null,
+)

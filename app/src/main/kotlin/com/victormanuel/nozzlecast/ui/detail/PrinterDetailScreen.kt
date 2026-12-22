@@ -111,6 +111,7 @@ fun PrinterDetailScreen(
     var showStopConfirm by remember { mutableStateOf(false) }
     var assignSlot by remember { mutableStateOf<SlotSelection?>(null) }
     var rereadSlot by remember { mutableStateOf<SlotSelection?>(null) }
+    var dryingUnit by remember { mutableStateOf<AMSUnit?>(null) }
     var pendingMaintenance by remember { mutableStateOf<MaintenanceTask?>(null) }
 
     Scaffold(
@@ -258,6 +259,21 @@ fun PrinterDetailScreen(
                                 ?: AMSUnit.fallbackName(unit.index),
                             activeTrayId = printer.activeTrayId,
                             spoolResolver = appStore::spoolById,
+                            // Units that can dry report humidity (AMS 2 Pro, AMS HT, rack units); an AMS Lite
+                            // doesn't. The server has the final say: its drying-plan route answers 400.
+                            onDryingClick = if (appStore.canControlDrying(printer.id) &&
+                                (unit.humidity != null || unit.isHT || unit.rack != null)
+                            ) {
+                                {
+                                    if (unit.isDrying) {
+                                        scope.launch { appStore.stopDrying(printer.id, unit.index) }
+                                    } else {
+                                        dryingUnit = unit
+                                    }
+                                }
+                            } else {
+                                null
+                            },
                             onSlotClick = { tray ->
                                 assignSlot = SlotSelection(unit.index, tray.trayIndex)
                             },
@@ -403,6 +419,17 @@ fun PrinterDetailScreen(
             containerColor = NCColor.SheetBackground,
             titleContentColor = NCColor.TextPrimary,
             textContentColor = NCColor.TextSecondary,
+        )
+    }
+
+    val currentDrying = dryingUnit
+    if (currentDrying != null && printer != null) {
+        DryingSheet(
+            appStore = appStore,
+            printerId = printer.id,
+            unitTitle = printer.amsUnitName(currentDrying.index) ?: AMSUnit.fallbackName(currentDrying.index),
+            amsIndex = currentDrying.index,
+            onDismiss = { dryingUnit = null },
         )
     }
 

@@ -306,6 +306,8 @@ fun AmsUnitCard(
     isExternal: Boolean = false,
     onSlotClick: ((AMSTray) -> Unit)? = null,
     onSlotLongClick: ((AMSTray) -> Unit)? = null,
+    /** Shown when the unit can dry and the printer allows control: "Dry filament", or "Stop drying" mid-cycle. */
+    onDryingClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     GlassCard(modifier = modifier.fillMaxWidth()) {
@@ -342,6 +344,14 @@ fun AmsUnitCard(
                         text = meta.joinToString(" · "),
                         fontSize = 12.sp,
                         color = if (unit.isDrying) NCColor.StatusWarning else NCColor.TextSecondary,
+                    )
+                }
+            }
+            if (onDryingClick != null) {
+                androidx.compose.material3.TextButton(onClick = onDryingClick) {
+                    Text(
+                        text = stringResource(if (unit.isDrying) R.string.ams_stop_drying else R.string.ams_dry_filament),
+                        color = if (unit.isDrying) NCColor.Destructive else NCColor.AccentLight,
                     )
                 }
             }
