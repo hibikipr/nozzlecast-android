@@ -495,4 +495,6 @@
     <string name="label_printer_printing">Impression…</string>
     <string name="label_printer_sent">Étiquette envoyée à l’imprimante.</string>
     <string name="label_printer_footer">NIIMBOT D110 et D110_M. Le code QR ouvre cette bobine dans NozzleCast.</string>
+    <string name="label_printer_find_katasymbol">Chercher une imprimante KATASYMBOL</string>
+    <string name="label_printer_footer_katasymbol">La KATASYMBOL E11 imprime 11 mm du ruban et laisse les 2 premiers et 2 derniers mm vierges. Le code QR ouvre cette bobine dans NozzleCast.</string>
 </resources>

@@ -490,4 +490,6 @@
     <string name="label_printer_printing">正在列印…</string>
     <string name="label_printer_sent">標籤已傳送到印表機。</string>
     <string name="label_printer_footer">支援 NIIMBOT D110 與 D110_M。QR 碼會在 NozzleCast 中開啟此線軸。</string>
+    <string name="label_printer_find_katasymbol">尋找 KATASYMBOL 印表機</string>
+    <string name="label_printer_footer_katasymbol">KATASYMBOL E11 在 11 mm 寬的色帶上列印，首尾各 2 mm 留白。QR 碼會在 NozzleCast 中開啟此線軸。</string>
 </resources>

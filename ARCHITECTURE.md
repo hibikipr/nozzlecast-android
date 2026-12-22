@@ -216,3 +216,10 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   implementation, opened per print and closed after. `SpoolLabelRenderer` draws the layout with the bundled
   Outfit fonts (SIL OFL) and a zxing-core QR, thresholded to 1-bit at 160. The QR encodes `nozzlecast://spool/<id>`.
   The saved printer and label settings are plain preferences (not credentials). Untested on real hardware from CI.
+- **KATASYMBOL E11 labels.** `core/katasymbol` ports the iOS `KatasymbolLabel` package (itself from the MIT web
+  driver khromov/supvan-katasymbol-printer-web-ui): frame packets, the 4000-byte print buffers, a small
+  deterministic LZMA-alone encoder (golden streams byte-match the iOS ones, which LZMA-JS decodes), status
+  parsing and the print session. `KatasymbolBleClient` tries the known Supvan vendor services in order and
+  traces every service it sees, because which one an E11 offers is unconfirmed. The E11 prints 11 mm of the
+  tape and feeds the first and last 2 mm blank, so the design is laid out on 11 mm x (length - 4 mm) and padded.
+  An iOS user confirmed E11 printing on a real printer; this Android port has not touched one.

@@ -505,4 +505,6 @@
     <string name="label_printer_printing">Друк…</string>
     <string name="label_printer_sent">Етикетку надіслано на принтер.</string>
     <string name="label_printer_footer">NIIMBOT D110 і D110_M. QR-код відкриває цю котушку в NozzleCast.</string>
+    <string name="label_printer_find_katasymbol">Знайти принтер KATASYMBOL</string>
+    <string name="label_printer_footer_katasymbol">KATASYMBOL E11 друкує на 11 мм стрічки, перші й останні 2 мм лишаються порожніми. QR-код відкриває цю котушку в NozzleCast.</string>
 </resources>

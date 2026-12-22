@@ -505,4 +505,6 @@
     <string name="label_printer_printing">Drukowanie…</string>
     <string name="label_printer_sent">Etykieta wysłana do drukarki.</string>
     <string name="label_printer_footer">NIIMBOT D110 i D110_M. Kod QR otwiera tę szpulę w NozzleCast.</string>
+    <string name="label_printer_find_katasymbol">Znajdź drukarkę KATASYMBOL</string>
+    <string name="label_printer_footer_katasymbol">KATASYMBOL E11 drukuje na 11 mm taśmy i zostawia pierwsze i ostatnie 2 mm puste. Kod QR otwiera tę szpulę w NozzleCast.</string>
 </resources>

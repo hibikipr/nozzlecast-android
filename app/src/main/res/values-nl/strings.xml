@@ -495,4 +495,6 @@
     <string name="label_printer_printing">Afdrukken…</string>
     <string name="label_printer_sent">Label naar de printer gestuurd.</string>
     <string name="label_printer_footer">NIIMBOT D110 en D110_M. De QR-code opent deze spoel in NozzleCast.</string>
+    <string name="label_printer_find_katasymbol">KATASYMBOL-printer zoeken</string>
+    <string name="label_printer_footer_katasymbol">De KATASYMBOL E11 print 11 mm van de tape en laat de eerste en laatste 2 mm leeg. De QR-code opent deze spoel in NozzleCast.</string>
 </resources>
