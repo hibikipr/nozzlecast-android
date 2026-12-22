@@ -448,4 +448,36 @@
     <string name="inventory_action_delete_ellipsis">Radera …</string>
     <string name="inventory_archived_undo_message">Arkiverade %1$s %2$s</string>
     <string name="action_undo">Ångra</string>
+
+    <string name="spool_card_title">Rulle</string>
+    <string name="spool_card_edit">Redigera</string>
+    <string name="spool_card_brand_number">%1$s · Rulle #%2$s</string>
+    <string name="spool_card_empty_chip">Tom</string>
+    <string name="spool_card_stock">Lager</string>
+    <string name="spool_card_grams_left">%1$d g kvar</string>
+    <string name="spool_card_of_grams">av %1$d g</string>
+    <string name="spool_card_grams">%1$d g</string>
+    <string name="spool_card_is_empty">Den här rullen är tom</string>
+    <string name="spool_card_running_low">Snart slut</string>
+    <string name="spool_card_retire_ams_list">Ta bort tilldelning, arkivera och lägg i inköpslistan</string>
+    <string name="spool_card_retire_ams">Ta bort tilldelning och arkivera</string>
+    <string name="spool_card_retire_list">Arkivera och lägg i inköpslistan</string>
+    <string name="spool_card_retire">Arkivera rulle</string>
+    <string name="spool_card_on_list">På din inköpslista · %1$s</string>
+    <string name="spool_card_add_shopping">Lägg till i inköpslistan</string>
+    <string name="spool_card_location">Plats</string>
+    <string name="spool_card_restore">Återställ rulle</string>
+    <string name="spool_card_move">Flytta…</string>
+    <string name="spool_card_unassign">Ta bort tilldelning</string>
+    <string name="spool_card_assign_anyway">Tilldela AMS ändå…</string>
+    <string name="spool_card_choose_slot">Välj AMS-fack…</string>
+    <string name="spool_card_suggestion_reason">Laddat, utan tilldelad rulle, och skrivaren rapporterar ett matchande filament.</string>
+    <string name="spool_card_assign_this_slot">Tilldela det här facket</string>
+    <string name="spool_card_assign_title">Tilldela det här facket?</string>
+    <string name="spool_card_assign_message">Din server skickar den här rullens filamentinställningar (%1$s, %2$s) till skrivaren för %3$s.</string>
+    <string name="spool_card_assign_confirm">Tilldela AMS</string>
+    <string name="spool_card_picker_title">Välj AMS-fack</string>
+    <string name="spool_card_picker_empty_slot">Tom</string>
+    <string name="spool_card_not_found">Den spolen finns inte i ditt lager.</string>
+    <string name="spool_card_picker_empty">Inga AMS-platser hittades.</string>
 </resources>

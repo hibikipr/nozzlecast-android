@@ -443,4 +443,36 @@
     <string name="inventory_action_delete_ellipsis">刪除…</string>
     <string name="inventory_archived_undo_message">已封存 %1$s %2$s</string>
     <string name="action_undo">復原</string>
+
+    <string name="spool_card_title">料盤</string>
+    <string name="spool_card_edit">編輯</string>
+    <string name="spool_card_brand_number">%1$s · 料盤 #%2$s</string>
+    <string name="spool_card_empty_chip">空</string>
+    <string name="spool_card_stock">庫存</string>
+    <string name="spool_card_grams_left">剩餘 %1$d 克</string>
+    <string name="spool_card_of_grams">/ %1$d 克</string>
+    <string name="spool_card_grams">%1$d g</string>
+    <string name="spool_card_is_empty">此料盤已用完</string>
+    <string name="spool_card_running_low">即將用完</string>
+    <string name="spool_card_retire_ams_list">取消指派、封存並加入購物清單</string>
+    <string name="spool_card_retire_ams">取消指派並封存</string>
+    <string name="spool_card_retire_list">封存並加入購物清單</string>
+    <string name="spool_card_retire">封存料盤</string>
+    <string name="spool_card_on_list">在你的購物清單 · %1$s</string>
+    <string name="spool_card_add_shopping">加入購物清單</string>
+    <string name="spool_card_location">位置</string>
+    <string name="spool_card_restore">還原料盤</string>
+    <string name="spool_card_move">移動…</string>
+    <string name="spool_card_unassign">取消指派</string>
+    <string name="spool_card_assign_anyway">仍然指派給 AMS…</string>
+    <string name="spool_card_choose_slot">選擇 AMS 槽位…</string>
+    <string name="spool_card_suggestion_reason">已裝載、未指派料盤，且印表機回報的線材與之相符。</string>
+    <string name="spool_card_assign_this_slot">指派到此槽位</string>
+    <string name="spool_card_assign_title">指派到此槽位？</string>
+    <string name="spool_card_assign_message">伺服器會將此料盤的線材設定（%1$s，%2$s）傳送到印表機的 %3$s。</string>
+    <string name="spool_card_assign_confirm">指派給 AMS</string>
+    <string name="spool_card_picker_title">選擇 AMS 槽位</string>
+    <string name="spool_card_picker_empty_slot">空</string>
+    <string name="spool_card_not_found">此線軸不在您的庫存中。</string>
+    <string name="spool_card_picker_empty">找不到 AMS 槽位。</string>
 </resources>

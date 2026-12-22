@@ -448,4 +448,36 @@
     <string name="inventory_action_delete_ellipsis">Apagar…</string>
     <string name="inventory_archived_undo_message">%1$s %2$s arquivado</string>
     <string name="action_undo">Desfazer</string>
+
+    <string name="spool_card_title">Carretel</string>
+    <string name="spool_card_edit">Editar</string>
+    <string name="spool_card_brand_number">%1$s · Carretel #%2$s</string>
+    <string name="spool_card_empty_chip">Vazio</string>
+    <string name="spool_card_stock">Estoque</string>
+    <string name="spool_card_grams_left">restam %1$d g</string>
+    <string name="spool_card_of_grams">de %1$d g</string>
+    <string name="spool_card_grams">%1$d g</string>
+    <string name="spool_card_is_empty">Este carretel está vazio</string>
+    <string name="spool_card_running_low">Acabando</string>
+    <string name="spool_card_retire_ams_list">Desatribuir, arquivar e adicionar à Lista de Compras</string>
+    <string name="spool_card_retire_ams">Desatribuir e arquivar</string>
+    <string name="spool_card_retire_list">Arquivar e adicionar à Lista de Compras</string>
+    <string name="spool_card_retire">Arquivar Carretel</string>
+    <string name="spool_card_on_list">Na sua lista de compras · %1$s</string>
+    <string name="spool_card_add_shopping">Adicionar à Lista de Compras</string>
+    <string name="spool_card_location">Local</string>
+    <string name="spool_card_restore">Restaurar Carretel</string>
+    <string name="spool_card_move">Mover…</string>
+    <string name="spool_card_unassign">Desatribuir</string>
+    <string name="spool_card_assign_anyway">Atribuir ao AMS mesmo assim…</string>
+    <string name="spool_card_choose_slot">Escolher slot do AMS…</string>
+    <string name="spool_card_suggestion_reason">Carregado, sem carretel atribuído, e a impressora informa um filamento correspondente.</string>
+    <string name="spool_card_assign_this_slot">Atribuir a este slot</string>
+    <string name="spool_card_assign_title">Atribuir a este slot?</string>
+    <string name="spool_card_assign_message">Seu servidor enviará à impressora as configurações de filamento deste carretel (%1$s, %2$s) para %3$s.</string>
+    <string name="spool_card_assign_confirm">Atribuir ao AMS</string>
+    <string name="spool_card_picker_title">Escolher slot do AMS</string>
+    <string name="spool_card_picker_empty_slot">Vazio</string>
+    <string name="spool_card_not_found">Esse carretel não está no seu inventário.</string>
+    <string name="spool_card_picker_empty">Nenhum slot do AMS encontrado.</string>
 </resources>

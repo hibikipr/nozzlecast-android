@@ -1,5 +1,6 @@
 package com.victormanuel.nozzlecast.core.store
 
+import com.victormanuel.nozzlecast.core.model.AMSUnit
 import com.victormanuel.nozzlecast.core.model.AlertFeedState
 import com.victormanuel.nozzlecast.core.model.AlertHistoryEntry
 import com.victormanuel.nozzlecast.core.model.ArchiveCoverCandidate
@@ -7,6 +8,7 @@ import com.victormanuel.nozzlecast.core.model.ArchiveCoverMatcher
 import com.victormanuel.nozzlecast.core.model.BambuddyMapper
 import com.victormanuel.nozzlecast.core.model.LivePrintNotificationData
 import com.victormanuel.nozzlecast.core.model.MaintenanceTask
+import com.victormanuel.nozzlecast.core.model.MaterialFamily
 import com.victormanuel.nozzlecast.core.model.MockData
 import com.victormanuel.nozzlecast.core.model.PrintRecord
 import com.victormanuel.nozzlecast.core.model.PrintVerdict
@@ -23,6 +25,8 @@ import com.victormanuel.nozzlecast.core.network.BambuddyApiClient
 import com.victormanuel.nozzlecast.core.network.BambuddyApiException
 import com.victormanuel.nozzlecast.core.network.BambuddyAssignmentDto
 import com.victormanuel.nozzlecast.core.network.BambuddyDryingPlanDto
+import com.victormanuel.nozzlecast.core.scan.SlotCandidate
+import com.victormanuel.nozzlecast.core.scan.SlotSuggestion
 import com.victormanuel.nozzlecast.core.network.BambuddyEventStream
 import com.victormanuel.nozzlecast.core.network.BambuddyObicoStatusDto
 import com.victormanuel.nozzlecast.core.network.BambuddyPrinterDto
@@ -901,6 +905,37 @@ class AppStore(
     // MARK: Inventory & shopping list
 
     fun lowStockSpools(): List<Spool> = _state.value.spools.filter { it.isLowStock }
+
+    /**
+     * AMS slots a scanned spool was probably just loaded into: loaded, no spool assigned, same material
+     * family, closest colour first. The spool card offers the top one.
+     */
+    fun suggestedSlots(spool: Spool): List<SlotCandidate> {
+        if (spool.isArchived) return emptyList()
+        val candidates = _state.value.printers.flatMap { printer ->
+            printer.amsUnits.flatMap { unit ->
+                unit.trays.map { tray ->
+                    SlotCandidate(
+                        printerId = printer.id,
+                        amsIndex = tray.amsIndex,
+                        trayIndex = tray.trayIndex,
+                        isLoaded = tray.isLoaded,
+                        assignedSpoolId = tray.spoolId,
+                        materialLabel = tray.rawMaterialLabel,
+                        colorHex = tray.rawColorHex,
+                    )
+                }
+            }
+        }
+        return SlotSuggestion.rank(candidates, spool.material, spool.colorHex, MaterialFamily::same)
+    }
+
+    /** "Vic H2C · AMS 1 · Slot 4", named the way every AMS screen names a slot. */
+    fun slotTitle(printerId: String, amsIndex: Int, trayIndex: Int): String {
+        val printer = printerById(printerId)
+        val unitName = printer?.amsUnitName(amsIndex) ?: AMSUnit.fallbackName(amsIndex)
+        return "${printer?.name ?: "Printer"} · $unitName · Slot ${trayIndex + 1}"
+    }
 
     fun shoppingListItemFor(spool: Spool): ShoppingListItem? =
         _state.value.shoppingList.firstOrNull { it.describes(spool) }

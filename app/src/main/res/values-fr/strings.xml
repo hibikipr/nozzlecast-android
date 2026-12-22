@@ -448,4 +448,36 @@
     <string name="inventory_action_delete_ellipsis">Supprimer…</string>
     <string name="inventory_archived_undo_message">%1$s %2$s archivée</string>
     <string name="action_undo">Annuler</string>
+
+    <string name="spool_card_title">Bobine</string>
+    <string name="spool_card_edit">Modifier</string>
+    <string name="spool_card_brand_number">%1$s · Bobine nº %2$s</string>
+    <string name="spool_card_empty_chip">Vide</string>
+    <string name="spool_card_stock">Stock</string>
+    <string name="spool_card_grams_left">%1$d g restants</string>
+    <string name="spool_card_of_grams">sur %1$d g</string>
+    <string name="spool_card_grams">%1$d g</string>
+    <string name="spool_card_is_empty">Cette bobine est vide</string>
+    <string name="spool_card_running_low">Bientôt épuisée</string>
+    <string name="spool_card_retire_ams_list">Retirer, archiver et ajouter à la liste d’achats</string>
+    <string name="spool_card_retire_ams">Retirer et archiver</string>
+    <string name="spool_card_retire_list">Archiver et ajouter à la liste d’achats</string>
+    <string name="spool_card_retire">Archiver la bobine</string>
+    <string name="spool_card_on_list">Dans votre liste d’achats · %1$s</string>
+    <string name="spool_card_add_shopping">Ajouter à la liste d’achats</string>
+    <string name="spool_card_location">Lieu</string>
+    <string name="spool_card_restore">Restaurer la bobine</string>
+    <string name="spool_card_move">Déplacer…</string>
+    <string name="spool_card_unassign">Retirer</string>
+    <string name="spool_card_assign_anyway">Attribuer à l’AMS quand même…</string>
+    <string name="spool_card_choose_slot">Choisir un emplacement AMS…</string>
+    <string name="spool_card_suggestion_reason">Chargé, sans bobine attribuée, et l’imprimante signale un filament correspondant.</string>
+    <string name="spool_card_assign_this_slot">Attribuer à cet emplacement</string>
+    <string name="spool_card_assign_title">Attribuer à cet emplacement ?</string>
+    <string name="spool_card_assign_message">Votre serveur enverra à l’imprimante les réglages de filament de cette bobine (%1$s, %2$s) pour %3$s.</string>
+    <string name="spool_card_assign_confirm">Attribuer à l’AMS</string>
+    <string name="spool_card_picker_title">Choisir un emplacement AMS</string>
+    <string name="spool_card_picker_empty_slot">Vide</string>
+    <string name="spool_card_not_found">Cette bobine n\'est pas dans votre inventaire.</string>
+    <string name="spool_card_picker_empty">Aucun emplacement AMS trouvé.</string>
 </resources>

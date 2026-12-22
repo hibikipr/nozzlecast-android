@@ -443,4 +443,36 @@
     <string name="inventory_action_delete_ellipsis">삭제…</string>
     <string name="inventory_archived_undo_message">%1$s %2$s 보관됨</string>
     <string name="action_undo">실행 취소</string>
+
+    <string name="spool_card_title">스풀</string>
+    <string name="spool_card_edit">편집</string>
+    <string name="spool_card_brand_number">%1$s · 스풀 #%2$s</string>
+    <string name="spool_card_empty_chip">비어 있음</string>
+    <string name="spool_card_stock">재고</string>
+    <string name="spool_card_grams_left">%1$d g 남음</string>
+    <string name="spool_card_of_grams">/ %1$d g</string>
+    <string name="spool_card_grams">%1$d g</string>
+    <string name="spool_card_is_empty">이 스풀은 비어 있습니다</string>
+    <string name="spool_card_running_low">곧 소진</string>
+    <string name="spool_card_retire_ams_list">할당 해제, 보관 후 쇼핑 목록에 추가</string>
+    <string name="spool_card_retire_ams">할당 해제 후 보관</string>
+    <string name="spool_card_retire_list">보관 후 쇼핑 목록에 추가</string>
+    <string name="spool_card_retire">스풀 보관</string>
+    <string name="spool_card_on_list">쇼핑 목록 · %1$s</string>
+    <string name="spool_card_add_shopping">쇼핑 목록에 추가</string>
+    <string name="spool_card_location">위치</string>
+    <string name="spool_card_restore">스풀 복원</string>
+    <string name="spool_card_move">이동…</string>
+    <string name="spool_card_unassign">할당 해제</string>
+    <string name="spool_card_assign_anyway">그래도 AMS에 할당…</string>
+    <string name="spool_card_choose_slot">AMS 슬롯 선택…</string>
+    <string name="spool_card_suggestion_reason">장착되어 있지만 할당된 스풀이 없고, 프린터가 일치하는 필라멘트를 보고합니다.</string>
+    <string name="spool_card_assign_this_slot">이 슬롯에 할당</string>
+    <string name="spool_card_assign_title">이 슬롯에 할당할까요?</string>
+    <string name="spool_card_assign_message">서버가 이 스풀의 필라멘트 설정(%1$s, %2$s)을 %3$s용으로 프린터에 보냅니다.</string>
+    <string name="spool_card_assign_confirm">AMS에 할당</string>
+    <string name="spool_card_picker_title">AMS 슬롯 선택</string>
+    <string name="spool_card_picker_empty_slot">비어 있음</string>
+    <string name="spool_card_not_found">이 스풀은 재고에 없습니다.</string>
+    <string name="spool_card_picker_empty">AMS 슬롯을 찾을 수 없습니다.</string>
 </resources>

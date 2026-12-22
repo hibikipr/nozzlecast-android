@@ -448,4 +448,36 @@
     <string name="inventory_action_delete_ellipsis">Sil…</string>
     <string name="inventory_archived_undo_message">%1$s %2$s arşivlendi</string>
     <string name="action_undo">Geri Al</string>
+
+    <string name="spool_card_title">Makara</string>
+    <string name="spool_card_edit">Düzenle</string>
+    <string name="spool_card_brand_number">%1$s · Makara #%2$s</string>
+    <string name="spool_card_empty_chip">Boş</string>
+    <string name="spool_card_stock">Stok</string>
+    <string name="spool_card_grams_left">%1$d g kaldı</string>
+    <string name="spool_card_of_grams">/ %1$d g</string>
+    <string name="spool_card_grams">%1$d g</string>
+    <string name="spool_card_is_empty">Bu makara boş</string>
+    <string name="spool_card_running_low">Azalıyor</string>
+    <string name="spool_card_retire_ams_list">Atamayı kaldır, arşivle ve alışveriş listesine ekle</string>
+    <string name="spool_card_retire_ams">Atamayı kaldır ve arşivle</string>
+    <string name="spool_card_retire_list">Arşivle ve alışveriş listesine ekle</string>
+    <string name="spool_card_retire">Makarayı Arşivle</string>
+    <string name="spool_card_on_list">Alışveriş listenizde · %1$s</string>
+    <string name="spool_card_add_shopping">Alışveriş Listesine Ekle</string>
+    <string name="spool_card_location">Konum</string>
+    <string name="spool_card_restore">Makarayı Geri Yükle</string>
+    <string name="spool_card_move">Taşı…</string>
+    <string name="spool_card_unassign">Atamayı Kaldır</string>
+    <string name="spool_card_assign_anyway">Yine de AMS’ye Ata…</string>
+    <string name="spool_card_choose_slot">AMS Yuvası Seç…</string>
+    <string name="spool_card_suggestion_reason">Yüklü, atanmış makara yok ve yazıcı eşleşen bir filament bildiriyor.</string>
+    <string name="spool_card_assign_this_slot">Bu Yuvaya Ata</string>
+    <string name="spool_card_assign_title">Bu yuvaya atansın mı?</string>
+    <string name="spool_card_assign_message">Sunucunuz bu makaranın filament ayarlarını (%1$s, %2$s) %3$s için yazıcıya gönderecek.</string>
+    <string name="spool_card_assign_confirm">AMS’ye Ata</string>
+    <string name="spool_card_picker_title">AMS Yuvası Seç</string>
+    <string name="spool_card_picker_empty_slot">Boş</string>
+    <string name="spool_card_not_found">Bu makara envanterinde yok.</string>
+    <string name="spool_card_picker_empty">AMS yuvası bulunamadı.</string>
 </resources>

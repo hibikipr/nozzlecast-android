@@ -458,4 +458,36 @@
     <string name="inventory_action_delete_ellipsis">Удалить…</string>
     <string name="inventory_archived_undo_message">%1$s %2$s в архиве</string>
     <string name="action_undo">Отменить</string>
+
+    <string name="spool_card_title">Катушка</string>
+    <string name="spool_card_edit">Изменить</string>
+    <string name="spool_card_brand_number">%1$s · Катушка №%2$s</string>
+    <string name="spool_card_empty_chip">Пусто</string>
+    <string name="spool_card_stock">Остаток</string>
+    <string name="spool_card_grams_left">осталось %1$d г</string>
+    <string name="spool_card_of_grams">из %1$d г</string>
+    <string name="spool_card_grams">%1$d g</string>
+    <string name="spool_card_is_empty">Эта катушка пуста</string>
+    <string name="spool_card_running_low">Заканчивается</string>
+    <string name="spool_card_retire_ams_list">Снять, архивировать и добавить в список покупок</string>
+    <string name="spool_card_retire_ams">Снять и архивировать</string>
+    <string name="spool_card_retire_list">Архивировать и добавить в список покупок</string>
+    <string name="spool_card_retire">Отправить катушку в архив</string>
+    <string name="spool_card_on_list">В вашем списке покупок · %1$s</string>
+    <string name="spool_card_add_shopping">Добавить в список покупок</string>
+    <string name="spool_card_location">Расположение</string>
+    <string name="spool_card_restore">Восстановить катушку</string>
+    <string name="spool_card_move">Переместить…</string>
+    <string name="spool_card_unassign">Снять</string>
+    <string name="spool_card_assign_anyway">Всё равно назначить в AMS…</string>
+    <string name="spool_card_choose_slot">Выбрать слот AMS…</string>
+    <string name="spool_card_suggestion_reason">Загружен, катушка не назначена, и принтер сообщает о подходящем филаменте.</string>
+    <string name="spool_card_assign_this_slot">Назначить в этот слот</string>
+    <string name="spool_card_assign_title">Назначить в этот слот?</string>
+    <string name="spool_card_assign_message">Сервер отправит на принтер настройки филамента этой катушки (%1$s, %2$s) для %3$s.</string>
+    <string name="spool_card_assign_confirm">Назначить в AMS</string>
+    <string name="spool_card_picker_title">Выбрать слот AMS</string>
+    <string name="spool_card_picker_empty_slot">Пусто</string>
+    <string name="spool_card_not_found">Этой катушки нет в вашем инвентаре.</string>
+    <string name="spool_card_picker_empty">Слоты AMS не найдены.</string>
 </resources>

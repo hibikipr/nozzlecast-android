@@ -448,4 +448,36 @@
     <string name="inventory_action_delete_ellipsis">Eliminar…</string>
     <string name="inventory_archived_undo_message">%1$s %2$s archivada</string>
     <string name="action_undo">Deshacer</string>
+
+    <string name="spool_card_title">Bobina</string>
+    <string name="spool_card_edit">Editar</string>
+    <string name="spool_card_brand_number">%1$s · Bobina #%2$s</string>
+    <string name="spool_card_empty_chip">Vacía</string>
+    <string name="spool_card_stock">Existencias</string>
+    <string name="spool_card_grams_left">quedan %1$d g</string>
+    <string name="spool_card_of_grams">de %1$d g</string>
+    <string name="spool_card_grams">%1$d g</string>
+    <string name="spool_card_is_empty">Esta bobina está vacía</string>
+    <string name="spool_card_running_low">Queda poco</string>
+    <string name="spool_card_retire_ams_list">Desasignar, archivar y añadir a la lista de la compra</string>
+    <string name="spool_card_retire_ams">Desasignar y archivar</string>
+    <string name="spool_card_retire_list">Archivar y añadir a la lista de la compra</string>
+    <string name="spool_card_retire">Archivar bobina</string>
+    <string name="spool_card_on_list">En su lista de la compra · %1$s</string>
+    <string name="spool_card_add_shopping">Añadir a la lista de la compra</string>
+    <string name="spool_card_location">Ubicación</string>
+    <string name="spool_card_restore">Restaurar bobina</string>
+    <string name="spool_card_move">Mover…</string>
+    <string name="spool_card_unassign">Desasignar</string>
+    <string name="spool_card_assign_anyway">Asignar al AMS de todos modos…</string>
+    <string name="spool_card_choose_slot">Elegir ranura del AMS…</string>
+    <string name="spool_card_suggestion_reason">Cargada, sin bobina asignada, y la impresora indica un filamento que coincide.</string>
+    <string name="spool_card_assign_this_slot">Asignar a esta ranura</string>
+    <string name="spool_card_assign_title">¿Asignar a esta ranura?</string>
+    <string name="spool_card_assign_message">Tu servidor enviará a la impresora los ajustes de filamento de esta bobina (%1$s, %2$s) para %3$s.</string>
+    <string name="spool_card_assign_confirm">Asignar al AMS</string>
+    <string name="spool_card_picker_title">Elegir ranura del AMS</string>
+    <string name="spool_card_picker_empty_slot">Vacía</string>
+    <string name="spool_card_not_found">Esa bobina no está en tu inventario.</string>
+    <string name="spool_card_picker_empty">No se encontraron ranuras AMS.</string>
 </resources>

@@ -91,6 +91,7 @@ import com.victormanuel.nozzlecast.core.network.TagLinkOrigin
 import com.victormanuel.nozzlecast.core.scan.BambuRfidParser
 import com.victormanuel.nozzlecast.core.scan.BambuddyMaterials
 import com.victormanuel.nozzlecast.core.scan.FilamentLabelReader
+import com.victormanuel.nozzlecast.core.scan.SpoolDeepLink
 import com.victormanuel.nozzlecast.core.scan.ScannedResult
 import com.victormanuel.nozzlecast.core.scan.SpoolEffectOptions
 import com.victormanuel.nozzlecast.core.scan.SpoolTagMatcher
@@ -130,6 +131,7 @@ fun ScanScreen(
     state: AppState,
     appStore: AppStore,
     onViewInventory: (spoolId: String?) -> Unit,
+    onOpenSpoolCard: (spoolId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -429,7 +431,13 @@ fun ScanScreen(
                                 scanMode = CameraScanMode.BARCODE,
                                 onBarcodeDetected = { code ->
                                     if (step == ScanStep.CAPTURE) {
-                                        runBarcodeLookup(code, notifyMissing = true)
+                                        // Our own spool label: open its card instead of a catalog lookup.
+                                        val labelSpoolId = SpoolDeepLink.spoolId(code)
+                                        if (labelSpoolId != null) {
+                                            onOpenSpoolCard(labelSpoolId)
+                                        } else {
+                                            runBarcodeLookup(code, notifyMissing = true)
+                                        }
                                     }
                                 },
                                 onLabelCaptured = {},
