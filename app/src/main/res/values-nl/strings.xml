@@ -77,6 +77,15 @@
     <string name="notification_percent">%1$d%%</string>
     <string name="ams_drying_prefix">Drogen</string>
     <string name="ams_drying_filament">%1$s drogen</string>
+    <string name="ams_dry_filament">Filament drogen</string>
+    <string name="ams_stop_drying">Drogen stoppen</string>
+    <string name="ams_dry_title">Filament drogen · %1$s</string>
+    <string name="ams_dry_temperature">Temperatuur</string>
+    <string name="ams_dry_time">Tijd</string>
+    <string name="ams_dry_hours">%1$d u</string>
+    <string name="ams_dry_filament_label">Filament</string>
+    <string name="ams_dry_footer">Begint met de suggestie van de server voor de spoelen in deze eenheid. De AMS 2 Pro droogt tot 65 °C; de server of printer weigert een cyclus die niet kan en zegt waarom.</string>
+    <string name="ams_dry_start">Start</string>
     <string name="ams_drying_temp">%1$d°C</string>
     <string name="ams_humidity_rh">%1$d%% RH</string>
     <string name="ams_temp_c">%1$d°C</string>

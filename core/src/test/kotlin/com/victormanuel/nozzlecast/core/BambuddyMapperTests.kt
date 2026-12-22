@@ -293,4 +293,17 @@ class BambuddyMapperTests {
         assertEquals("Office P1S", usage.printerName)
         assertEquals(42.5, usage.grams)
     }
+
+    @Test
+    fun `multi-model queue jobs list every model once`() {
+        assertEquals("X1C / P1S / P1P", BambuddyMapper.anyModelsLabel("X1C", listOf("P1S", "P1P")))
+        assertEquals("P1S", BambuddyMapper.anyModelsLabel("P1S", null))
+        assertEquals("P1S", BambuddyMapper.anyModelsLabel("P1S", listOf("p1s", " ")))
+        assertNull(BambuddyMapper.anyModelsLabel(null, null))
+
+        val queue = BambuddyMapper.mapQueue(
+            listOf(BambuddyQueueItemDto(id = 1, targetModel = "X1C", extraTargetModels = listOf("P1S"), position = 1, status = "pending", manualStart = false)),
+        ) { null }
+        assertEquals("Any X1C / P1S", queue.single().destination)
+    }
 }

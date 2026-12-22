@@ -77,6 +77,15 @@
     <string name="notification_percent">%1$d%%</string>
     <string name="ams_drying_prefix">In essiccazione</string>
     <string name="ams_drying_filament">Asciugatura %1$s</string>
+    <string name="ams_dry_filament">Asciuga filamento</string>
+    <string name="ams_stop_drying">Interrompi asciugatura</string>
+    <string name="ams_dry_title">Asciuga filamento · %1$s</string>
+    <string name="ams_dry_temperature">Temperatura</string>
+    <string name="ams_dry_time">Tempo</string>
+    <string name="ams_dry_hours">%1$d h</string>
+    <string name="ams_dry_filament_label">Filamento</string>
+    <string name="ams_dry_footer">Parte dal suggerimento del server per le bobine di questa unità. L\'AMS 2 Pro asciuga fino a 65 °C; il server o la stampante rifiutano un ciclo che non possono eseguire e ne spiegano il motivo.</string>
+    <string name="ams_dry_start">Avvia</string>
     <string name="ams_drying_temp">%1$d°C</string>
     <string name="ams_humidity_rh">%1$d%% RH</string>
     <string name="ams_temp_c">%1$d°C</string>

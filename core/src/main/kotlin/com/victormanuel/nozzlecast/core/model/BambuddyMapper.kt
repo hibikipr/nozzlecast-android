@@ -445,6 +445,15 @@ object BambuddyMapper {
         return name.takeIf { it.isNotEmpty() }
     }
 
+    /** "X1C / P1S" for a job that may run on several models (Bambuddy 1.4.1), "P1S" for one, null for none. */
+    fun anyModelsLabel(primary: String?, extra: List<String>?): String? {
+        val seen = mutableSetOf<String>()
+        val models = (listOf(primary) + (extra ?: emptyList()))
+            .mapNotNull { it?.trim() }
+            .filter { it.isNotEmpty() && seen.add(it.lowercase(Locale.ROOT)) }
+        return models.takeIf { it.isNotEmpty() }?.joinToString(" / ")
+    }
+
     fun mapQueue(
         dtos: List<BambuddyQueueItemDto>,
         printerName: (String) -> String?,
@@ -457,7 +466,7 @@ object BambuddyMapper {
         val printerId = dto.printerId?.let { "bb-$it" }
         val destination = printerId?.let(printerName)
             ?: dto.printerName
-            ?: dto.targetModel?.let { "Any $it" }
+            ?: anyModelsLabel(dto.targetModel, dto.extraTargetModels)?.let { "Any $it" }
             ?: "Any printer"
         val thumbnail = dto.archiveId?.let { QueuedPrint.Thumbnail.Archive(it) }
             ?: dto.libraryFileId?.let { QueuedPrint.Thumbnail.LibraryFile(it) }

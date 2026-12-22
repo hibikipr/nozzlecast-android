@@ -302,6 +302,48 @@ class BambuddyApiClient(
         send("/api/v1/printers/$printerId/ams/$amsId/slot/$trayId/refresh", HttpMethod.Post)
     }
 
+    // MARK: AMS drying (Bambuddy 1.4)
+
+    /**
+     * What Bambuddy would dry this AMS unit at (`GET /printers/{id}/ams/{ams}/drying-plan`). HTTP 400 means
+     * the unit isn't a dryer, 404 that it isn't reported. Every field is optional.
+     */
+    suspend fun dryingPlan(printerId: Int, amsId: Int): BambuddyDryingPlanDto =
+        withServerDetail { get("/api/v1/printers/$printerId/ams/$amsId/drying-plan") }
+
+    /**
+     * Starts a drying cycle. Bambuddy answers 400 for a model or firmware that can't dry from the app and
+     * 409 with the reason when the AMS is busy, short of power or has filament at its outlet.
+     */
+    suspend fun startDrying(printerId: Int, amsId: Int, temp: Int, hours: Int, filament: String) {
+        withServerDetail {
+            send(
+                "/api/v1/printers/$printerId/drying/start",
+                HttpMethod.Post,
+                query = listOf(
+                    "ams_id" to amsId.toString(),
+                    "temp" to temp.toString(),
+                    "duration" to hours.toString(),
+                    "filament" to filament,
+                ),
+            )
+        }
+    }
+
+    suspend fun stopDrying(printerId: Int, amsId: Int) {
+        withServerDetail {
+            send("/api/v1/printers/$printerId/drying/stop", HttpMethod.Post, query = listOf("ams_id" to amsId.toString()))
+        }
+    }
+
+    /** FastAPI errors arrive as `{"detail":"..."}`; the drying routes' details are written for people. */
+    private suspend fun <T> withServerDetail(operation: suspend () -> T): T = try {
+        operation()
+    } catch (e: BambuddyApiException.Http) {
+        val detail = serverDetail(e.body)
+        throw if (detail != null) BambuddyApiException.Http(e.statusCode, detail) else e
+    }
+
     suspend fun setSmartPlug(plugId: Int, on: Boolean) {
         sendJsonUnit(
             "/api/v1/smart-plugs/$plugId/control",
@@ -525,6 +567,18 @@ class BambuddyApiClient(
     }
 
     companion object {
+        /** The `detail` string of a FastAPI error body, or null when the body isn't that shape. */
+        fun serverDetail(body: String): String? = try {
+            (NozzleCastJson.parseToJsonElement(body) as? kotlinx.serialization.json.JsonObject)
+                ?.get("detail")
+                ?.let { it as? kotlinx.serialization.json.JsonPrimitive }
+                ?.takeIf { it.isString }
+                ?.content
+                ?.takeIf { it.isNotEmpty() }
+        } catch (_: Exception) {
+            null
+        }
+
         fun defaultHttpClient(): HttpClient = HttpClient(OkHttp) {
             install(HttpTimeout) {
                 requestTimeoutMillis = 15_000

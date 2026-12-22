@@ -77,6 +77,15 @@
     <string name="notification_percent">%1$d%%</string>
     <string name="ams_drying_prefix">Secando</string>
     <string name="ams_drying_filament">Secando %1$s</string>
+    <string name="ams_dry_filament">Secar filamento</string>
+    <string name="ams_stop_drying">Parar secagem</string>
+    <string name="ams_dry_title">Secar filamento · %1$s</string>
+    <string name="ams_dry_temperature">Temperatura</string>
+    <string name="ams_dry_time">Tempo</string>
+    <string name="ams_dry_hours">%1$d h</string>
+    <string name="ams_dry_filament_label">Filamento</string>
+    <string name="ams_dry_footer">Começa com a sugestão do servidor para os carretéis desta unidade. O AMS 2 Pro seca até 65 °C; o servidor ou a impressora recusa um ciclo que não pode executar e explica o motivo.</string>
+    <string name="ams_dry_start">Iniciar</string>
     <string name="ams_drying_temp">%1$d°C</string>
     <string name="ams_humidity_rh">%1$d%% RH</string>
     <string name="ams_temp_c">%1$d°C</string>

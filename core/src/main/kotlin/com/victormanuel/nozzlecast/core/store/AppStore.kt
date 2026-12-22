@@ -22,6 +22,7 @@ import com.victormanuel.nozzlecast.core.model.SpoolUsageRecord
 import com.victormanuel.nozzlecast.core.network.BambuddyApiClient
 import com.victormanuel.nozzlecast.core.network.BambuddyApiException
 import com.victormanuel.nozzlecast.core.network.BambuddyAssignmentDto
+import com.victormanuel.nozzlecast.core.network.BambuddyDryingPlanDto
 import com.victormanuel.nozzlecast.core.network.BambuddyEventStream
 import com.victormanuel.nozzlecast.core.network.BambuddyObicoStatusDto
 import com.victormanuel.nozzlecast.core.network.BambuddyPrinterDto
@@ -708,6 +709,45 @@ class AppStore(
         val bbId = bambuddyId(printerId) ?: if (_state.value.isShowingDemoData) 0 else return
         performPrinterAction { client ->
             client.rereadRfid(bbId, amsIndex, trayIndex)
+        }
+    }
+
+    /**
+     * Whether the app offers AMS drying controls for a printer: a Bambu printer whose server reports
+     * Developer LAN mode on, because drying is an MQTT command like pause and stop. Untested on hardware.
+     */
+    fun canControlDrying(printerId: String): Boolean {
+        val printer = printerById(printerId) ?: return false
+        return printer.isBambuProvider && !printer.lacksDeveloperMode
+    }
+
+    /** The server's suggested temperature, time and filament for one AMS unit, or null when it has none. */
+    suspend fun dryingPlan(printerId: String, amsIndex: Int): BambuddyDryingPlanDto? {
+        if (_state.value.isShowingDemoData) return null
+        val bbId = bambuddyId(printerId) ?: return null
+        val client = currentClient() ?: return null
+        return try {
+            client.dryingPlan(bbId, amsIndex)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    suspend fun startDrying(printerId: String, amsIndex: Int, temp: Int, hours: Int, filament: String) {
+        if (refuseWithoutDeveloperMode(printerId)) return
+        val bbId = bambuddyId(printerId) ?: if (_state.value.isShowingDemoData) 0 else return
+        performPrinterAction { client ->
+            client.startDrying(bbId, amsIndex, temp, hours, filament)
+        }
+    }
+
+    suspend fun stopDrying(printerId: String, amsIndex: Int) {
+        if (refuseWithoutDeveloperMode(printerId)) return
+        val bbId = bambuddyId(printerId) ?: if (_state.value.isShowingDemoData) 0 else return
+        performPrinterAction { client ->
+            client.stopDrying(bbId, amsIndex)
         }
     }
 

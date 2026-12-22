@@ -153,6 +153,13 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   printer for the server connection (`AppStore.printersWithoutCover`) so it isn't re-requested on
   every refresh, and the notification then has no cover image (never the live camera snapshot).
   There is no SpoolBuddy or queue "Start now" UI on Android, so nothing else needs hiding.
+- **AMS drying (Bambuddy 1.4), gated like pause and stop.** Dry/Stop buttons show on a unit that
+  reports humidity, is an AMS HT or is a rack unit, only for a Bambu printer whose server reports
+  Developer LAN mode on (`AppStore.canControlDrying`), because drying is an MQTT command. `DryingSheet`
+  starts from the server's `drying-plan` (temperature, hours, filament) and the server's `detail`
+  text is shown on a 400/409 refusal. Untested on hardware, same as iOS.
+- **Multi-model queue jobs (Bambuddy 1.4.1).** `extra_target_models` is decoded and a job queued for
+  several models reads "Any X1C / P1S" (`BambuddyMapper.anyModelsLabel`); older servers keep one model.
 - **`Spool.material` is a raw `String`.** Bambuddy accepts arbitrary material strings, so
   `FilamentMaterial` is only a coarse helper, never the source of truth.
 - **Bambuddy 1.3.0 queue holds & per-print verdicts.** `QueueStartFilamentHoldException` parses

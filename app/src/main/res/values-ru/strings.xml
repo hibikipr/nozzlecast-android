@@ -77,6 +77,15 @@
     <string name="notification_percent">%1$d%%</string>
     <string name="ams_drying_prefix">Сушка</string>
     <string name="ams_drying_filament">Сушка %1$s</string>
+    <string name="ams_dry_filament">Сушить филамент</string>
+    <string name="ams_stop_drying">Остановить сушку</string>
+    <string name="ams_dry_title">Сушка филамента · %1$s</string>
+    <string name="ams_dry_temperature">Температура</string>
+    <string name="ams_dry_time">Время</string>
+    <string name="ams_dry_hours">%1$d ч</string>
+    <string name="ams_dry_filament_label">Филамент</string>
+    <string name="ams_dry_footer">Начинает с предложения сервера для катушек в этом блоке. AMS 2 Pro сушит до 65°C; сервер или принтер отклоняет цикл, который не может выполнить, и объясняет причину.</string>
+    <string name="ams_dry_start">Старт</string>
     <string name="ams_drying_temp">%1$d°C</string>
     <string name="ams_humidity_rh">%1$d%% RH</string>
     <string name="ams_temp_c">%1$d°C</string>

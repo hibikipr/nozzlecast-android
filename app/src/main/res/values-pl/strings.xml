@@ -77,6 +77,15 @@
     <string name="notification_percent">%1$d%%</string>
     <string name="ams_drying_prefix">Suszenie</string>
     <string name="ams_drying_filament">Suszenie %1$s</string>
+    <string name="ams_dry_filament">Susz filament</string>
+    <string name="ams_stop_drying">Zatrzymaj suszenie</string>
+    <string name="ams_dry_title">Susz filament · %1$s</string>
+    <string name="ams_dry_temperature">Temperatura</string>
+    <string name="ams_dry_time">Czas</string>
+    <string name="ams_dry_hours">%1$d godz.</string>
+    <string name="ams_dry_filament_label">Filament</string>
+    <string name="ams_dry_footer">Zaczyna od sugestii serwera dla szpul w tej jednostce. AMS 2 Pro suszy do 65°C; serwer lub drukarka odrzuca cykl, którego nie może wykonać, i podaje powód.</string>
+    <string name="ams_dry_start">Start</string>
     <string name="ams_drying_temp">%1$d°C</string>
     <string name="ams_humidity_rh">%1$d%% RH</string>
     <string name="ams_temp_c">%1$d°C</string>

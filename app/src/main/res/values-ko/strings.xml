@@ -77,6 +77,15 @@
     <string name="notification_percent">%1$d%%</string>
     <string name="ams_drying_prefix">건조 중</string>
     <string name="ams_drying_filament">%1$s 건조 중</string>
+    <string name="ams_dry_filament">필라멘트 건조</string>
+    <string name="ams_stop_drying">건조 중지</string>
+    <string name="ams_dry_title">필라멘트 건조 · %1$s</string>
+    <string name="ams_dry_temperature">온도</string>
+    <string name="ams_dry_time">시간</string>
+    <string name="ams_dry_hours">%1$d시간</string>
+    <string name="ams_dry_filament_label">필라멘트</string>
+    <string name="ams_dry_footer">이 유닛의 스풀에 대한 서버의 제안값으로 시작합니다. AMS 2 Pro는 최대 65°C까지 건조합니다. 실행할 수 없는 사이클은 서버나 프린터가 거부하고 이유를 알려줍니다.</string>
+    <string name="ams_dry_start">시작</string>
     <string name="ams_drying_temp">%1$d°C</string>
     <string name="ams_humidity_rh">%1$d%% RH</string>
     <string name="ams_temp_c">%1$d°C</string>

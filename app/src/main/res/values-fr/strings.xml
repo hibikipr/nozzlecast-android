@@ -77,6 +77,15 @@
     <string name="notification_percent">%1$d%%</string>
     <string name="ams_drying_prefix">Séchage</string>
     <string name="ams_drying_filament">Séchage %1$s</string>
+    <string name="ams_dry_filament">Sécher le filament</string>
+    <string name="ams_stop_drying">Arrêter le séchage</string>
+    <string name="ams_dry_title">Sécher le filament · %1$s</string>
+    <string name="ams_dry_temperature">Température</string>
+    <string name="ams_dry_time">Durée</string>
+    <string name="ams_dry_hours">%1$d h</string>
+    <string name="ams_dry_filament_label">Filament</string>
+    <string name="ams_dry_footer">Démarre avec la suggestion du serveur pour les bobines de cette unité. L\'AMS 2 Pro sèche jusqu\'à 65 °C ; le serveur ou l\'imprimante refuse un cycle impossible et en donne la raison.</string>
+    <string name="ams_dry_start">Démarrer</string>
     <string name="ams_drying_temp">%1$d°C</string>
     <string name="ams_humidity_rh">%1$d%% RH</string>
     <string name="ams_temp_c">%1$d°C</string>

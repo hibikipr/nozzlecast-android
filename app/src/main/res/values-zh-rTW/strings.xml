@@ -77,6 +77,15 @@
     <string name="notification_percent">%1$d%%</string>
     <string name="ams_drying_prefix">烘乾中</string>
     <string name="ams_drying_filament">正在烘乾 %1$s</string>
+    <string name="ams_dry_filament">烘乾線材</string>
+    <string name="ams_stop_drying">停止烘乾</string>
+    <string name="ams_dry_title">烘乾線材 · %1$s</string>
+    <string name="ams_dry_temperature">溫度</string>
+    <string name="ams_dry_time">時間</string>
+    <string name="ams_dry_hours">%1$d 小時</string>
+    <string name="ams_dry_filament_label">線材</string>
+    <string name="ams_dry_footer">從伺服器針對此單元中線軸的建議值開始。AMS 2 Pro 最高可烘乾至 65°C；伺服器或印表機會拒絕無法執行的週期並說明原因。</string>
+    <string name="ams_dry_start">開始</string>
     <string name="ams_drying_temp">%1$d°C</string>
     <string name="ams_humidity_rh">%1$d%% RH</string>
     <string name="ams_temp_c">%1$d°C</string>

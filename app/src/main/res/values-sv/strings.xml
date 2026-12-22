@@ -77,6 +77,15 @@
     <string name="notification_percent">%1$d%%</string>
     <string name="ams_drying_prefix">Torkar</string>
     <string name="ams_drying_filament">Torkar %1$s</string>
+    <string name="ams_dry_filament">Torka filament</string>
+    <string name="ams_stop_drying">Stoppa torkning</string>
+    <string name="ams_dry_title">Torka filament · %1$s</string>
+    <string name="ams_dry_temperature">Temperatur</string>
+    <string name="ams_dry_time">Tid</string>
+    <string name="ams_dry_hours">%1$d h</string>
+    <string name="ams_dry_filament_label">Filament</string>
+    <string name="ams_dry_footer">Startar från serverns förslag för spolarna i den här enheten. AMS 2 Pro torkar upp till 65 °C; servern eller skrivaren avvisar en cykel som inte går att köra och anger varför.</string>
+    <string name="ams_dry_start">Starta</string>
     <string name="ams_drying_temp">%1$d°C</string>
     <string name="ams_humidity_rh">%1$d%% RH</string>
     <string name="ams_temp_c">%1$d°C</string>
