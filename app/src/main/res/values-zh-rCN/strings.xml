@@ -475,4 +475,19 @@
     <string name="spool_card_picker_empty_slot">空</string>
     <string name="spool_card_not_found">此料盘不在您的库存中。</string>
     <string name="spool_card_picker_empty">未找到 AMS 槽位。</string>
+    <string name="label_printer_title">打印线轴标签</string>
+    <string name="label_printer_print_label">标签</string>
+    <string name="label_printer_qr">二维码</string>
+    <string name="label_printer_spool_id">显示线轴编号</string>
+    <string name="label_printer_density">浓度：%1$d</string>
+    <string name="label_printer_printer">打印机</string>
+    <string name="label_printer_not_chosen">未选择打印机</string>
+    <string name="label_printer_find">查找 NIIMBOT 打印机</string>
+    <string name="label_printer_scanning">正在查找打印机…</string>
+    <string name="label_printer_none_found">未找到 NIIMBOT 打印机。请开机并靠近。</string>
+    <string name="label_printer_permission_denied">使用标签打印机需要蓝牙权限。</string>
+    <string name="label_printer_print">打印标签</string>
+    <string name="label_printer_printing">正在打印…</string>
+    <string name="label_printer_sent">标签已发送到打印机。</string>
+    <string name="label_printer_footer">支持 NIIMBOT D110 和 D110_M。二维码会在 NozzleCast 中打开此线轴。</string>
 </resources>

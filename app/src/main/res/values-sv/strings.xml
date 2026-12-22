@@ -480,4 +480,19 @@
     <string name="spool_card_picker_empty_slot">Tom</string>
     <string name="spool_card_not_found">Den spolen finns inte i ditt lager.</string>
     <string name="spool_card_picker_empty">Inga AMS-platser hittades.</string>
+    <string name="label_printer_title">Skriv ut spoletikett</string>
+    <string name="label_printer_print_label">Etikett</string>
+    <string name="label_printer_qr">QR-kod</string>
+    <string name="label_printer_spool_id">Visa spolnummer</string>
+    <string name="label_printer_density">Densitet: %1$d</string>
+    <string name="label_printer_printer">Skrivare</string>
+    <string name="label_printer_not_chosen">Ingen skrivare vald</string>
+    <string name="label_printer_find">Sök NIIMBOT-skrivare</string>
+    <string name="label_printer_scanning">Söker skrivare…</string>
+    <string name="label_printer_none_found">Ingen NIIMBOT-skrivare hittades. Slå på den och ha den nära.</string>
+    <string name="label_printer_permission_denied">Bluetooth-behörighet krävs för etikettskrivaren.</string>
+    <string name="label_printer_print">Skriv ut etikett</string>
+    <string name="label_printer_printing">Skriver ut…</string>
+    <string name="label_printer_sent">Etiketten skickades till skrivaren.</string>
+    <string name="label_printer_footer">NIIMBOT D110 och D110_M. QR-koden öppnar den här spolen i NozzleCast.</string>
 </resources>

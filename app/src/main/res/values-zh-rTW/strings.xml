@@ -475,4 +475,19 @@
     <string name="spool_card_picker_empty_slot">空</string>
     <string name="spool_card_not_found">此線軸不在您的庫存中。</string>
     <string name="spool_card_picker_empty">找不到 AMS 槽位。</string>
+    <string name="label_printer_title">列印線軸標籤</string>
+    <string name="label_printer_print_label">標籤</string>
+    <string name="label_printer_qr">QR 碼</string>
+    <string name="label_printer_spool_id">顯示線軸編號</string>
+    <string name="label_printer_density">濃度：%1$d</string>
+    <string name="label_printer_printer">印表機</string>
+    <string name="label_printer_not_chosen">未選擇印表機</string>
+    <string name="label_printer_find">尋找 NIIMBOT 印表機</string>
+    <string name="label_printer_scanning">正在尋找印表機…</string>
+    <string name="label_printer_none_found">找不到 NIIMBOT 印表機。請開機並靠近。</string>
+    <string name="label_printer_permission_denied">使用標籤印表機需要藍牙權限。</string>
+    <string name="label_printer_print">列印標籤</string>
+    <string name="label_printer_printing">正在列印…</string>
+    <string name="label_printer_sent">標籤已傳送到印表機。</string>
+    <string name="label_printer_footer">支援 NIIMBOT D110 與 D110_M。QR 碼會在 NozzleCast 中開啟此線軸。</string>
 </resources>

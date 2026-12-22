@@ -480,4 +480,19 @@
     <string name="spool_card_picker_empty_slot">Boş</string>
     <string name="spool_card_not_found">Bu makara envanterinde yok.</string>
     <string name="spool_card_picker_empty">AMS yuvası bulunamadı.</string>
+    <string name="label_printer_title">Makara etiketi yazdır</string>
+    <string name="label_printer_print_label">Etiket</string>
+    <string name="label_printer_qr">QR kodu</string>
+    <string name="label_printer_spool_id">Makara numarasını göster</string>
+    <string name="label_printer_density">Yoğunluk: %1$d</string>
+    <string name="label_printer_printer">Yazıcı</string>
+    <string name="label_printer_not_chosen">Yazıcı seçilmedi</string>
+    <string name="label_printer_find">NIIMBOT yazıcı bul</string>
+    <string name="label_printer_scanning">Yazıcılar aranıyor…</string>
+    <string name="label_printer_none_found">NIIMBOT yazıcı bulunamadı. Açın ve yakında tutun.</string>
+    <string name="label_printer_permission_denied">Etiket yazıcısı için Bluetooth izni gerekir.</string>
+    <string name="label_printer_print">Etiketi yazdır</string>
+    <string name="label_printer_printing">Yazdırılıyor…</string>
+    <string name="label_printer_sent">Etiket yazıcıya gönderildi.</string>
+    <string name="label_printer_footer">NIIMBOT D110 ve D110_M. QR kodu bu makarayı NozzleCast’te açar.</string>
 </resources>

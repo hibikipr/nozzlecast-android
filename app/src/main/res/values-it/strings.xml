@@ -480,4 +480,19 @@
     <string name="spool_card_picker_empty_slot">Vuoto</string>
     <string name="spool_card_not_found">Questa bobina non è nel tuo inventario.</string>
     <string name="spool_card_picker_empty">Nessuno slot AMS trovato.</string>
+    <string name="label_printer_title">Stampa etichetta bobina</string>
+    <string name="label_printer_print_label">Etichetta</string>
+    <string name="label_printer_qr">Codice QR</string>
+    <string name="label_printer_spool_id">Mostra numero bobina</string>
+    <string name="label_printer_density">Densità: %1$d</string>
+    <string name="label_printer_printer">Stampante</string>
+    <string name="label_printer_not_chosen">Nessuna stampante scelta</string>
+    <string name="label_printer_find">Cerca stampante NIIMBOT</string>
+    <string name="label_printer_scanning">Ricerca stampanti…</string>
+    <string name="label_printer_none_found">Nessuna stampante NIIMBOT trovata. Accendila e tienila vicina.</string>
+    <string name="label_printer_permission_denied">Serve il permesso Bluetooth per usare la stampante di etichette.</string>
+    <string name="label_printer_print">Stampa etichetta</string>
+    <string name="label_printer_printing">Stampa in corso…</string>
+    <string name="label_printer_sent">Etichetta inviata alla stampante.</string>
+    <string name="label_printer_footer">NIIMBOT D110 e D110_M. Il codice QR apre questa bobina in NozzleCast.</string>
 </resources>

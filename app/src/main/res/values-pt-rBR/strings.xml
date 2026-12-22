@@ -480,4 +480,19 @@
     <string name="spool_card_picker_empty_slot">Vazio</string>
     <string name="spool_card_not_found">Esse carretel não está no seu inventário.</string>
     <string name="spool_card_picker_empty">Nenhum slot do AMS encontrado.</string>
+    <string name="label_printer_title">Imprimir etiqueta do carretel</string>
+    <string name="label_printer_print_label">Etiqueta</string>
+    <string name="label_printer_qr">Código QR</string>
+    <string name="label_printer_spool_id">Mostrar número do carretel</string>
+    <string name="label_printer_density">Densidade: %1$d</string>
+    <string name="label_printer_printer">Impressora</string>
+    <string name="label_printer_not_chosen">Nenhuma impressora escolhida</string>
+    <string name="label_printer_find">Procurar impressora NIIMBOT</string>
+    <string name="label_printer_scanning">Procurando impressoras…</string>
+    <string name="label_printer_none_found">Nenhuma impressora NIIMBOT encontrada. Ligue-a e mantenha-a por perto.</string>
+    <string name="label_printer_permission_denied">A permissão de Bluetooth é necessária para usar a impressora de etiquetas.</string>
+    <string name="label_printer_print">Imprimir etiqueta</string>
+    <string name="label_printer_printing">Imprimindo…</string>
+    <string name="label_printer_sent">Etiqueta enviada à impressora.</string>
+    <string name="label_printer_footer">NIIMBOT D110 e D110_M. O código QR abre este carretel no NozzleCast.</string>
 </resources>

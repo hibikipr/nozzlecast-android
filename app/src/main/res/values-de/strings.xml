@@ -480,4 +480,19 @@
     <string name="spool_card_picker_empty_slot">Leer</string>
     <string name="spool_card_not_found">Diese Spule ist nicht in deinem Inventar.</string>
     <string name="spool_card_picker_empty">Keine AMS-Slots gefunden.</string>
+    <string name="label_printer_title">Spulenetikett drucken</string>
+    <string name="label_printer_print_label">Etikett</string>
+    <string name="label_printer_qr">QR-Code</string>
+    <string name="label_printer_spool_id">Spulennummer anzeigen</string>
+    <string name="label_printer_density">Dichte: %1$d</string>
+    <string name="label_printer_printer">Drucker</string>
+    <string name="label_printer_not_chosen">Kein Drucker gewählt</string>
+    <string name="label_printer_find">NIIMBOT-Drucker suchen</string>
+    <string name="label_printer_scanning">Suche nach Druckern …</string>
+    <string name="label_printer_none_found">Kein NIIMBOT-Drucker gefunden. Schalte ihn ein und halte ihn in der Nähe.</string>
+    <string name="label_printer_permission_denied">Für den Etikettendrucker ist die Bluetooth-Berechtigung nötig.</string>
+    <string name="label_printer_print">Etikett drucken</string>
+    <string name="label_printer_printing">Wird gedruckt …</string>
+    <string name="label_printer_sent">Etikett an den Drucker gesendet.</string>
+    <string name="label_printer_footer">NIIMBOT D110 und D110_M. Der QR-Code öffnet diese Spule in NozzleCast.</string>
 </resources>

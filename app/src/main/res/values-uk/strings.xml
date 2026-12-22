@@ -490,4 +490,19 @@
     <string name="spool_card_picker_empty_slot">Порожньо</string>
     <string name="spool_card_not_found">Цієї котушки немає у вашому інвентарі.</string>
     <string name="spool_card_picker_empty">Слоти AMS не знайдено.</string>
+    <string name="label_printer_title">Друк етикетки котушки</string>
+    <string name="label_printer_print_label">Етикетка</string>
+    <string name="label_printer_qr">QR-код</string>
+    <string name="label_printer_spool_id">Показати номер котушки</string>
+    <string name="label_printer_density">Щільність: %1$d</string>
+    <string name="label_printer_printer">Принтер</string>
+    <string name="label_printer_not_chosen">Принтер не вибрано</string>
+    <string name="label_printer_find">Знайти принтер NIIMBOT</string>
+    <string name="label_printer_scanning">Пошук принтерів…</string>
+    <string name="label_printer_none_found">Принтер NIIMBOT не знайдено. Увімкніть його й тримайте поруч.</string>
+    <string name="label_printer_permission_denied">Для принтера етикеток потрібен дозвіл Bluetooth.</string>
+    <string name="label_printer_print">Друк етикетки</string>
+    <string name="label_printer_printing">Друк…</string>
+    <string name="label_printer_sent">Етикетку надіслано на принтер.</string>
+    <string name="label_printer_footer">NIIMBOT D110 і D110_M. QR-код відкриває цю котушку в NozzleCast.</string>
 </resources>
