@@ -490,4 +490,6 @@
     <string name="label_printer_printing">正在打印…</string>
     <string name="label_printer_sent">标签已发送到打印机。</string>
     <string name="label_printer_footer">支持 NIIMBOT D110 和 D110_M。二维码会在 NozzleCast 中打开此线轴。</string>
+    <string name="label_printer_find_katasymbol">查找 KATASYMBOL 打印机</string>
+    <string name="label_printer_footer_katasymbol">KATASYMBOL E11 在 11 mm 宽的色带上打印，首尾各 2 mm 留白。二维码会在 NozzleCast 中打开此线轴。</string>
 </resources>

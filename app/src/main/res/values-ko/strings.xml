@@ -490,4 +490,6 @@
     <string name="label_printer_printing">인쇄 중…</string>
     <string name="label_printer_sent">라벨을 프린터로 보냈습니다.</string>
     <string name="label_printer_footer">NIIMBOT D110 및 D110_M. QR 코드는 NozzleCast에서 이 스풀을 엽니다.</string>
+    <string name="label_printer_find_katasymbol">KATASYMBOL 프린터 찾기</string>
+    <string name="label_printer_footer_katasymbol">KATASYMBOL E11은 테이프의 11 mm에 인쇄하며 처음과 마지막 2 mm는 비워 둡니다. QR 코드는 NozzleCast에서 이 스풀을 엽니다.</string>
 </resources>

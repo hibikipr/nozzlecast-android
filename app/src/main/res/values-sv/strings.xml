@@ -495,4 +495,6 @@
     <string name="label_printer_printing">Skriver ut…</string>
     <string name="label_printer_sent">Etiketten skickades till skrivaren.</string>
     <string name="label_printer_footer">NIIMBOT D110 och D110_M. QR-koden öppnar den här spolen i NozzleCast.</string>
+    <string name="label_printer_find_katasymbol">Sök KATASYMBOL-skrivare</string>
+    <string name="label_printer_footer_katasymbol">KATASYMBOL E11 skriver ut på 11 mm av tejpen och lämnar de första och sista 2 mm tomma. QR-koden öppnar den här spolen i NozzleCast.</string>
 </resources>

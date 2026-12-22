@@ -41,6 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.victormanuel.nozzlecast.R
+import com.victormanuel.nozzlecast.core.katasymbol.KatasymbolE11
+import com.victormanuel.nozzlecast.core.katasymbol.KatasymbolPrintOptions
+import com.victormanuel.nozzlecast.core.katasymbol.KatasymbolSession
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.niimbot.LabelSize
 import com.victormanuel.nozzlecast.core.niimbot.NiimbotImageEncoder
@@ -49,14 +52,14 @@ import com.victormanuel.nozzlecast.core.niimbot.NiimbotPrintPage
 import com.victormanuel.nozzlecast.core.niimbot.NiimbotSession
 import com.victormanuel.nozzlecast.core.niimbot.SpoolLabelOptions
 import com.victormanuel.nozzlecast.core.scan.SpoolDeepLink
-import com.victormanuel.nozzlecast.label.DiscoveredNiimbot
+import com.victormanuel.nozzlecast.label.KatasymbolBleClient
 import com.victormanuel.nozzlecast.label.NiimbotBleClient
 import com.victormanuel.nozzlecast.label.SpoolLabelRenderer
 import com.victormanuel.nozzlecast.storage.LabelPrinterPreferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/** Prints a spool label on a NIIMBOT D110/D110_M over Bluetooth LE. Untested on hardware from the cloud build. */
+/** Prints a spool label on a NIIMBOT D110/D110_M or a KATASYMBOL E11 over Bluetooth LE. Untested on hardware from the cloud build. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
@@ -65,19 +68,24 @@ fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
     val prefs = remember { LabelPrinterPreferences(context) }
     val renderer = remember { SpoolLabelRenderer(context) }
 
+    var isKatasymbol by remember { mutableStateOf(prefs.kind == "katasymbol") }
     var sizeIndex by remember { mutableIntStateOf(prefs.sizeIndex.coerceIn(0, LabelSize.ALL_D110.lastIndex)) }
+    var kataSizeIndex by remember { mutableIntStateOf(prefs.katasymbolSizeIndex.coerceIn(0, LabelSize.ALL_D110.lastIndex)) }
+    var kataDensity by remember { mutableFloatStateOf(prefs.katasymbolDensity.toFloat()) }
+    var kataAddress by remember { mutableStateOf(prefs.katasymbolAddress) }
+    var kataName by remember { mutableStateOf(prefs.katasymbolName) }
     var includeQr by remember { mutableStateOf(prefs.includeQr) }
     var showSpoolId by remember { mutableStateOf(prefs.showSpoolId) }
     var density by remember { mutableFloatStateOf(prefs.density.toFloat()) }
     var address by remember { mutableStateOf(prefs.printerAddress) }
     var printerName by remember { mutableStateOf(prefs.printerName) }
-    var found by remember { mutableStateOf<List<DiscoveredNiimbot>>(emptyList()) }
+    var found by remember { mutableStateOf<List<Triple<String, String, Int>>>(emptyList()) }
     var isScanning by remember { mutableStateOf(false) }
     var isPrinting by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
 
-    val size = LabelSize.ALL_D110[sizeIndex]
+    val size = LabelSize.ALL_D110[if (isKatasymbol) kataSizeIndex else sizeIndex]
     val options = SpoolLabelOptions(
         includeQr = includeQr,
         qrPayload = if (includeQr) SpoolDeepLink.url(spool.id) else null,
@@ -85,7 +93,16 @@ fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
         brandHeader = !includeQr,
     )
     val content = SpoolLabelRenderer.contentFor(spool)
-    val bitmap = remember(spool, sizeIndex, includeQr, showSpoolId) { renderer.render(content, size, options) }
+    val bitmap = remember(spool, sizeIndex, kataSizeIndex, isKatasymbol, includeQr, showSpoolId) {
+        if (isKatasymbol) {
+            // The E11 feeds the first and last 2 mm blank and prints 11 mm of the tape, so the design is
+            // laid out on 11 mm x (length - 4 mm) and padded with the blank ends.
+            val (w, l) = KatasymbolE11.designSize(size.lengthMm)
+            KatasymbolE11.paddedForBlankEnds(renderer.render(content, LabelSize(w, l), options))
+        } else {
+            renderer.render(content, size, options)
+        }
+    }
     val preview = remember(bitmap) { SpoolLabelRenderer.previewBitmap(bitmap, 4).asImageBitmap() }
 
     fun hasBluetooth() = listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT).all {
@@ -101,7 +118,11 @@ fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
         isScanning = true; failed = false; status = scanning
         scope.launch {
             try {
-                found = NiimbotBleClient(context).scan()
+                found = if (isKatasymbol) {
+                    KatasymbolBleClient(context).scan().map { Triple(it.address, it.name, it.rssi) }
+                } else {
+                    NiimbotBleClient(context).scan().map { Triple(it.address, it.name, it.rssi) }
+                }
                 status = if (found.isEmpty()) noneFound else null
             } catch (e: CancellationException) {
                 throw e
@@ -114,25 +135,45 @@ fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
     }
 
     fun print() {
-        val target = address ?: return
-        prefs.sizeIndex = sizeIndex; prefs.includeQr = includeQr; prefs.showSpoolId = showSpoolId; prefs.density = density.toInt()
+        val target = (if (isKatasymbol) kataAddress else address) ?: return
+        prefs.kind = if (isKatasymbol) "katasymbol" else "niimbot"
+        prefs.sizeIndex = sizeIndex; prefs.katasymbolSizeIndex = kataSizeIndex
+        prefs.includeQr = includeQr; prefs.showSpoolId = showSpoolId
+        prefs.density = density.toInt(); prefs.katasymbolDensity = kataDensity.toInt()
         isPrinting = true; failed = false; status = null
         scope.launch {
-            val client = NiimbotBleClient(context)
-            try {
-                client.connect(target)
-                val session = NiimbotSession(client)
-                session.connect()
-                val page = NiimbotPrintPage(NiimbotImageEncoder.encode(bitmap))
-                session.print(listOf(page), NiimbotPrintOptions(density = density.toInt()))
-                status = sent
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                failed = true; status = e.message ?: e.toString()
-            } finally {
-                client.disconnect()
-                isPrinting = false
+            if (isKatasymbol) {
+                val client = KatasymbolBleClient(context)
+                try {
+                    client.connect(target)
+                    val session = KatasymbolSession(client)
+                    session.print(bitmap, KatasymbolPrintOptions(density = kataDensity.toInt(), lengthMm = size.lengthMm))
+                    status = sent
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failed = true; status = e.message ?: e.toString()
+                } finally {
+                    client.disconnect()
+                    isPrinting = false
+                }
+            } else {
+                val client = NiimbotBleClient(context)
+                try {
+                    client.connect(target)
+                    val session = NiimbotSession(client)
+                    session.connect()
+                    val page = NiimbotPrintPage(NiimbotImageEncoder.encode(bitmap))
+                    session.print(listOf(page), NiimbotPrintOptions(density = density.toInt()))
+                    status = sent
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failed = true; status = e.message ?: e.toString()
+                } finally {
+                    client.disconnect()
+                    isPrinting = false
+                }
             }
         }
     }
@@ -148,11 +189,16 @@ fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
         ) {
             Text(stringResource(R.string.label_printer_title), fontSize = 17.sp, fontWeight = FontWeight.Bold)
 
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !isKatasymbol, onClick = { isKatasymbol = false; found = emptyList(); status = null }, label = { Text("NIIMBOT D110") })
+                FilterChip(selected = isKatasymbol, onClick = { isKatasymbol = true; found = emptyList(); status = null }, label = { Text("KATASYMBOL E11") })
+            }
+
             Image(bitmap = preview, contentDescription = null, filterQuality = FilterQuality.None, modifier = Modifier.align(Alignment.CenterHorizontally))
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LabelSize.ALL_D110.forEachIndexed { i, s ->
-                    FilterChip(selected = i == sizeIndex, onClick = { sizeIndex = i }, label = { Text("${s.widthMm}×${s.lengthMm}") })
+                    FilterChip(selected = i == (if (isKatasymbol) kataSizeIndex else sizeIndex), onClick = { if (isKatasymbol) kataSizeIndex = i else sizeIndex = i }, label = { Text("${s.widthMm}×${s.lengthMm}") })
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -164,21 +210,31 @@ fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
                 Switch(checked = showSpoolId, onCheckedChange = { showSpoolId = it })
             }
             Column {
-                Text(stringResource(R.string.label_printer_density, density.toInt()))
-                Slider(value = density, onValueChange = { density = it }, valueRange = 1f..5f, steps = 3)
+                if (isKatasymbol) {
+                    Text(stringResource(R.string.label_printer_density, kataDensity.toInt()))
+                    Slider(value = kataDensity, onValueChange = { kataDensity = it }, valueRange = 1f..7f, steps = 5)
+                } else {
+                    Text(stringResource(R.string.label_printer_density, density.toInt()))
+                    Slider(value = density, onValueChange = { density = it }, valueRange = 1f..5f, steps = 3)
+                }
             }
 
             Text(stringResource(R.string.label_printer_printer), fontWeight = FontWeight.SemiBold)
             Text(
-                printerName ?: address ?: stringResource(R.string.label_printer_not_chosen),
+                (if (isKatasymbol) kataName ?: kataAddress else printerName ?: address) ?: stringResource(R.string.label_printer_not_chosen),
                 color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            found.forEach { d ->
+            found.forEach { (addr, name, _) ->
                 TextButton(onClick = {
-                    address = d.address; printerName = d.name
-                    prefs.printerAddress = d.address; prefs.printerName = d.name
+                    if (isKatasymbol) {
+                        kataAddress = addr; kataName = name
+                        prefs.katasymbolAddress = addr; prefs.katasymbolName = name
+                    } else {
+                        address = addr; printerName = name
+                        prefs.printerAddress = addr; prefs.printerName = name
+                    }
                     found = emptyList()
-                }) { Text("${d.name}  (${d.address})") }
+                }) { Text("$name  ($addr)") }
             }
             OutlinedButton(
                 enabled = !isScanning && !isPrinting,
@@ -186,7 +242,7 @@ fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
                     if (hasBluetooth()) startScan()
                     else permissionLauncher.launch(arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT))
                 },
-            ) { Text(stringResource(R.string.label_printer_find)) }
+            ) { Text(stringResource(if (isKatasymbol) R.string.label_printer_find_katasymbol else R.string.label_printer_find)) }
 
             status?.let {
                 Text(it, color = if (failed) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
@@ -194,13 +250,13 @@ fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
 
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                enabled = address != null && !isPrinting && !isScanning,
+                enabled = (if (isKatasymbol) kataAddress else address) != null && !isPrinting && !isScanning,
                 onClick = {
                     if (hasBluetooth()) print()
                     else permissionLauncher.launch(arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT))
                 },
             ) { Text(stringResource(if (isPrinting) R.string.label_printer_printing else R.string.label_printer_print)) }
-            Text(stringResource(R.string.label_printer_footer), fontSize = 12.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(if (isKatasymbol) R.string.label_printer_footer_katasymbol else R.string.label_printer_footer), fontSize = 12.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

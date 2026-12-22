@@ -533,4 +533,6 @@
     <string name="label_printer_printing">Printing…</string>
     <string name="label_printer_sent">Label sent to the printer.</string>
     <string name="label_printer_footer">NIIMBOT D110 and D110_M. The QR code opens this spool in NozzleCast.</string>
+    <string name="label_printer_find_katasymbol">Find KATASYMBOL printer</string>
+    <string name="label_printer_footer_katasymbol">The KATASYMBOL E11 prints 11 mm of the tape and leaves the first and last 2 mm blank. The QR code opens this spool in NozzleCast.</string>
 </resources>

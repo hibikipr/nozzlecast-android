@@ -490,4 +490,6 @@
     <string name="label_printer_printing">印刷中…</string>
     <string name="label_printer_sent">ラベルをプリンターに送信しました。</string>
     <string name="label_printer_footer">NIIMBOT D110 と D110_M 対応。QRコードで NozzleCast のこのスプールが開きます。</string>
+    <string name="label_printer_find_katasymbol">KATASYMBOLプリンターを探す</string>
+    <string name="label_printer_footer_katasymbol">KATASYMBOL E11 はテープの11 mmに印刷し、最初と最後の2 mmは空白です。QRコードで NozzleCast のこのスプールが開きます。</string>
 </resources>

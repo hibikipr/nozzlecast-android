@@ -495,4 +495,6 @@
     <string name="label_printer_printing">Wird gedruckt …</string>
     <string name="label_printer_sent">Etikett an den Drucker gesendet.</string>
     <string name="label_printer_footer">NIIMBOT D110 und D110_M. Der QR-Code öffnet diese Spule in NozzleCast.</string>
+    <string name="label_printer_find_katasymbol">KATASYMBOL-Drucker suchen</string>
+    <string name="label_printer_footer_katasymbol">Der KATASYMBOL E11 druckt 11 mm des Bands und lässt die ersten und letzten 2 mm leer. Der QR-Code öffnet diese Spule in NozzleCast.</string>
 </resources>

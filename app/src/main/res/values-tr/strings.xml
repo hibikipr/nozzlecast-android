@@ -495,4 +495,6 @@
     <string name="label_printer_printing">Yazdırılıyor…</string>
     <string name="label_printer_sent">Etiket yazıcıya gönderildi.</string>
     <string name="label_printer_footer">NIIMBOT D110 ve D110_M. QR kodu bu makarayı NozzleCast’te açar.</string>
+    <string name="label_printer_find_katasymbol">KATASYMBOL yazıcı bul</string>
+    <string name="label_printer_footer_katasymbol">KATASYMBOL E11 bandın 11 mm’sine yazdırır, ilk ve son 2 mm boş kalır. QR kodu bu makarayı NozzleCast’te açar.</string>
 </resources>
