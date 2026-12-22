@@ -475,4 +475,19 @@
     <string name="spool_card_picker_empty_slot">空</string>
     <string name="spool_card_not_found">このスプールは在庫にありません。</string>
     <string name="spool_card_picker_empty">AMS スロットが見つかりません。</string>
+    <string name="label_printer_title">スプールラベルを印刷</string>
+    <string name="label_printer_print_label">ラベル</string>
+    <string name="label_printer_qr">QRコード</string>
+    <string name="label_printer_spool_id">スプール番号を表示</string>
+    <string name="label_printer_density">濃度: %1$d</string>
+    <string name="label_printer_printer">プリンター</string>
+    <string name="label_printer_not_chosen">プリンター未選択</string>
+    <string name="label_printer_find">NIIMBOTプリンターを探す</string>
+    <string name="label_printer_scanning">プリンターを検索中…</string>
+    <string name="label_printer_none_found">NIIMBOTプリンターが見つかりません。電源を入れて近くに置いてください。</string>
+    <string name="label_printer_permission_denied">ラベルプリンターの使用にはBluetoothの許可が必要です。</string>
+    <string name="label_printer_print">ラベルを印刷</string>
+    <string name="label_printer_printing">印刷中…</string>
+    <string name="label_printer_sent">ラベルをプリンターに送信しました。</string>
+    <string name="label_printer_footer">NIIMBOT D110 と D110_M 対応。QRコードで NozzleCast のこのスプールが開きます。</string>
 </resources>

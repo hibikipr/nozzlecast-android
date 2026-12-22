@@ -475,4 +475,19 @@
     <string name="spool_card_picker_empty_slot">비어 있음</string>
     <string name="spool_card_not_found">이 스풀은 재고에 없습니다.</string>
     <string name="spool_card_picker_empty">AMS 슬롯을 찾을 수 없습니다.</string>
+    <string name="label_printer_title">스풀 라벨 인쇄</string>
+    <string name="label_printer_print_label">라벨</string>
+    <string name="label_printer_qr">QR 코드</string>
+    <string name="label_printer_spool_id">스풀 번호 표시</string>
+    <string name="label_printer_density">농도: %1$d</string>
+    <string name="label_printer_printer">프린터</string>
+    <string name="label_printer_not_chosen">선택한 프린터 없음</string>
+    <string name="label_printer_find">NIIMBOT 프린터 찾기</string>
+    <string name="label_printer_scanning">프린터 검색 중…</string>
+    <string name="label_printer_none_found">NIIMBOT 프린터를 찾을 수 없습니다. 전원을 켜고 가까이 두세요.</string>
+    <string name="label_printer_permission_denied">라벨 프린터를 사용하려면 Bluetooth 권한이 필요합니다.</string>
+    <string name="label_printer_print">라벨 인쇄</string>
+    <string name="label_printer_printing">인쇄 중…</string>
+    <string name="label_printer_sent">라벨을 프린터로 보냈습니다.</string>
+    <string name="label_printer_footer">NIIMBOT D110 및 D110_M. QR 코드는 NozzleCast에서 이 스풀을 엽니다.</string>
 </resources>

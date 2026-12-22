@@ -518,4 +518,19 @@
     <string name="spool_card_picker_empty_slot">Empty</string>
     <string name="spool_card_not_found">That spool isn\'t in your inventory.</string>
     <string name="spool_card_picker_empty">No AMS slots found.</string>
+    <string name="label_printer_title">Print spool label</string>
+    <string name="label_printer_print_label">Label</string>
+    <string name="label_printer_qr">QR code</string>
+    <string name="label_printer_spool_id">Show spool number</string>
+    <string name="label_printer_density">Density: %1$d</string>
+    <string name="label_printer_printer">Printer</string>
+    <string name="label_printer_not_chosen">No printer chosen</string>
+    <string name="label_printer_find">Find NIIMBOT printer</string>
+    <string name="label_printer_scanning">Looking for printers…</string>
+    <string name="label_printer_none_found">No NIIMBOT printer found. Turn it on and keep it close.</string>
+    <string name="label_printer_permission_denied">Bluetooth permission is needed to find and use the label printer.</string>
+    <string name="label_printer_print">Print label</string>
+    <string name="label_printer_printing">Printing…</string>
+    <string name="label_printer_sent">Label sent to the printer.</string>
+    <string name="label_printer_footer">NIIMBOT D110 and D110_M. The QR code opens this spool in NozzleCast.</string>
 </resources>

@@ -209,3 +209,10 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
 - **Terminology.** Jobs the printer downloads from an `https://` link (MakerWorld, Handy, Studio)
   are always called **"HTTPS-dispatched prints"** in code, comments, logs, PRs, and UI text —
   never "cloud prints".
+
+- **Label printing (NIIMBOT D110 / D110_M).** The protocol, image encoder, print session and label layout live in
+  `:core` (`core/niimbot`, pure Kotlin, ported from the iOS app's `NiimbotLabel` package, itself a port of
+  niimbluelib by MultiMote, MIT). The session talks to a `NiimbotLink`; `NiimbotBleClient` (app) is the BLE
+  implementation, opened per print and closed after. `SpoolLabelRenderer` draws the layout with the bundled
+  Outfit fonts (SIL OFL) and a zxing-core QR, thresholded to 1-bit at 160. The QR encodes `nozzlecast://spool/<id>`.
+  The saved printer and label settings are plain preferences (not credentials). Untested on real hardware from CI.

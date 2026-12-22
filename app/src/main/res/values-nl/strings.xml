@@ -480,4 +480,19 @@
     <string name="spool_card_picker_empty_slot">Leeg</string>
     <string name="spool_card_not_found">Die spoel staat niet in je voorraad.</string>
     <string name="spool_card_picker_empty">Geen AMS-slots gevonden.</string>
+    <string name="label_printer_title">Spoellabel afdrukken</string>
+    <string name="label_printer_print_label">Label</string>
+    <string name="label_printer_qr">QR-code</string>
+    <string name="label_printer_spool_id">Spoelnummer tonen</string>
+    <string name="label_printer_density">Dichtheid: %1$d</string>
+    <string name="label_printer_printer">Printer</string>
+    <string name="label_printer_not_chosen">Geen printer gekozen</string>
+    <string name="label_printer_find">NIIMBOT-printer zoeken</string>
+    <string name="label_printer_scanning">Printers zoeken…</string>
+    <string name="label_printer_none_found">Geen NIIMBOT-printer gevonden. Zet hem aan en houd hem dichtbij.</string>
+    <string name="label_printer_permission_denied">Bluetooth-toestemming is nodig voor de labelprinter.</string>
+    <string name="label_printer_print">Label afdrukken</string>
+    <string name="label_printer_printing">Afdrukken…</string>
+    <string name="label_printer_sent">Label naar de printer gestuurd.</string>
+    <string name="label_printer_footer">NIIMBOT D110 en D110_M. De QR-code opent deze spoel in NozzleCast.</string>
 </resources>

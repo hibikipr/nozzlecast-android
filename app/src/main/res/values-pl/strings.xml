@@ -490,4 +490,19 @@
     <string name="spool_card_picker_empty_slot">Pusty</string>
     <string name="spool_card_not_found">Tej szpuli nie ma w Twoim magazynie.</string>
     <string name="spool_card_picker_empty">Nie znaleziono slotów AMS.</string>
+    <string name="label_printer_title">Drukuj etykietę szpuli</string>
+    <string name="label_printer_print_label">Etykieta</string>
+    <string name="label_printer_qr">Kod QR</string>
+    <string name="label_printer_spool_id">Pokaż numer szpuli</string>
+    <string name="label_printer_density">Gęstość: %1$d</string>
+    <string name="label_printer_printer">Drukarka</string>
+    <string name="label_printer_not_chosen">Nie wybrano drukarki</string>
+    <string name="label_printer_find">Znajdź drukarkę NIIMBOT</string>
+    <string name="label_printer_scanning">Szukanie drukarek…</string>
+    <string name="label_printer_none_found">Nie znaleziono drukarki NIIMBOT. Włącz ją i trzymaj blisko.</string>
+    <string name="label_printer_permission_denied">Do użycia drukarki etykiet potrzebna jest zgoda na Bluetooth.</string>
+    <string name="label_printer_print">Drukuj etykietę</string>
+    <string name="label_printer_printing">Drukowanie…</string>
+    <string name="label_printer_sent">Etykieta wysłana do drukarki.</string>
+    <string name="label_printer_footer">NIIMBOT D110 i D110_M. Kod QR otwiera tę szpulę w NozzleCast.</string>
 </resources>

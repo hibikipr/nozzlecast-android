@@ -70,6 +70,7 @@ fun SpoolCardSheet(
     val current = appStore.spoolById(spoolId)
     var isEditing by remember { mutableStateOf(false) }
     var isPickingSlot by remember { mutableStateOf(false) }
+    var isPrintingLabel by remember { mutableStateOf(false) }
     var pendingSlot by remember { mutableStateOf<SlotCandidate?>(null) }
 
     ModalBottomSheet(
@@ -105,9 +106,14 @@ fun SpoolCardSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.spool_card_title), fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                if (!current.isArchived) {
-                    TextButton(onClick = { isEditing = true }) {
-                        Text(stringResource(R.string.spool_card_edit), color = NCColor.AccentLight)
+                Row {
+                    TextButton(onClick = { isPrintingLabel = true }) {
+                        Text(stringResource(R.string.label_printer_print_label), color = NCColor.AccentLight)
+                    }
+                    if (!current.isArchived) {
+                        TextButton(onClick = { isEditing = true }) {
+                            Text(stringResource(R.string.spool_card_edit), color = NCColor.AccentLight)
+                        }
                     }
                 }
             }
@@ -241,6 +247,10 @@ fun SpoolCardSheet(
                 }
             }
         }
+    }
+
+    if (isPrintingLabel && current != null) {
+        LabelPrinterSheet(spool = current, onDismiss = { isPrintingLabel = false })
     }
 
     if (isEditing && current != null) {
