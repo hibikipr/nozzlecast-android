@@ -432,6 +432,11 @@ data class BambuddyQueueItemDto(
     @SerialName("filament_color") val filamentColor: String? = null,
     @SerialName("confirm_outcome") val confirmOutcome: Boolean? = null,
     @SerialName("error_message") val errorMessage: String? = null,
+    val label: String? = null,
+    @SerialName("started_at") val startedAt: String? = null,
+    @SerialName("completed_at") val completedAt: String? = null,
+    /** Who queued the job, when the server has users. */
+    @SerialName("created_by_username") val createdByUsername: String? = null,
 )
 
 @Serializable
@@ -452,6 +457,8 @@ data class BambuddyPrintLogEntryDto(
     @SerialName("failure_reason") val failureReason: String? = null,
     @SerialName("user_verdict") val userVerdict: String? = null,
     @SerialName("thumbnail_path") val thumbnailPath: String? = null,
+    /** The queue job that started this print (Bambuddy 1.4.1+); null when not queued or on older servers. */
+    @SerialName("queue_item_id") val queueItemId: Int? = null,
     @SerialName("created_at") val createdAt: String,
 )
 

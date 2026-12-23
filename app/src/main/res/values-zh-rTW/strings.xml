@@ -217,6 +217,14 @@
     <string name="prints_verdict_reject">退件</string>
     <string name="prints_status_staged">已就緒 · 等待開始</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d 項待評分</string>
+    <string name="prints_queue_job_ref">佇列工作 #%1$d</string>
+    <string name="queue_job_gone_title">該工作已不在佇列中</string>
+    <string name="queue_job_gone_body">Bambuddy 中已沒有佇列工作 #%1$d。它已被刪除，或你的帳號無權檢視。</string>
+    <string name="queue_job_status_pending">在佇列中等待</string>
+    <string name="queue_job_status_skipped">已略過</string>
+    <string name="queue_job_queued_by">加入佇列者</string>
+    <string name="queue_job_started">開始時間</string>
+    <string name="queue_job_finished">完成時間</string>
     <string name="inventory_title">耗材</string>
     <string name="inventory_scan_spool_cd">掃描線軸</string>
     <string name="inventory_shopping_list_cd">採購清單</string>

@@ -217,6 +217,14 @@
     <string name="prints_verdict_reject">Брак</string>
     <string name="prints_status_staged">Подготовлен · Ожидает запуска</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d без оценки</string>
+    <string name="prints_queue_job_ref">Задание очереди №%1$d</string>
+    <string name="queue_job_gone_title">Задания больше нет в очереди</string>
+    <string name="queue_job_gone_body">В Bambuddy больше нет задания очереди №%1$d. Оно удалено, или ваша учётная запись его не видит.</string>
+    <string name="queue_job_status_pending">Ожидает в очереди</string>
+    <string name="queue_job_status_skipped">Пропущено</string>
+    <string name="queue_job_queued_by">Поставил в очередь</string>
+    <string name="queue_job_started">Начато</string>
+    <string name="queue_job_finished">Завершено</string>
     <string name="inventory_title">Филамент</string>
     <string name="inventory_scan_spool_cd">Сканировать катушку</string>
     <string name="inventory_shopping_list_cd">Список покупок</string>

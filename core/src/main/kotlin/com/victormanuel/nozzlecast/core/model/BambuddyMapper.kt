@@ -492,6 +492,31 @@ object BambuddyMapper {
             .thenBy { it.position },
     )
 
+    fun mapQueueJob(dto: BambuddyQueueItemDto, printerName: (String) -> String?): QueueJob {
+        fun String?.cleaned() = this?.trim()?.takeIf { it.isNotEmpty() }
+        val printerId = dto.printerId?.let { "bb-$it" }
+        return QueueJob(
+            id = dto.id,
+            name = printDisplayName(dto.archiveName ?: dto.libraryFileName) ?: "Print job ${dto.id}",
+            destination = printerId?.let(printerName)
+                ?: dto.printerName
+                ?: anyModelsLabel(dto.targetModel, dto.extraTargetModels)?.let { "Any $it" }
+                ?: "Any printer",
+            status = QueueJob.Status.parse(dto.status),
+            label = dto.label.cleaned(),
+            createdBy = dto.createdByUsername.cleaned(),
+            startedAt = dto.startedAt?.let(::parseBambuddyTimestamp),
+            finishedAt = dto.completedAt?.let(::parseBambuddyTimestamp),
+            errorMessage = dto.errorMessage.cleaned(),
+            durationSeconds = dto.printTimeSeconds?.toLong(),
+            filamentGrams = dto.filamentUsedGrams,
+            filamentType = dto.filamentType,
+            filamentColorHex = dto.filamentColor,
+            thumbnail = dto.archiveId?.let { QueuedPrint.Thumbnail.Archive(it) }
+                ?: dto.libraryFileId?.let { QueuedPrint.Thumbnail.LibraryFile(it) },
+        )
+    }
+
     fun mapPrintRecord(
         dto: BambuddyPrintLogEntryDto,
         printerName: (String) -> String?,
@@ -515,6 +540,7 @@ object BambuddyMapper {
             failureReason = dto.failureReason,
             verdict = PrintVerdict.fromRaw(dto.userVerdict),
             acceptsVerdict = false,
+            queueJobId = dto.queueItemId,
         )
     }
 

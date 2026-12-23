@@ -217,6 +217,14 @@
     <string name="prints_verdict_reject">Rejeitar</string>
     <string name="prints_status_staged">Preparado · Aguardando início</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d para avaliar</string>
+    <string name="prints_queue_job_ref">Trabalho da fila nº %1$d</string>
+    <string name="queue_job_gone_title">O trabalho não está mais na fila</string>
+    <string name="queue_job_gone_body">O Bambuddy não tem mais o trabalho da fila nº %1$d. Ele foi excluído ou sua conta não consegue vê-lo.</string>
+    <string name="queue_job_status_pending">Aguardando na fila</string>
+    <string name="queue_job_status_skipped">Ignorado</string>
+    <string name="queue_job_queued_by">Enfileirado por</string>
+    <string name="queue_job_started">Iniciado</string>
+    <string name="queue_job_finished">Concluído</string>
     <string name="inventory_title">Filamento</string>
     <string name="inventory_scan_spool_cd">Escanear carretel</string>
     <string name="inventory_shopping_list_cd">Lista de compras</string>

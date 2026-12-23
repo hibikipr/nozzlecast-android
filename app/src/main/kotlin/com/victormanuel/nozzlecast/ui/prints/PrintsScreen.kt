@@ -3,6 +3,7 @@ package com.victormanuel.nozzlecast.ui.prints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -65,6 +66,8 @@ import androidx.compose.ui.unit.sp
 import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.PrintRecord
 import com.victormanuel.nozzlecast.core.model.PrintVerdict
+import com.victormanuel.nozzlecast.core.model.QueueJob
+import com.victormanuel.nozzlecast.core.model.QueueJobLookup
 import com.victormanuel.nozzlecast.core.model.QueuedPrint
 import com.victormanuel.nozzlecast.core.network.QueueStartFilamentHoldException
 import com.victormanuel.nozzlecast.core.store.AppState
@@ -114,6 +117,7 @@ fun PrintsScreen(
     var segment by remember { mutableStateOf(PrintsSegment.QUEUE) }
     var historyFilter by remember { mutableStateOf(HistoryFilter.ALL) }
     var pendingRemoval by remember { mutableStateOf<QueuedPrint?>(null) }
+    var openedQueueJobId by remember { mutableStateOf<Int?>(null) }
     var isLoadingMore by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.isShowingDemoData, state.connectionStatus) {
@@ -309,6 +313,7 @@ fun PrintsScreen(
                                     PrintHistoryCard(
                                         record = record,
                                         coverBytes = state.archiveCovers[record.logId],
+                                        onOpenQueueJob = { openedQueueJobId = it },
                                         onSetVerdict = { verdict ->
                                             val next = if (record.verdict == verdict) null else verdict
                                             scope.launch { appStore.setVerdict(record.id, next) }
@@ -369,6 +374,10 @@ fun PrintsScreen(
                 contentBlock()
             }
         }
+    }
+
+    openedQueueJobId?.let { jobId ->
+        QueueJobDialog(appStore = appStore, jobId = jobId, onDismiss = { openedQueueJobId = null })
     }
 
     pendingRemoval?.let { item ->
@@ -554,6 +563,7 @@ private fun QueuedPrintCard(
 private fun PrintHistoryCard(
     record: PrintRecord,
     coverBytes: ByteArray?,
+    onOpenQueueJob: (Int) -> Unit,
     onSetVerdict: (PrintVerdict) -> Unit,
 ) {
     val outcomeLabel = record.outcome.localizedLabel()
@@ -637,6 +647,17 @@ private fun PrintHistoryCard(
             }
         }
 
+        record.queueJobId?.let { jobId ->
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.prints_queue_job_ref, jobId),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = NCColor.Accent,
+                modifier = Modifier.clickable { onOpenQueueJob(jobId) },
+            )
+        }
+
         record.failureReason?.takeIf { it.isNotBlank() }?.let { reason ->
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -686,3 +707,88 @@ private fun PrintHistoryCard(
 
 @Composable
 private fun formatDuration(seconds: Long): String = formatLocalizedDuration(seconds)
+
+/** What a queue job was and how it ended, opened from History's "Queue job #N". A deleted job gets a plain explanation. */
+@Composable
+private fun QueueJobDialog(appStore: AppStore, jobId: Int, onDismiss: () -> Unit) {
+    var lookup by remember(jobId) { mutableStateOf<QueueJobLookup?>(null) }
+    var cover by remember(jobId) { mutableStateOf<ByteArray?>(null) }
+    LaunchedEffect(jobId) {
+        val result = appStore.lookUpQueueJob(jobId)
+        lookup = result
+        if (result is QueueJobLookup.Found) cover = appStore.queueJobThumbnailData(result.job)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.prints_queue_job_ref, jobId)) },
+        text = {
+            when (val result = lookup) {
+                null -> CircularProgressIndicator()
+                is QueueJobLookup.Gone -> Column {
+                    Text(stringResource(R.string.queue_job_gone_title), fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(stringResource(R.string.queue_job_gone_body, jobId), color = NCColor.TextSecondary)
+                }
+                is QueueJobLookup.Failed -> Text(result.message, color = NCColor.StatusError)
+                is QueueJobLookup.Found -> QueueJobDetails(result.job, cover)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+        },
+    )
+}
+
+@Composable
+private fun QueueJobDetails(job: QueueJob, cover: ByteArray?) {
+    val status = job.status
+    val statusLabel = when (status) {
+        QueueJob.Status.Pending -> stringResource(R.string.queue_job_status_pending)
+        QueueJob.Status.Printing -> stringResource(R.string.printer_state_printing)
+        QueueJob.Status.Completed -> stringResource(R.string.print_outcome_completed)
+        QueueJob.Status.Failed -> stringResource(R.string.print_outcome_failed)
+        QueueJob.Status.Skipped -> stringResource(R.string.queue_job_status_skipped)
+        QueueJob.Status.Cancelled -> stringResource(R.string.print_outcome_cancelled)
+        is QueueJob.Status.Other -> status.raw.replaceFirstChar { it.uppercase() }
+    }
+    val dateFormat = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US).withZone(ZoneId.systemDefault())
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CoverImage(bytes = cover, fallbackLabel = job.name, size = 52.dp, cornerRadius = 10.dp)
+            Spacer(modifier = Modifier.size(12.dp))
+            Column {
+                Text(job.name, fontWeight = FontWeight.Bold, color = NCColor.TextPrimary)
+                job.label?.let { Text(it, fontSize = 12.5.sp, color = NCColor.AccentLight) }
+                val facts = buildList {
+                    job.durationSeconds?.let { add(formatDuration(it)) }
+                    job.filamentGrams?.let { add("${it.roundToInt()}g") }
+                    job.filamentType?.let { add(it) }
+                }
+                if (facts.isNotEmpty()) Text(facts.joinToString(" · "), fontSize = 12.sp, color = NCColor.TextTertiary)
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        QueueJobRow(stringResource(R.string.ai_status_label), statusLabel)
+        QueueJobRow(stringResource(R.string.label_printer_printer), job.destination)
+        job.createdBy?.let { QueueJobRow(stringResource(R.string.queue_job_queued_by), it) }
+        job.startedAt?.let { QueueJobRow(stringResource(R.string.queue_job_started), dateFormat.format(it)) }
+        job.finishedAt?.let { QueueJobRow(stringResource(R.string.queue_job_finished), dateFormat.format(it)) }
+        job.errorMessage?.let {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(it, fontSize = 12.5.sp, color = NCColor.StatusError)
+        }
+    }
+}
+
+@Composable
+private fun QueueJobRow(title: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(title, color = NCColor.TextSecondary, fontSize = 13.5.sp)
+        Spacer(modifier = Modifier.size(12.dp))
+        Text(value, color = NCColor.TextPrimary, fontSize = 13.5.sp)
+    }
+}

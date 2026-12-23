@@ -254,6 +254,14 @@
         <item quantity="other">%1$d jobs queued</item>
     </plurals>
     <string name="prints_summary_with_unrated">%1$s · %2$d to rate</string>
+    <string name="prints_queue_job_ref">Queue job #%1$d</string>
+    <string name="queue_job_gone_title">Job no longer in the queue</string>
+    <string name="queue_job_gone_body">Bambuddy no longer has queue job #%1$d. It was deleted, or your account can\'t see it.</string>
+    <string name="queue_job_status_pending">Waiting in the queue</string>
+    <string name="queue_job_status_skipped">Skipped</string>
+    <string name="queue_job_queued_by">Queued by</string>
+    <string name="queue_job_started">Started</string>
+    <string name="queue_job_finished">Finished</string>
 
     <!-- Inventory, Edit Spool, Shopping List -->
     <string name="inventory_title">Filament</string>

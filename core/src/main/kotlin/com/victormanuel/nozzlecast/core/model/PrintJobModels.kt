@@ -59,6 +59,53 @@ data class QueuedPrint(
     }
 }
 
+/** A queue job of any status, as History opens it from "Queue job #N". Unlike [QueuedPrint] it includes finished jobs. */
+data class QueueJob(
+    val id: Int,
+    val name: String,
+    val destination: String,
+    val status: Status,
+    val label: String? = null,
+    val createdBy: String? = null,
+    val startedAt: Instant? = null,
+    val finishedAt: Instant? = null,
+    val errorMessage: String? = null,
+    val durationSeconds: Long? = null,
+    val filamentGrams: Double? = null,
+    val filamentType: String? = null,
+    val filamentColorHex: String? = null,
+    val thumbnail: QueuedPrint.Thumbnail? = null,
+) {
+    sealed interface Status {
+        data object Pending : Status
+        data object Printing : Status
+        data object Completed : Status
+        data object Failed : Status
+        data object Skipped : Status
+        data object Cancelled : Status
+        data class Other(val raw: String) : Status
+
+        companion object {
+            fun parse(raw: String): Status = when (raw.lowercase(Locale.ROOT)) {
+                "pending" -> Pending
+                "printing" -> Printing
+                "completed" -> Completed
+                "failed" -> Failed
+                "skipped" -> Skipped
+                "cancelled", "canceled" -> Cancelled
+                else -> Other(raw)
+            }
+        }
+    }
+}
+
+/** What opening a queue job found. A job deleted from the queue, or one the caller may not see, is a normal outcome. */
+sealed interface QueueJobLookup {
+    data class Found(val job: QueueJob) : QueueJobLookup
+    data object Gone : QueueJobLookup
+    data class Failed(val message: String) : QueueJobLookup
+}
+
 data class PrintRecord(
     val id: String,
     val logId: Int,
@@ -77,6 +124,8 @@ data class PrintRecord(
     val failureReason: String? = null,
     val verdict: PrintVerdict? = null,
     val acceptsVerdict: Boolean = false,
+    /** The queue job that started this print (Bambuddy 1.4.1+); null when not queued or not reported. */
+    val queueJobId: Int? = null,
 ) {
     sealed interface Outcome {
         data object Completed : Outcome

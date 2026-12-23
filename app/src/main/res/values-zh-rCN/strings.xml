@@ -217,6 +217,14 @@
     <string name="prints_verdict_reject">不合格</string>
     <string name="prints_status_staged">已就绪 · 等待开始</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d 个待评价</string>
+    <string name="prints_queue_job_ref">队列任务 #%1$d</string>
+    <string name="queue_job_gone_title">该任务已不在队列中</string>
+    <string name="queue_job_gone_body">Bambuddy 中已没有队列任务 #%1$d。它已被删除，或你的账户无权查看。</string>
+    <string name="queue_job_status_pending">在队列中等待</string>
+    <string name="queue_job_status_skipped">已跳过</string>
+    <string name="queue_job_queued_by">加入队列者</string>
+    <string name="queue_job_started">开始时间</string>
+    <string name="queue_job_finished">完成时间</string>
     <string name="inventory_title">耗材</string>
     <string name="inventory_scan_spool_cd">扫描料盘</string>
     <string name="inventory_shopping_list_cd">采购清单</string>

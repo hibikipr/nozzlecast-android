@@ -217,6 +217,14 @@
     <string name="prints_verdict_reject">Odrzuć</string>
     <string name="prints_status_staged">Przygotowano · Oczekuje na start</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d do oceny</string>
+    <string name="prints_queue_job_ref">Zadanie w kolejce nr %1$d</string>
+    <string name="queue_job_gone_title">Zadania nie ma już w kolejce</string>
+    <string name="queue_job_gone_body">Bambuddy nie ma już zadania w kolejce nr %1$d. Zostało usunięte albo Twoje konto go nie widzi.</string>
+    <string name="queue_job_status_pending">Oczekuje w kolejce</string>
+    <string name="queue_job_status_skipped">Pominięto</string>
+    <string name="queue_job_queued_by">Dodane przez</string>
+    <string name="queue_job_started">Rozpoczęto</string>
+    <string name="queue_job_finished">Zakończono</string>
     <string name="inventory_title">Filament</string>
     <string name="inventory_scan_spool_cd">Skanuj szpulę</string>
     <string name="inventory_shopping_list_cd">Lista zakupów</string>

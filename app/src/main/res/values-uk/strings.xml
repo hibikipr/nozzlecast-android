@@ -217,6 +217,14 @@
     <string name="prints_verdict_reject">Брак</string>
     <string name="prints_status_staged">Підготовлено · Очікує запуску</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d без оцінки</string>
+    <string name="prints_queue_job_ref">Завдання черги №%1$d</string>
+    <string name="queue_job_gone_title">Завдання більше немає в черзі</string>
+    <string name="queue_job_gone_body">У Bambuddy більше немає завдання черги №%1$d. Його видалено, або ваш обліковий запис його не бачить.</string>
+    <string name="queue_job_status_pending">Очікує в черзі</string>
+    <string name="queue_job_status_skipped">Пропущено</string>
+    <string name="queue_job_queued_by">Додав у чергу</string>
+    <string name="queue_job_started">Розпочато</string>
+    <string name="queue_job_finished">Завершено</string>
     <string name="inventory_title">Філамент</string>
     <string name="inventory_scan_spool_cd">Сканувати котушку</string>
     <string name="inventory_shopping_list_cd">Список покупок</string>
