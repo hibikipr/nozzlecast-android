@@ -217,6 +217,7 @@
     <string name="prints_verdict_reject">Odrzuć</string>
     <string name="prints_status_staged">Przygotowano · Oczekuje na start</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d do oceny</string>
+    <string name="prints_queue_job_ref">Zadanie w kolejce nr %1$d</string>
     <string name="inventory_title">Filament</string>
     <string name="inventory_scan_spool_cd">Skanuj szpulę</string>
     <string name="inventory_shopping_list_cd">Lista zakupów</string>

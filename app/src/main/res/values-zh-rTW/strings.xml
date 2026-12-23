@@ -217,6 +217,7 @@
     <string name="prints_verdict_reject">退件</string>
     <string name="prints_status_staged">已就緒 · 等待開始</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d 項待評分</string>
+    <string name="prints_queue_job_ref">佇列工作 #%1$d</string>
     <string name="inventory_title">耗材</string>
     <string name="inventory_scan_spool_cd">掃描線軸</string>
     <string name="inventory_shopping_list_cd">採購清單</string>

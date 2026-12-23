@@ -515,6 +515,7 @@ object BambuddyMapper {
             failureReason = dto.failureReason,
             verdict = PrintVerdict.fromRaw(dto.userVerdict),
             acceptsVerdict = false,
+            queueJobId = dto.queueItemId,
         )
     }
 

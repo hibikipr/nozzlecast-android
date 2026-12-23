@@ -217,6 +217,7 @@
     <string name="prints_verdict_reject">Underkänn</string>
     <string name="prints_status_staged">Förberedd · Väntar på start</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d att betygsätta</string>
+    <string name="prints_queue_job_ref">Köjobb #%1$d</string>
     <string name="inventory_title">Filament</string>
     <string name="inventory_scan_spool_cd">Skanna spole</string>
     <string name="inventory_shopping_list_cd">Inköpslista</string>

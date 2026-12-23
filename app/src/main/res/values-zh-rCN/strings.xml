@@ -217,6 +217,7 @@
     <string name="prints_verdict_reject">不合格</string>
     <string name="prints_status_staged">已就绪 · 等待开始</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d 个待评价</string>
+    <string name="prints_queue_job_ref">队列任务 #%1$d</string>
     <string name="inventory_title">耗材</string>
     <string name="inventory_scan_spool_cd">扫描料盘</string>
     <string name="inventory_shopping_list_cd">采购清单</string>

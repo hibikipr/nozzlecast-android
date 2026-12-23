@@ -217,6 +217,7 @@
     <string name="prints_verdict_reject">불량</string>
     <string name="prints_status_staged">준비됨 · 시작 대기 중</string>
     <string name="prints_summary_with_unrated">%1$s · 평가 대기 %2$d개</string>
+    <string name="prints_queue_job_ref">대기열 작업 #%1$d</string>
     <string name="inventory_title">필라멘트</string>
     <string name="inventory_scan_spool_cd">스풀 스캔</string>
     <string name="inventory_shopping_list_cd">쇼핑 목록</string>

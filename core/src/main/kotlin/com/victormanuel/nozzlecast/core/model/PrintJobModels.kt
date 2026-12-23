@@ -77,6 +77,8 @@ data class PrintRecord(
     val failureReason: String? = null,
     val verdict: PrintVerdict? = null,
     val acceptsVerdict: Boolean = false,
+    /** The queue job that started this print (Bambuddy 1.4.1+); null when not queued or not reported. */
+    val queueJobId: Int? = null,
 ) {
     sealed interface Outcome {
         data object Completed : Outcome

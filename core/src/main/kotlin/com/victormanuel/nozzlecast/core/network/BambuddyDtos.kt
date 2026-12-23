@@ -452,6 +452,8 @@ data class BambuddyPrintLogEntryDto(
     @SerialName("failure_reason") val failureReason: String? = null,
     @SerialName("user_verdict") val userVerdict: String? = null,
     @SerialName("thumbnail_path") val thumbnailPath: String? = null,
+    /** The queue job that started this print (Bambuddy 1.4.1+); null when not queued or on older servers. */
+    @SerialName("queue_item_id") val queueItemId: Int? = null,
     @SerialName("created_at") val createdAt: String,
 )
 

@@ -105,3 +105,21 @@ class Bambuddy130Tests {
         assertFalse(oldPage.ratesEachPrint)
     }
 }
+
+class PrintLogQueueJobTests {
+    private fun page(extra: String) =
+        NozzleCastJson.decodeFromString<BambuddyPrintLogPageDto>(
+            """{"items":[{"id":9,"status":"completed","created_at":"2026-12-23T00:00:00"$extra}],"total":1}""",
+        )
+
+    @Test
+    fun `reads queue_item_id from a 1_4_1 print log row`() {
+        assertEquals(42, page(""","queue_item_id":42""").items.single().queueItemId)
+    }
+
+    @Test
+    fun `absent or null queue_item_id means not queued`() {
+        assertNull(page("").items.single().queueItemId)
+        assertNull(page(""","queue_item_id":null""").items.single().queueItemId)
+    }
+}

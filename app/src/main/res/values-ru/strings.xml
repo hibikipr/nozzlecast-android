@@ -217,6 +217,7 @@
     <string name="prints_verdict_reject">Брак</string>
     <string name="prints_status_staged">Подготовлен · Ожидает запуска</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d без оценки</string>
+    <string name="prints_queue_job_ref">Задание очереди №%1$d</string>
     <string name="inventory_title">Филамент</string>
     <string name="inventory_scan_spool_cd">Сканировать катушку</string>
     <string name="inventory_shopping_list_cd">Список покупок</string>

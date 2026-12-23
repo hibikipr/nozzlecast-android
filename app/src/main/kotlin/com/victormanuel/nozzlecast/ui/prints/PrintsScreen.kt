@@ -637,6 +637,15 @@ private fun PrintHistoryCard(
             }
         }
 
+        record.queueJobId?.let { jobId ->
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.prints_queue_job_ref, jobId),
+                fontSize = 12.sp,
+                color = NCColor.TextTertiary,
+            )
+        }
+
         record.failureReason?.takeIf { it.isNotBlank() }?.let { reason ->
             Spacer(modifier = Modifier.height(6.dp))
             Text(
