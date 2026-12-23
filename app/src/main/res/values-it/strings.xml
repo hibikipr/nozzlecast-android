@@ -218,6 +218,13 @@
     <string name="prints_status_staged">Preparato · In attesa di avvio</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d da valutare</string>
     <string name="prints_queue_job_ref">Lavoro in coda n. %1$d</string>
+    <string name="queue_job_gone_title">Il lavoro non è più in coda</string>
+    <string name="queue_job_gone_body">Bambuddy non ha più il lavoro in coda n. %1$d. È stato eliminato oppure il tuo account non può vederlo.</string>
+    <string name="queue_job_status_pending">In attesa in coda</string>
+    <string name="queue_job_status_skipped">Saltato</string>
+    <string name="queue_job_queued_by">Messo in coda da</string>
+    <string name="queue_job_started">Avviato</string>
+    <string name="queue_job_finished">Terminato</string>
     <string name="inventory_title">Filamento</string>
     <string name="inventory_scan_spool_cd">Scansiona bobina</string>
     <string name="inventory_shopping_list_cd">Lista della spesa</string>

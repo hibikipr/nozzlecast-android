@@ -218,6 +218,13 @@
     <string name="prints_status_staged">Förberedd · Väntar på start</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d att betygsätta</string>
     <string name="prints_queue_job_ref">Köjobb #%1$d</string>
+    <string name="queue_job_gone_title">Jobbet finns inte kvar i kön</string>
+    <string name="queue_job_gone_body">Bambuddy har inte längre köjobb #%1$d. Det har tagits bort, eller så kan ditt konto inte se det.</string>
+    <string name="queue_job_status_pending">Väntar i kön</string>
+    <string name="queue_job_status_skipped">Hoppades över</string>
+    <string name="queue_job_queued_by">Köat av</string>
+    <string name="queue_job_started">Startade</string>
+    <string name="queue_job_finished">Avslutades</string>
     <string name="inventory_title">Filament</string>
     <string name="inventory_scan_spool_cd">Skanna spole</string>
     <string name="inventory_shopping_list_cd">Inköpslista</string>

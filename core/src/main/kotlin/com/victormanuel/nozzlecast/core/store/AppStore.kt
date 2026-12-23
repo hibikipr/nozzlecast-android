@@ -15,6 +15,8 @@ import com.victormanuel.nozzlecast.core.model.PrintVerdict
 import com.victormanuel.nozzlecast.core.model.Printer
 import com.victormanuel.nozzlecast.core.model.PrinterExtras
 import com.victormanuel.nozzlecast.core.model.PrinterState
+import com.victormanuel.nozzlecast.core.model.QueueJob
+import com.victormanuel.nozzlecast.core.model.QueueJobLookup
 import com.victormanuel.nozzlecast.core.model.QueuedPrint
 import com.victormanuel.nozzlecast.core.model.ShoppingListItem
 import com.victormanuel.nozzlecast.core.model.SmartPlugPair
@@ -1585,6 +1587,37 @@ class AppStore(
             _state.update { it.copy(archiveCovers = it.archiveCovers + (record.logId to bytes)) }
         } else if (record.archiveId == null || relayConfig == null) {
             missingArchiveCovers.add(record.logId)
+        }
+    }
+
+    /** Opens one queue job by its Bambuddy id, for History's "Queue job #N". */
+    suspend fun lookUpQueueJob(id: Int): QueueJobLookup {
+        if (_state.value.isShowingDemoData) return QueueJobLookup.Gone
+        val client = currentClient() ?: return QueueJobLookup.Gone
+        return try {
+            val dto = client.queueItem(id)
+            QueueJobLookup.Found(BambuddyMapper.mapQueueJob(dto) { printerById(it)?.name })
+        } catch (e: BambuddyApiException.Http) {
+            if (e.statusCode == 404) QueueJobLookup.Gone else QueueJobLookup.Failed(e.message ?: "Server returned ${e.statusCode}")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            QueueJobLookup.Failed(e.message ?: "Couldn't load the job")
+        }
+    }
+
+    suspend fun queueJobThumbnailData(job: QueueJob): ByteArray? {
+        val thumb = job.thumbnail ?: return null
+        val client = currentClient() ?: return null
+        return try {
+            when (thumb) {
+                is QueuedPrint.Thumbnail.Archive -> client.archiveThumbnailData(thumb.id)
+                is QueuedPrint.Thumbnail.LibraryFile -> client.libraryFileThumbnailData(thumb.id)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
         }
     }
 

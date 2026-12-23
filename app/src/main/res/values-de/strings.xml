@@ -218,6 +218,13 @@
     <string name="prints_status_staged">Bereitgestellt · Wartet auf Start</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d zu bewerten</string>
     <string name="prints_queue_job_ref">Warteschlangenauftrag #%1$d</string>
+    <string name="queue_job_gone_title">Auftrag nicht mehr in der Warteschlange</string>
+    <string name="queue_job_gone_body">Bambuddy hat den Warteschlangenauftrag #%1$d nicht mehr. Er wurde gelöscht oder dein Konto kann ihn nicht sehen.</string>
+    <string name="queue_job_status_pending">Wartet in der Warteschlange</string>
+    <string name="queue_job_status_skipped">Übersprungen</string>
+    <string name="queue_job_queued_by">Eingereiht von</string>
+    <string name="queue_job_started">Gestartet</string>
+    <string name="queue_job_finished">Beendet</string>
     <string name="inventory_title">Filament</string>
     <string name="inventory_scan_spool_cd">Spule scannen</string>
     <string name="inventory_shopping_list_cd">Einkaufsliste</string>

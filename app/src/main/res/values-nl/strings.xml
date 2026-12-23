@@ -218,6 +218,13 @@
     <string name="prints_status_staged">Klaargezet · Wacht op start</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d te beoordelen</string>
     <string name="prints_queue_job_ref">Wachtrijtaak #%1$d</string>
+    <string name="queue_job_gone_title">Taak staat niet meer in de wachtrij</string>
+    <string name="queue_job_gone_body">Bambuddy heeft wachtrijtaak #%1$d niet meer. Hij is verwijderd of je account kan hem niet zien.</string>
+    <string name="queue_job_status_pending">Wacht in de wachtrij</string>
+    <string name="queue_job_status_skipped">Overgeslagen</string>
+    <string name="queue_job_queued_by">In de wachtrij gezet door</string>
+    <string name="queue_job_started">Gestart</string>
+    <string name="queue_job_finished">Voltooid</string>
     <string name="inventory_title">Filament</string>
     <string name="inventory_scan_spool_cd">Spoel scannen</string>
     <string name="inventory_shopping_list_cd">Boodschappenlijst</string>

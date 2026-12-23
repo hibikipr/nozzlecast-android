@@ -218,6 +218,13 @@
     <string name="prints_status_staged">準備完了 · 開始待ち</string>
     <string name="prints_summary_with_unrated">%1$s · 未評価 %2$d 件</string>
     <string name="prints_queue_job_ref">キュージョブ #%1$d</string>
+    <string name="queue_job_gone_title">ジョブはキューにありません</string>
+    <string name="queue_job_gone_body">Bambuddy にキュージョブ #%1$d はもうありません。削除されたか、お使いのアカウントでは表示できません。</string>
+    <string name="queue_job_status_pending">キューで待機中</string>
+    <string name="queue_job_status_skipped">スキップ</string>
+    <string name="queue_job_queued_by">キューに追加した人</string>
+    <string name="queue_job_started">開始</string>
+    <string name="queue_job_finished">終了</string>
     <string name="inventory_title">フィラメント</string>
     <string name="inventory_scan_spool_cd">スプールをスキャン</string>
     <string name="inventory_shopping_list_cd">買い物リスト</string>

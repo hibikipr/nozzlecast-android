@@ -387,6 +387,9 @@ class BambuddyApiClient(
 
     suspend fun queue(): List<BambuddyQueueItemDto> = get("/api/v1/queue/")
 
+    /** One job of any status, finished ones included. 404 when it was deleted from the queue or the caller may not see it. */
+    suspend fun queueItem(id: Int): BambuddyQueueItemDto = get("/api/v1/queue/$id")
+
     suspend fun printLog(limit: Int, offset: Int): BambuddyPrintLogPageDto =
         get(
             "/api/v1/print-log/",

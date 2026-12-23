@@ -218,6 +218,13 @@
     <string name="prints_status_staged">Prêt · En attente de démarrage</string>
     <string name="prints_summary_with_unrated">%1$s · %2$d à évaluer</string>
     <string name="prints_queue_job_ref">Tâche de file n° %1$d</string>
+    <string name="queue_job_gone_title">La tâche n\'est plus dans la file</string>
+    <string name="queue_job_gone_body">Bambuddy n\'a plus la tâche de file n° %1$d. Elle a été supprimée ou votre compte ne peut pas la voir.</string>
+    <string name="queue_job_status_pending">En attente dans la file</string>
+    <string name="queue_job_status_skipped">Ignorée</string>
+    <string name="queue_job_queued_by">Ajoutée par</string>
+    <string name="queue_job_started">Démarrée</string>
+    <string name="queue_job_finished">Terminée</string>
     <string name="inventory_title">Filament</string>
     <string name="inventory_scan_spool_cd">Scanner une bobine</string>
     <string name="inventory_shopping_list_cd">Liste d\'achats</string>

@@ -432,6 +432,11 @@ data class BambuddyQueueItemDto(
     @SerialName("filament_color") val filamentColor: String? = null,
     @SerialName("confirm_outcome") val confirmOutcome: Boolean? = null,
     @SerialName("error_message") val errorMessage: String? = null,
+    val label: String? = null,
+    @SerialName("started_at") val startedAt: String? = null,
+    @SerialName("completed_at") val completedAt: String? = null,
+    /** Who queued the job, when the server has users. */
+    @SerialName("created_by_username") val createdByUsername: String? = null,
 )
 
 @Serializable
