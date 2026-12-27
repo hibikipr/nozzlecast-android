@@ -21,7 +21,7 @@ adapted for Android. Update this file in the same change whenever you alter one 
   - `core/scan`: `FilamentCode`, `FilamentLabelReader`, `FilamentTitleParser`, `FilamentDatabaseClients` (`OfdClient`, `SpoolmanDbCommunityClient`, `FilamentLookupService`), `BambuRfidParser`, `SpoolTagMatcher`.
   - `core/storage`: `CredentialStore`, `BambuddyConfigStore`, `RelayConfigStore`, `WebPushKeyStore`, `AlertPersistence`.
   - `core/store`: `AppStore`, `AlertSyncEngine`.
-- **Thin Android `:app` shell (`minSdk = 31`, `compileSdk = 36`, `targetSdk = 36`).**
+- **Thin Android `:app` shell (`minSdk = 31`, `compileSdk = 37.2`, `targetSdk = 36`).**
   - Root (`NozzleCastApplication`, `MainActivity`): Application-scoped dependency graph, 5-tab
     `NavigationBar` (`monitor`, `prints`, `scan`, `inventory`, `settings`), detail routes
     (`printer/{printerId}`, `camera/{printerId}`, `notifications`), and notification tap

@@ -85,9 +85,9 @@ checks against relay `GET /alerts` (when a relay is connected) or Bambuddy's not
 
 ### Requirements
 
-- Android 12+ (`minSdk 31`, `compileSdk 36`, `targetSdk 36`)
+- Android 12+ (`minSdk 31`, `compileSdk 37.2`, `targetSdk 36`)
 - JDK 17
-- Android SDK 36 (`platforms;android-36`, `build-tools;36.0.0`)
+- Android SDK 37.2 (`platforms;android-37.2`, `build-tools;36.0.0`)
 
 ### Commands
 

@@ -20,7 +20,7 @@ storage rules, push/notification flow, and the reasoning behind the app's design
 
 ## Setup
 
-- JDK 17 and Android SDK 36 (`platforms;android-36`, `build-tools;36.0.0`).
+- JDK 17 and Android SDK 37.2 (`platforms;android-37.2`, `build-tools;36.0.0`).
 - Open the project root in Android Studio or run Gradle from the CLI.
 - No Bambuddy server is required to work on `:core` or the Compose shell — without one configured
   the app falls back to demo mode.
