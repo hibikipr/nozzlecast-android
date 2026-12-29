@@ -4,6 +4,7 @@ import com.victormanuel.nozzlecast.core.storage.RelayConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
@@ -77,6 +78,16 @@ class RelayControlClientTests {
         val e2 = assertFailsWith<RelayControlException> { client { HttpStatusCode.Forbidden to "x" }.send(config, RelayControlAction.STOP, "A") }
         assertEquals("Relay answered HTTP 403", e2.message)
         assertFailsWith<RelayControlException> { client { HttpStatusCode.OK to "" }.send(null, RelayControlAction.STOP, "A") }
+    }
+
+    @Test
+    fun aTimedOutCommandIsReportedAsPossiblyApplied() = runTest {
+        val slow = RelayControlClient(
+            HttpClient(MockEngine { _ -> throw HttpRequestTimeoutException("http://x", 1) }) { install(HttpTimeout) },
+        )
+        val e = assertFailsWith<RelayControlException> { slow.send(config, RelayControlAction.STOP, "A") }
+        assertEquals(RelayControlClient.TIMED_OUT_MESSAGE, e.message)
+        assertTrue(!e.message.orEmpty().contains("failed", ignoreCase = true))
     }
 
     private fun assertNotNullStatus(s: RelayControlStatus?): RelayControlStatus = s ?: error("status was null")
