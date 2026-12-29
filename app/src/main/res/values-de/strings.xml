@@ -505,4 +505,25 @@
     <string name="label_printer_footer">NIIMBOT D110 und D110_M. Der QR-Code öffnet diese Spule in NozzleCast.</string>
     <string name="label_printer_find_katasymbol">KATASYMBOL-Drucker suchen</string>
     <string name="label_printer_footer_katasymbol">Der KATASYMBOL E11 druckt 11 mm des Bands und lässt die ersten und letzten 2 mm leer. Der QR-Code öffnet diese Spule in NozzleCast.</string>
+    <string name="prints_segment_stats">Statistik</string>
+    <string name="stats_range_week">7 Tage</string>
+    <string name="stats_range_month">30 Tage</string>
+    <string name="stats_range_quarter">90 Tage</string>
+    <string name="stats_range_all">Gesamt</string>
+    <string name="stats_demo">Die Statistik kommt von deinem Bambuddy-Server. Verbinde in den Einstellungen einen.</string>
+    <string name="stats_load_error">Statistik konnte nicht geladen werden: %1$s</string>
+    <string name="stats_empty">Keine Drucke in diesem Zeitraum.</string>
+    <string name="stats_tile_prints">Drucke</string>
+    <string name="stats_tile_success">Erfolgsquote</string>
+    <string name="stats_tile_time">Druckzeit</string>
+    <string name="stats_tile_filament">Filament</string>
+    <string name="stats_section_cost">Kosten</string>
+    <string name="stats_cost_row">Filament und Verschleiß</string>
+    <string name="stats_section_filament">Drucke nach Filament</string>
+    <string name="stats_section_printers">Drucke nach Drucker</string>
+    <string name="stats_section_reasons">Warum Drucke fehlgeschlagen sind</string>
+    <string name="stats_outcome_finished">Fertig</string>
+    <string name="stats_outcome_failed">Fehlgeschlagen</string>
+    <string name="stats_outcome_cancelled">Abgebrochen</string>
+    <string name="stats_rejected_note">%1$d fertige Drucke wurden als Ausschuss bewertet, daher waren %2$s brauchbar.</string>
 </resources>

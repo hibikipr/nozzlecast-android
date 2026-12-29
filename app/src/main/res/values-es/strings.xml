@@ -505,4 +505,25 @@
     <string name="label_printer_footer">NIIMBOT D110 y D110_M. El código QR abre esta bobina en NozzleCast.</string>
     <string name="label_printer_find_katasymbol">Buscar impresora KATASYMBOL</string>
     <string name="label_printer_footer_katasymbol">La KATASYMBOL E11 imprime 11 mm de la cinta y deja en blanco los primeros y últimos 2 mm. El código QR abre esta bobina en NozzleCast.</string>
+    <string name="prints_segment_stats">Estadísticas</string>
+    <string name="stats_range_week">7 días</string>
+    <string name="stats_range_month">30 días</string>
+    <string name="stats_range_quarter">90 días</string>
+    <string name="stats_range_all">Todo el tiempo</string>
+    <string name="stats_demo">Las estadísticas vienen de tu servidor Bambuddy. Conecta uno en Ajustes.</string>
+    <string name="stats_load_error">No se pudieron cargar las estadísticas: %1$s</string>
+    <string name="stats_empty">No hay impresiones en este período.</string>
+    <string name="stats_tile_prints">Impresiones</string>
+    <string name="stats_tile_success">Tasa de éxito</string>
+    <string name="stats_tile_time">Tiempo de impresión</string>
+    <string name="stats_tile_filament">Filamento</string>
+    <string name="stats_section_cost">Coste</string>
+    <string name="stats_cost_row">Filamento y desgaste</string>
+    <string name="stats_section_filament">Impresiones por filamento</string>
+    <string name="stats_section_printers">Impresiones por impresora</string>
+    <string name="stats_section_reasons">Por qué fallaron las impresiones</string>
+    <string name="stats_outcome_finished">Terminadas</string>
+    <string name="stats_outcome_failed">Fallidas</string>
+    <string name="stats_outcome_cancelled">Canceladas</string>
+    <string name="stats_rejected_note">%1$d impresiones terminadas se valoraron como Rechazadas, así que %2$s salieron utilizables.</string>
 </resources>

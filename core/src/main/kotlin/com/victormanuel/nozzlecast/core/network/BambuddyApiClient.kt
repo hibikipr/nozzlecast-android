@@ -133,6 +133,15 @@ class BambuddyApiClient(
 
     suspend fun me(): BambuddyAuthMeDto = get("/api/v1/auth/me")
 
+    /** Totals over a date range (Bambuddy's Statistics page). Needs the `stats:read` permission. */
+    suspend fun archiveStats(range: StatsRange): BambuddyArchiveStatsDto = get("/api/v1/archives/stats", range.query())
+
+    suspend fun failureAnalysis(range: StatsRange): BambuddyFailureAnalysisDto {
+        // Without a range the server looks back 30 days, so "All time" asks for a century.
+        val query = if (range == StatsRange.ALL) listOf("days" to "36500") else range.query()
+        return get("/api/v1/archives/analysis/failures", query)
+    }
+
     /**
      * Mints the short-lived WebSocket token `/api/v1/ws` takes as `?token=`. Returns null on 404
      * for older servers whose WebSocket endpoint accepts unauthenticated local connections.

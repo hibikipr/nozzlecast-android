@@ -543,4 +543,25 @@
     <string name="label_printer_footer">NIIMBOT D110 and D110_M. The QR code opens this spool in NozzleCast.</string>
     <string name="label_printer_find_katasymbol">Find KATASYMBOL printer</string>
     <string name="label_printer_footer_katasymbol">The KATASYMBOL E11 prints 11 mm of the tape and leaves the first and last 2 mm blank. The QR code opens this spool in NozzleCast.</string>
+    <string name="prints_segment_stats">Stats</string>
+    <string name="stats_range_week">7 days</string>
+    <string name="stats_range_month">30 days</string>
+    <string name="stats_range_quarter">90 days</string>
+    <string name="stats_range_all">All time</string>
+    <string name="stats_demo">Statistics come from your Bambuddy server. Connect one in Settings.</string>
+    <string name="stats_load_error">Couldn\'t load statistics: %1$s</string>
+    <string name="stats_empty">No prints in this period.</string>
+    <string name="stats_tile_prints">Prints</string>
+    <string name="stats_tile_success">Success rate</string>
+    <string name="stats_tile_time">Print time</string>
+    <string name="stats_tile_filament">Filament</string>
+    <string name="stats_section_cost">Cost</string>
+    <string name="stats_cost_row">Filament and wear</string>
+    <string name="stats_section_filament">Prints by filament</string>
+    <string name="stats_section_printers">Prints by printer</string>
+    <string name="stats_section_reasons">Why prints failed</string>
+    <string name="stats_outcome_finished">Finished</string>
+    <string name="stats_outcome_failed">Failed</string>
+    <string name="stats_outcome_cancelled">Cancelled</string>
+    <string name="stats_rejected_note">%1$d finished prints were rated Rejected, so %2$s came out usable.</string>
 </resources>

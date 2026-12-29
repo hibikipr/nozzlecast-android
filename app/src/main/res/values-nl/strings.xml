@@ -505,4 +505,25 @@
     <string name="label_printer_footer">NIIMBOT D110 en D110_M. De QR-code opent deze spoel in NozzleCast.</string>
     <string name="label_printer_find_katasymbol">KATASYMBOL-printer zoeken</string>
     <string name="label_printer_footer_katasymbol">De KATASYMBOL E11 print 11 mm van de tape en laat de eerste en laatste 2 mm leeg. De QR-code opent deze spoel in NozzleCast.</string>
+    <string name="prints_segment_stats">Statistieken</string>
+    <string name="stats_range_week">7 dagen</string>
+    <string name="stats_range_month">30 dagen</string>
+    <string name="stats_range_quarter">90 dagen</string>
+    <string name="stats_range_all">Altijd</string>
+    <string name="stats_demo">De statistieken komen van je Bambuddy-server. Verbind er een in Instellingen.</string>
+    <string name="stats_load_error">Statistieken laden mislukt: %1$s</string>
+    <string name="stats_empty">Geen prints in deze periode.</string>
+    <string name="stats_tile_prints">Prints</string>
+    <string name="stats_tile_success">Slagingspercentage</string>
+    <string name="stats_tile_time">Printtijd</string>
+    <string name="stats_tile_filament">Filament</string>
+    <string name="stats_section_cost">Kosten</string>
+    <string name="stats_cost_row">Filament en slijtage</string>
+    <string name="stats_section_filament">Prints per filament</string>
+    <string name="stats_section_printers">Prints per printer</string>
+    <string name="stats_section_reasons">Waarom prints mislukten</string>
+    <string name="stats_outcome_finished">Klaar</string>
+    <string name="stats_outcome_failed">Mislukt</string>
+    <string name="stats_outcome_cancelled">Geannuleerd</string>
+    <string name="stats_rejected_note">%1$d afgeronde prints zijn als afgekeurd beoordeeld, dus %2$s was bruikbaar.</string>
 </resources>

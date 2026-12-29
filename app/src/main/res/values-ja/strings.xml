@@ -500,4 +500,25 @@
     <string name="label_printer_footer">NIIMBOT D110 と D110_M 対応。QRコードで NozzleCast のこのスプールが開きます。</string>
     <string name="label_printer_find_katasymbol">KATASYMBOLプリンターを探す</string>
     <string name="label_printer_footer_katasymbol">KATASYMBOL E11 はテープの11 mmに印刷し、最初と最後の2 mmは空白です。QRコードで NozzleCast のこのスプールが開きます。</string>
+    <string name="prints_segment_stats">統計</string>
+    <string name="stats_range_week">7日間</string>
+    <string name="stats_range_month">30日間</string>
+    <string name="stats_range_quarter">90日間</string>
+    <string name="stats_range_all">全期間</string>
+    <string name="stats_demo">統計はBambuddyサーバーから取得します。設定でサーバーに接続してください。</string>
+    <string name="stats_load_error">統計を読み込めませんでした: %1$s</string>
+    <string name="stats_empty">この期間の印刷はありません。</string>
+    <string name="stats_tile_prints">印刷</string>
+    <string name="stats_tile_success">成功率</string>
+    <string name="stats_tile_time">印刷時間</string>
+    <string name="stats_tile_filament">フィラメント</string>
+    <string name="stats_section_cost">コスト</string>
+    <string name="stats_cost_row">フィラメントと消耗</string>
+    <string name="stats_section_filament">フィラメント別の印刷</string>
+    <string name="stats_section_printers">プリンター別の印刷</string>
+    <string name="stats_section_reasons">印刷が失敗した理由</string>
+    <string name="stats_outcome_finished">完了</string>
+    <string name="stats_outcome_failed">失敗</string>
+    <string name="stats_outcome_cancelled">キャンセル</string>
+    <string name="stats_rejected_note">完了した印刷のうち%1$d件が不合格と評価されたため、使えたのは%2$sです。</string>
 </resources>
