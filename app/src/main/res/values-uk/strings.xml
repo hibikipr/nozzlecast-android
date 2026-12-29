@@ -536,4 +536,12 @@
     <string name="stats_outcome_failed">Невдалі</string>
     <string name="stats_outcome_cancelled">Скасовано</string>
     <string name="stats_rejected_note">%1$d завершених друків оцінено як брак, тож придатних — %2$s.</string>
+    <string name="settings_relay_control_unreachable">Керування друком через relay недоступне.</string>
+    <string name="settings_relay_control_no_match">Керування друком через relay увімкнено, але відповідних принтерів не знайдено.</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="one">Керування друком через relay активне для %d принтера.</item>
+        <item quantity="few">Керування друком через relay активне для %d принтерів.</item>
+        <item quantity="many">Керування друком через relay активне для %d принтерів.</item>
+        <item quantity="other">Керування друком через relay активне для %d принтера.</item>
+    </plurals>
 </resources>

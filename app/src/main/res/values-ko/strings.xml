@@ -521,4 +521,9 @@
     <string name="stats_outcome_failed">실패</string>
     <string name="stats_outcome_cancelled">취소됨</string>
     <string name="stats_rejected_note">완료된 출력 %1$d건이 불합격으로 평가되어 %2$s만 쓸 만했습니다.</string>
+    <string name="settings_relay_control_unreachable">릴레이 출력 제어에 연결할 수 없습니다.</string>
+    <string name="settings_relay_control_no_match">릴레이 출력 제어가 켜져 있지만 일치하는 프린터가 없습니다.</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="other">릴레이 출력 제어가 프린터 %d대에서 활성화되어 있습니다.</item>
+    </plurals>
 </resources>

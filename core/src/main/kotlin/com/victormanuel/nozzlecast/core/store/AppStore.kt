@@ -41,6 +41,10 @@ import com.victormanuel.nozzlecast.core.network.BambuddyWsEvent
 import com.victormanuel.nozzlecast.core.network.InventoryBackend
 import com.victormanuel.nozzlecast.core.network.QueueStartFilamentHoldException
 import com.victormanuel.nozzlecast.core.network.RelayAlertClient
+import com.victormanuel.nozzlecast.core.network.RelayControlAction
+import com.victormanuel.nozzlecast.core.network.RelayControlClient
+import com.victormanuel.nozzlecast.core.network.RelayControlException
+import com.victormanuel.nozzlecast.core.network.RelayControlStatus
 import com.victormanuel.nozzlecast.core.network.RelayCoverClient
 import com.victormanuel.nozzlecast.core.network.ShoppingListItemCreateBody
 import com.victormanuel.nozzlecast.core.network.SpoolCreateExtras
@@ -107,6 +111,8 @@ data class AppState(
     val statsRange: StatsRange? = null,
     /** Why the numbers couldn't load: a key without the stats permission, an older server, no connection. */
     val statsLoadError: String? = null,
+    /** What the relay's optional control bridge offers (pause, resume, stop without Developer LAN mode). */
+    val relayControlStatus: RelayControlStatus = RelayControlStatus.DISABLED,
     val shoppingList: List<ShoppingListItem> = emptyList(),
     val filamentHold: FilamentHoldPrompt? = null,
     val isShowingDemoData: Boolean = false,
@@ -139,6 +145,7 @@ class AppStore(
         },
     private val relayCoverClient: RelayCoverClient = RelayCoverClient(),
     private val relayAlertClient: RelayAlertClient = RelayAlertClient(),
+    private val relayControlClient: RelayControlClient = RelayControlClient(),
     private val alertSyncEngine: AlertSyncEngine = AlertSyncEngine(
         persistence = InMemoryAlertPersistence(),
         relayAlertClient = relayAlertClient,
@@ -227,6 +234,7 @@ class AppStore(
         if (bambuddy.isConfigured) {
             _state.update { it.copy(connectionStatus = ConnectionStatus.Connecting) }
             refresh()
+            refreshRelayControl()
             if (isInForeground) {
                 liveStreamScope?.let { startLiveEventStream(it) }
             }
@@ -259,6 +267,7 @@ class AppStore(
         } else if (wasRelayUnavailable && relay.isConfigured && bambuddy.isConfigured) {
             refreshRelayStatus(relay.config)
         }
+        if (relay.isConfigured && (shouldCatchUpRefresh || wasRelayUnavailable)) refreshRelayControl()
 
         if (bambuddy.isConfigured) {
             val activeScope = synchronized(liveStateLock) { liveStreamScope }
@@ -397,6 +406,7 @@ class AppStore(
             val saved = relayConfigStore.save(urlString, authSecret)
             _state.update { it.copy(relayConfigured = true) }
             refreshRelayStatus(saved)
+            refreshRelayControl()
             if (_state.value.unifiedPushEndpoint != null && !_state.value.unifiedPushEncrypted) {
                 upgradeUnifiedPushEncryptionIfNeeded()
             }
@@ -417,6 +427,7 @@ class AppStore(
             it.copy(
                 relayConfigured = false,
                 relayAlertsDelivery = null,
+                relayControlStatus = RelayControlStatus.DISABLED,
             )
         }
     }
@@ -606,6 +617,27 @@ class AppStore(
 
     // MARK: Printer controls & maintenance
 
+    /** Actions the user's relay advertises for this printer. Separate from Developer LAN mode, which gates the rest. */
+    fun relayActionsFor(printer: Printer): Set<RelayControlAction> =
+        _state.value.relayControlStatus.actionsFor(printer.name)
+
+    private fun routesViaRelay(printer: Printer, vararg actions: RelayControlAction): Boolean =
+        relayActionsFor(printer).containsAll(actions.toList())
+
+    /** Pause and resume work through Bambuddy with Developer LAN mode, or through the relay's control bridge. */
+    fun canPauseOrResume(printer: Printer): Boolean =
+        !printer.lacksDeveloperMode || routesViaRelay(printer, RelayControlAction.PAUSE, RelayControlAction.RESUME)
+
+    fun canStop(printer: Printer): Boolean =
+        !printer.lacksDeveloperMode || routesViaRelay(printer, RelayControlAction.STOP)
+
+    /** Asks the relay what its control bridge offers and keeps the last known answer when it can't be reached. */
+    suspend fun refreshRelayControl() {
+        val config = relayConfigStore.state.value.config
+        val status = relayControlClient.status(config) ?: return
+        _state.update { it.copy(relayControlStatus = status) }
+    }
+
     private fun refuseWithoutDeveloperMode(printerId: String): Boolean {
         val printer = printerById(printerId) ?: return false
         if (!printer.lacksDeveloperMode) return false
@@ -645,32 +677,47 @@ class AppStore(
     }
 
     suspend fun pausePrinter(printerId: String) {
-        if (refuseWithoutDeveloperMode(printerId)) return
+        val printer = printerById(printerId) ?: return
+        if (!canPauseOrResume(printer)) {
+            refuseWithoutDeveloperMode(printerId)
+            return
+        }
         val bbId = bambuddyId(printerId) ?: if (_state.value.isShowingDemoData) 0 else return
+        val viaRelay = printer.lacksDeveloperMode
         performPrinterAction(
             localChange = {
                 updatePrinter(printerId) { it.copy(state = PrinterState.PAUSED) }
             },
         ) { client ->
-            client.pause(bbId)
+            if (viaRelay) relayControlClient.send(relayConfigStore.state.value.config, RelayControlAction.PAUSE, printer.name) else client.pause(bbId)
         }
     }
 
     suspend fun resumePrinter(printerId: String) {
-        if (refuseWithoutDeveloperMode(printerId)) return
+        val printer = printerById(printerId) ?: return
+        if (!canPauseOrResume(printer)) {
+            refuseWithoutDeveloperMode(printerId)
+            return
+        }
         val bbId = bambuddyId(printerId) ?: if (_state.value.isShowingDemoData) 0 else return
+        val viaRelay = printer.lacksDeveloperMode
         performPrinterAction(
             localChange = {
                 updatePrinter(printerId) { it.copy(state = PrinterState.PRINTING) }
             },
         ) { client ->
-            client.resume(bbId)
+            if (viaRelay) relayControlClient.send(relayConfigStore.state.value.config, RelayControlAction.RESUME, printer.name) else client.resume(bbId)
         }
     }
 
     suspend fun stopPrinter(printerId: String) {
-        if (refuseWithoutDeveloperMode(printerId)) return
+        val printer = printerById(printerId) ?: return
+        if (!canStop(printer)) {
+            refuseWithoutDeveloperMode(printerId)
+            return
+        }
         val bbId = bambuddyId(printerId) ?: if (_state.value.isShowingDemoData) 0 else return
+        val viaRelay = printer.lacksDeveloperMode
         performPrinterAction(
             localChange = {
                 updatePrinter(printerId) {
@@ -684,7 +731,7 @@ class AppStore(
                 }
             },
         ) { client ->
-            client.stop(bbId)
+            if (viaRelay) relayControlClient.send(relayConfigStore.state.value.config, RelayControlAction.STOP, printer.name) else client.stop(bbId)
         }
     }
 

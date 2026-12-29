@@ -536,4 +536,12 @@
     <string name="stats_outcome_failed">Сбой</string>
     <string name="stats_outcome_cancelled">Отменено</string>
     <string name="stats_rejected_note">%1$d завершённых печатей оценены как брак, поэтому пригодных — %2$s.</string>
+    <string name="settings_relay_control_unreachable">Управление печатью через relay недоступно.</string>
+    <string name="settings_relay_control_no_match">Управление печатью через relay включено, но подходящих принтеров не найдено.</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="one">Управление печатью через relay включено для %d принтера.</item>
+        <item quantity="few">Управление печатью через relay включено для %d принтеров.</item>
+        <item quantity="many">Управление печатью через relay включено для %d принтеров.</item>
+        <item quantity="other">Управление печатью через relay включено для %d принтера.</item>
+    </plurals>
 </resources>

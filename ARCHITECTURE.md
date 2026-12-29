@@ -231,3 +231,12 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   that card. Cost is a bare number (Bambuddy doesn't expose its currency). Needs `stats:read`.
 - **Spool search** matches Bambuddy's inventory search fields (id, material, subtype, brand, colour, note,
   slicer filament, storage, material number, suppliers); `#48` is an exact id lookup (`Spool.matchesSearch`).
+- **Relay-backed job control.** When the configured `nozzlecast-relay` answers `GET /control/status` with
+  `enabled` and `reachable`, `AppStore` keeps the advertised actions and the printers it controls
+  (`RelayControlClient`, matched by normalised printer name, id or serial). A printer without Developer LAN mode
+  can then pause, resume and stop through `POST /control/:printerID/:action`, which keeps Bambu printers in Cloud
+  Mode. Only those three job controls route this way: Home Axes, AMS drying, RFID re-reads and AMS slot
+  assignment stay gated on Developer LAN mode. A 404 means an older relay (control unavailable); an unreadable
+  or failed status keeps the last known answer. The relay's own error text is shown when a command fails. The
+  relay side lives on `feat/relay-printer-control` in nozzlecast-relay and may not be merged yet; unverified
+  against a real bridge.

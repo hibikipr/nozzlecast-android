@@ -521,4 +521,9 @@
     <string name="stats_outcome_failed">失敗</string>
     <string name="stats_outcome_cancelled">キャンセル</string>
     <string name="stats_rejected_note">完了した印刷のうち%1$d件が不合格と評価されたため、使えたのは%2$sです。</string>
+    <string name="settings_relay_control_unreachable">リレーの印刷制御に接続できません。</string>
+    <string name="settings_relay_control_no_match">リレーの印刷制御は有効ですが、一致するプリンターが見つかりません。</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="other">リレーの印刷制御は %d 台のプリンターで有効です。</item>
+    </plurals>
 </resources>
