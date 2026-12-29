@@ -526,4 +526,10 @@
     <string name="stats_outcome_failed">Fehlgeschlagen</string>
     <string name="stats_outcome_cancelled">Abgebrochen</string>
     <string name="stats_rejected_note">%1$d fertige Drucke wurden als Ausschuss bewertet, daher waren %2$s brauchbar.</string>
+    <string name="settings_relay_control_unreachable">Druckersteuerung über das Relay ist nicht erreichbar.</string>
+    <string name="settings_relay_control_no_match">Druckersteuerung über das Relay ist aktiv, aber es wurden keine passenden Drucker gefunden.</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="one">Druckersteuerung über das Relay ist für %d Drucker aktiv.</item>
+        <item quantity="other">Druckersteuerung über das Relay ist für %d Drucker aktiv.</item>
+    </plurals>
 </resources>

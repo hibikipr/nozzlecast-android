@@ -521,4 +521,9 @@
     <string name="stats_outcome_failed">失败</string>
     <string name="stats_outcome_cancelled">已取消</string>
     <string name="stats_rejected_note">有 %1$d 个已完成打印被评为不合格，因此可用比例为 %2$s。</string>
+    <string name="settings_relay_control_unreachable">无法连接中继的打印控制。</string>
+    <string name="settings_relay_control_no_match">中继打印控制已启用，但未找到匹配的打印机。</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="other">中继打印控制已对 %d 台打印机启用。</item>
+    </plurals>
 </resources>

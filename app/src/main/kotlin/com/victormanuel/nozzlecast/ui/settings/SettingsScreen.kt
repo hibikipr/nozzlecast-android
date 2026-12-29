@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.victormanuel.nozzlecast.NozzleCastApplication
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.PrinterCardLayout
@@ -274,6 +275,18 @@ fun SettingsScreen(
                                 fontSize = 13.sp,
                                 color = NCColor.TextSecondary,
                             )
+                            if (relayConfig.isConfigured && state.relayControlStatus.enabled) {
+                                val controlled = state.printers.count { appStore.relayActionsFor(it).isNotEmpty() }
+                                Text(
+                                    text = when {
+                                        !state.relayControlStatus.reachable -> stringResource(R.string.settings_relay_control_unreachable)
+                                        controlled > 0 -> pluralStringResource(R.plurals.settings_relay_control_active, controlled, controlled)
+                                        else -> stringResource(R.string.settings_relay_control_no_match)
+                                    },
+                                    fontSize = 13.sp,
+                                    color = if (state.relayControlStatus.reachable) NCColor.TextSecondary else NCColor.StatusWarning,
+                                )
+                            }
                         }
                         Text(
                             text = stringResource(if (relayConfig.isConfigured) R.string.action_edit else R.string.settings_set_up),

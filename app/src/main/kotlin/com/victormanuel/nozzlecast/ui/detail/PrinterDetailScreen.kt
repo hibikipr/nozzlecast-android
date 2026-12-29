@@ -196,7 +196,7 @@ fun PrinterDetailScreen(
 
             if (printer.state == PrinterState.PRINTING || printer.state == PrinterState.PAUSED) {
                 item(key = "active-job") {
-                    ActiveJobCard(printer = printer)
+                    ActiveJobCard(printer = printer, showDevLanWarning = !appStore.canPauseOrResume(printer) && !appStore.canStop(printer))
                 }
             }
 
@@ -204,6 +204,8 @@ fun PrinterDetailScreen(
                 item(key = "controls") {
                     ControlsCard(
                         printer = printer,
+                        canPauseOrResume = appStore.canPauseOrResume(printer),
+                        canStop = appStore.canStop(printer),
                         onPause = { scope.launch { appStore.pausePrinter(printer.id) } },
                         onResume = { scope.launch { appStore.resumePrinter(printer.id) } },
                         onRequestStop = { showStopConfirm = true },
@@ -566,6 +568,8 @@ private fun HeroCard(
 @Composable
 private fun ControlsCard(
     printer: Printer,
+    canPauseOrResume: Boolean,
+    canStop: Boolean,
     onPause: () -> Unit,
     onResume: () -> Unit,
     onRequestStop: () -> Unit,
@@ -589,7 +593,7 @@ private fun ControlsCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (printer.state == PrinterState.PRINTING) {
-                OutlinedButton(onClick = onPause, enabled = firmwareEnabled) {
+                OutlinedButton(onClick = onPause, enabled = canPauseOrResume) {
                     Icon(Icons.Filled.Pause, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.size(6.dp))
                     Text(stringResource(R.string.detail_pause))
@@ -597,7 +601,7 @@ private fun ControlsCard(
             } else if (printer.state == PrinterState.PAUSED) {
                 Button(
                     onClick = onResume,
-                    enabled = firmwareEnabled,
+                    enabled = canPauseOrResume,
                     colors = ButtonDefaults.buttonColors(containerColor = NCColor.Accent),
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -609,7 +613,7 @@ private fun ControlsCard(
             if (isActiveJob) {
                 OutlinedButton(
                     onClick = onRequestStop,
-                    enabled = firmwareEnabled,
+                    enabled = canStop,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = NCColor.Destructive),
                 ) {
                     Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -677,7 +681,7 @@ private fun ControlsCard(
 }
 
 @Composable
-private fun ActiveJobCard(printer: Printer) {
+private fun ActiveJobCard(printer: Printer, showDevLanWarning: Boolean) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         SectionEyebrow(text = stringResource(R.string.detail_current_print))
         Spacer(modifier = Modifier.height(8.dp))
@@ -738,7 +742,7 @@ private fun ActiveJobCard(printer: Printer) {
             }
         }
 
-        if (printer.lacksDeveloperMode) {
+        if (printer.lacksDeveloperMode && showDevLanWarning) {
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = stringResource(R.string.detail_dev_lan_controls_warning),

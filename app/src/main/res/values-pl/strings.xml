@@ -536,4 +536,12 @@
     <string name="stats_outcome_failed">Nieudane</string>
     <string name="stats_outcome_cancelled">Anulowane</string>
     <string name="stats_rejected_note">%1$d zakończonych wydruków oceniono jako odrzucone, więc użytecznych było %2$s.</string>
+    <string name="settings_relay_control_unreachable">Sterowanie drukiem przez relay jest niedostępne.</string>
+    <string name="settings_relay_control_no_match">Sterowanie drukiem przez relay jest włączone, ale nie znaleziono pasujących drukarek.</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="one">Sterowanie drukiem przez relay jest aktywne dla %d drukarki.</item>
+        <item quantity="few">Sterowanie drukiem przez relay jest aktywne dla %d drukarek.</item>
+        <item quantity="many">Sterowanie drukiem przez relay jest aktywne dla %d drukarek.</item>
+        <item quantity="other">Sterowanie drukiem przez relay jest aktywne dla %d drukarki.</item>
+    </plurals>
 </resources>

@@ -564,4 +564,10 @@
     <string name="stats_outcome_failed">Failed</string>
     <string name="stats_outcome_cancelled">Cancelled</string>
     <string name="stats_rejected_note">%1$d finished prints were rated Rejected, so %2$s came out usable.</string>
+    <string name="settings_relay_control_unreachable">Relay print control is unreachable.</string>
+    <string name="settings_relay_control_no_match">Relay print control is on, but no matching printers were found.</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="one">Relay print control is active for %d printer.</item>
+        <item quantity="other">Relay print control is active for %d printers.</item>
+    </plurals>
 </resources>

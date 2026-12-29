@@ -526,4 +526,10 @@
     <string name="stats_outcome_failed">Falhas</string>
     <string name="stats_outcome_cancelled">Canceladas</string>
     <string name="stats_rejected_note">%1$d impressões concluídas foram avaliadas como Rejeitadas, então %2$s ficaram utilizáveis.</string>
+    <string name="settings_relay_control_unreachable">O controle de impressão do relay está inacessível.</string>
+    <string name="settings_relay_control_no_match">O controle de impressão do relay está ativo, mas nenhuma impressora correspondente foi encontrada.</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="one">O controle de impressão do relay está ativo para %d impressora.</item>
+        <item quantity="other">O controle de impressão do relay está ativo para %d impressoras.</item>
+    </plurals>
 </resources>

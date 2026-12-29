@@ -526,4 +526,10 @@
     <string name="stats_outcome_failed">Başarısız</string>
     <string name="stats_outcome_cancelled">İptal edildi</string>
     <string name="stats_rejected_note">%1$d tamamlanan baskı Reddedildi olarak değerlendirildi, bu yüzden %2$s kullanılabilir çıktı.</string>
+    <string name="settings_relay_control_unreachable">Relay yazdırma denetimine ulaşılamıyor.</string>
+    <string name="settings_relay_control_no_match">Relay yazdırma denetimi açık, ancak eşleşen yazıcı bulunamadı.</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="one">Relay yazdırma denetimi %d yazıcı için etkin.</item>
+        <item quantity="other">Relay yazdırma denetimi %d yazıcı için etkin.</item>
+    </plurals>
 </resources>

@@ -526,4 +526,10 @@
     <string name="stats_outcome_failed">Fallite</string>
     <string name="stats_outcome_cancelled">Annullate</string>
     <string name="stats_rejected_note">%1$d stampe completate sono state valutate Scartate, quindi %2$s sono risultate utilizzabili.</string>
+    <string name="settings_relay_control_unreachable">Il controllo di stampa del relay non è raggiungibile.</string>
+    <string name="settings_relay_control_no_match">Il controllo di stampa del relay è attivo, ma non sono state trovate stampanti corrispondenti.</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="one">Il controllo di stampa del relay è attivo per %d stampante.</item>
+        <item quantity="other">Il controllo di stampa del relay è attivo per %d stampanti.</item>
+    </plurals>
 </resources>

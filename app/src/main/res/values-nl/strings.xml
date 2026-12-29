@@ -526,4 +526,10 @@
     <string name="stats_outcome_failed">Mislukt</string>
     <string name="stats_outcome_cancelled">Geannuleerd</string>
     <string name="stats_rejected_note">%1$d afgeronde prints zijn als afgekeurd beoordeeld, dus %2$s was bruikbaar.</string>
+    <string name="settings_relay_control_unreachable">Printbediening via de relay is niet bereikbaar.</string>
+    <string name="settings_relay_control_no_match">Printbediening via de relay staat aan, maar er zijn geen passende printers gevonden.</string>
+    <plurals name="settings_relay_control_active">
+        <item quantity="one">Printbediening via de relay is actief voor %d printer.</item>
+        <item quantity="other">Printbediening via de relay is actief voor %d printers.</item>
+    </plurals>
 </resources>
