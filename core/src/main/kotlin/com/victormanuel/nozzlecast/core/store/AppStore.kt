@@ -25,6 +25,9 @@ import com.victormanuel.nozzlecast.core.model.SpoolLocation
 import com.victormanuel.nozzlecast.core.model.SpoolUsageRecord
 import com.victormanuel.nozzlecast.core.network.BambuddyApiClient
 import com.victormanuel.nozzlecast.core.network.BambuddyApiException
+import com.victormanuel.nozzlecast.core.network.BambuddyArchiveStatsDto
+import com.victormanuel.nozzlecast.core.network.BambuddyFailureAnalysisDto
+import com.victormanuel.nozzlecast.core.network.StatsRange
 import com.victormanuel.nozzlecast.core.network.BambuddyAssignmentDto
 import com.victormanuel.nozzlecast.core.network.BambuddyDryingPlanDto
 import com.victormanuel.nozzlecast.core.scan.SlotCandidate
@@ -98,6 +101,12 @@ data class AppState(
     val hasLoadedPrints: Boolean = false,
     val isLoadingPrints: Boolean = false,
     val printsLoadError: String? = null,
+    val archiveStats: BambuddyArchiveStatsDto? = null,
+    val failureAnalysis: BambuddyFailureAnalysisDto? = null,
+    /** The range [archiveStats] was loaded for. */
+    val statsRange: StatsRange? = null,
+    /** Why the numbers couldn't load: a key without the stats permission, an older server, no connection. */
+    val statsLoadError: String? = null,
     val shoppingList: List<ShoppingListItem> = emptyList(),
     val filamentHold: FilamentHoldPrompt? = null,
     val isShowingDemoData: Boolean = false,
@@ -1317,6 +1326,35 @@ class AppStore(
     }
 
     // MARK: Print queue & history
+
+    /**
+     * Loads the totals for [range], then the failure breakdown. The totals show as soon as they arrive: the
+     * breakdown is slow over a long range (about 30 s for all time on a large history) and optional, so a
+     * failure there leaves that card out and nothing else.
+     */
+    suspend fun loadStats(range: StatsRange) {
+        if (_state.value.isShowingDemoData) return
+        val client = currentClient() ?: return
+        _state.update { it.copy(statsLoadError = null) }
+        try {
+            val stats = client.archiveStats(range)
+            _state.update { it.copy(archiveStats = stats, failureAnalysis = null, statsRange = range) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            _state.update { it.copy(statsLoadError = e.message ?: "Couldn't load statistics") }
+            return
+        }
+        val failures = try {
+            client.failureAnalysis(range)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
+        }
+        // The person may have switched range while this one was loading.
+        _state.update { if (it.statsRange == range) it.copy(failureAnalysis = failures) else it }
+    }
 
     suspend fun loadPrints(historyLimit: Int = 40): Unit = printsMutex.withLock {
         if (_state.value.isShowingDemoData) return

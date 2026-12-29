@@ -515,4 +515,25 @@
     <string name="label_printer_footer">NIIMBOT D110 і D110_M. QR-код відкриває цю котушку в NozzleCast.</string>
     <string name="label_printer_find_katasymbol">Знайти принтер KATASYMBOL</string>
     <string name="label_printer_footer_katasymbol">KATASYMBOL E11 друкує на 11 мм стрічки, перші й останні 2 мм лишаються порожніми. QR-код відкриває цю котушку в NozzleCast.</string>
+    <string name="prints_segment_stats">Статистика</string>
+    <string name="stats_range_week">7 днів</string>
+    <string name="stats_range_month">30 днів</string>
+    <string name="stats_range_quarter">90 днів</string>
+    <string name="stats_range_all">Увесь час</string>
+    <string name="stats_demo">Статистика надходить з вашого сервера Bambuddy. Підключіть сервер у налаштуваннях.</string>
+    <string name="stats_load_error">Не вдалося завантажити статистику: %1$s</string>
+    <string name="stats_empty">Немає друків за цей період.</string>
+    <string name="stats_tile_prints">Друки</string>
+    <string name="stats_tile_success">Успішність</string>
+    <string name="stats_tile_time">Час друку</string>
+    <string name="stats_tile_filament">Філамент</string>
+    <string name="stats_section_cost">Вартість</string>
+    <string name="stats_cost_row">Філамент і знос</string>
+    <string name="stats_section_filament">Друки за філаментом</string>
+    <string name="stats_section_printers">Друки за принтером</string>
+    <string name="stats_section_reasons">Чому друки не вдалися</string>
+    <string name="stats_outcome_finished">Завершено</string>
+    <string name="stats_outcome_failed">Невдалі</string>
+    <string name="stats_outcome_cancelled">Скасовано</string>
+    <string name="stats_rejected_note">%1$d завершених друків оцінено як брак, тож придатних — %2$s.</string>
 </resources>

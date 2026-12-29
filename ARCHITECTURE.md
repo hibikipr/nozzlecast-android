@@ -223,3 +223,11 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   traces every service it sees, because which one an E11 offers is unconfirmed. The E11 prints 11 mm of the
   tape and feeds the first and last 2 mm blank, so the design is laid out on 11 mm x (length - 4 mm) and padded.
   An iOS user confirmed E11 printing on a real printer; this Android port has not touched one.
+- **Print statistics.** The Prints tab has a Stats segment that shows Bambuddy's own totals
+  (`GET /api/v1/archives/stats`, and `/archives/analysis/failures` for failure reasons) instead of computing any
+  from the paged history. Ranges are calendar days in the device's time zone (`date_from`, `date_to`, `tz`); All
+  time sends no dates for the totals and `days=36500` for the failure analysis. The totals show as soon as they
+  arrive because the failure breakdown can take about 30 s on a large history, and a failure there only hides
+  that card. Cost is a bare number (Bambuddy doesn't expose its currency). Needs `stats:read`.
+- **Spool search** matches Bambuddy's inventory search fields (id, material, subtype, brand, colour, note,
+  slicer filament, storage, material number, suppliers); `#48` is an exact id lookup (`Spool.matchesSearch`).

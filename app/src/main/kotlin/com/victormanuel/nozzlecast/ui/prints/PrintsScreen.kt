@@ -77,6 +77,7 @@ import com.victormanuel.nozzlecast.ui.theme.formatLocalizedDuration
 import com.victormanuel.nozzlecast.ui.theme.localizedLabel
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
 import com.victormanuel.nozzlecast.ui.components.GlassCard
+import com.victormanuel.nozzlecast.core.network.StatsRange
 import com.victormanuel.nozzlecast.ui.theme.NCColor
 import kotlinx.coroutines.launch
 import java.time.ZoneId
@@ -87,6 +88,7 @@ import kotlin.math.roundToInt
 private enum class PrintsSegment(val title: String) {
     QUEUE("Queue"),
     HISTORY("History"),
+    STATS("Stats"),
 }
 
 private enum class HistoryFilter(val title: String) {
@@ -116,6 +118,7 @@ fun PrintsScreen(
     val scope = rememberCoroutineScope()
     var segment by remember { mutableStateOf(PrintsSegment.QUEUE) }
     var historyFilter by remember { mutableStateOf(HistoryFilter.ALL) }
+    var statsRange by remember { mutableStateOf(StatsRange.MONTH) }
     var pendingRemoval by remember { mutableStateOf<QueuedPrint?>(null) }
     var openedQueueJobId by remember { mutableStateOf<Int?>(null) }
     var isLoadingMore by remember { mutableStateOf(false) }
@@ -124,6 +127,11 @@ fun PrintsScreen(
         if (!state.isShowingDemoData) {
             appStore.loadPrints()
         }
+    }
+
+    // Reloads when the range changes, and cancels the load still running for the old one.
+    LaunchedEffect(segment, statsRange, state.isShowingDemoData, state.connectionStatus) {
+        if (segment == PrintsSegment.STATS && !state.isShowingDemoData) appStore.loadStats(statsRange)
     }
 
     val unratedCount = remember(state.printHistory) {
@@ -189,6 +197,7 @@ fun PrintsScreen(
                             val segLabel = when (item) {
                                 PrintsSegment.QUEUE -> stringResource(R.string.prints_segment_queue)
                                 PrintsSegment.HISTORY -> stringResource(R.string.prints_segment_history)
+                                PrintsSegment.STATS -> stringResource(R.string.prints_segment_stats)
                             }
                             SegmentedButton(
                                 selected = segment == item,
@@ -210,7 +219,9 @@ fun PrintsScreen(
                     }
                 }
 
-                if (!state.hasLoadedPrints && state.isLoadingPrints && !state.isShowingDemoData) {
+                if (segment == PrintsSegment.STATS) {
+                    printStatsItems(state, statsRange) { statsRange = it }
+                } else if (!state.hasLoadedPrints && state.isLoadingPrints && !state.isShowingDemoData) {
                     item(key = "loading") {
                         Box(
                             modifier = Modifier
@@ -267,6 +278,8 @@ fun PrintsScreen(
                                 }
                             }
                         }
+
+                        PrintsSegment.STATS -> Unit
 
                         PrintsSegment.HISTORY -> {
                             item(key = "history-filters") {

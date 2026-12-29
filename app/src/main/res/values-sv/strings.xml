@@ -505,4 +505,25 @@
     <string name="label_printer_footer">NIIMBOT D110 och D110_M. QR-koden öppnar den här spolen i NozzleCast.</string>
     <string name="label_printer_find_katasymbol">Sök KATASYMBOL-skrivare</string>
     <string name="label_printer_footer_katasymbol">KATASYMBOL E11 skriver ut på 11 mm av tejpen och lämnar de första och sista 2 mm tomma. QR-koden öppnar den här spolen i NozzleCast.</string>
+    <string name="prints_segment_stats">Statistik</string>
+    <string name="stats_range_week">7 dagar</string>
+    <string name="stats_range_month">30 dagar</string>
+    <string name="stats_range_quarter">90 dagar</string>
+    <string name="stats_range_all">Alla tider</string>
+    <string name="stats_demo">Statistiken kommer från din Bambuddy-server. Anslut en i Inställningar.</string>
+    <string name="stats_load_error">Kunde inte läsa in statistik: %1$s</string>
+    <string name="stats_empty">Inga utskrifter under perioden.</string>
+    <string name="stats_tile_prints">Utskrifter</string>
+    <string name="stats_tile_success">Lyckandegrad</string>
+    <string name="stats_tile_time">Utskriftstid</string>
+    <string name="stats_tile_filament">Filament</string>
+    <string name="stats_section_cost">Kostnad</string>
+    <string name="stats_cost_row">Filament och slitage</string>
+    <string name="stats_section_filament">Utskrifter per filament</string>
+    <string name="stats_section_printers">Utskrifter per skrivare</string>
+    <string name="stats_section_reasons">Varför utskrifter misslyckades</string>
+    <string name="stats_outcome_finished">Klara</string>
+    <string name="stats_outcome_failed">Misslyckade</string>
+    <string name="stats_outcome_cancelled">Avbrutna</string>
+    <string name="stats_rejected_note">%1$d färdiga utskrifter bedömdes som underkända, så %2$s blev användbara.</string>
 </resources>

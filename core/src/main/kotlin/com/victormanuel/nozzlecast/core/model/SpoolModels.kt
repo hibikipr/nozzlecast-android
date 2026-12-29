@@ -217,3 +217,30 @@ data class ShoppingListItem(
             same(colorName, spool.colorName)
     }
 }
+
+/**
+ * The spool id a "#<number>" query asks for, or null for any other query. Bambuddy treats it as an exact
+ * lookup, while a plain number still matches any id that contains it.
+ */
+fun exactSpoolIdQuery(query: String): String? {
+    val trimmed = query.trim()
+    if (trimmed.length < 2 || !trimmed.startsWith("#")) return null
+    val digits = trimmed.substring(1)
+    if (!digits.all { it in '0'..'9' }) return null
+    return digits.toBigInteger().toString()
+}
+
+/**
+ * Whether the spool matches an inventory search, over the same fields as Bambuddy's inventory search: id,
+ * material, subtype, brand, colour name, note, slicer filament name, storage location, material number and
+ * suppliers. Case-insensitive; an empty query matches. Effect type is searched too, as before.
+ */
+fun Spool.matchesSearch(rawQuery: String): Boolean {
+    val query = rawQuery.trim()
+    if (query.isEmpty()) return true
+    exactSpoolIdQuery(query)?.let { return id == it }
+    val storageName = (location as? SpoolLocation.Storage)?.name
+    val fields = listOf(id, material, brand, colorName, subtype, effectType, note, slicerFilamentId, storageName, materialNumber)
+    if (fields.any { it?.contains(query, ignoreCase = true) == true }) return true
+    return suppliers.any { it.name.contains(query, ignoreCase = true) || it.articleNumber?.contains(query, ignoreCase = true) == true }
+}

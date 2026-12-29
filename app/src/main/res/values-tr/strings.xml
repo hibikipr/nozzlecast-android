@@ -505,4 +505,25 @@
     <string name="label_printer_footer">NIIMBOT D110 ve D110_M. QR kodu bu makarayı NozzleCast’te açar.</string>
     <string name="label_printer_find_katasymbol">KATASYMBOL yazıcı bul</string>
     <string name="label_printer_footer_katasymbol">KATASYMBOL E11 bandın 11 mm’sine yazdırır, ilk ve son 2 mm boş kalır. QR kodu bu makarayı NozzleCast’te açar.</string>
+    <string name="prints_segment_stats">İstatistikler</string>
+    <string name="stats_range_week">7 gün</string>
+    <string name="stats_range_month">30 gün</string>
+    <string name="stats_range_quarter">90 gün</string>
+    <string name="stats_range_all">Tüm zamanlar</string>
+    <string name="stats_demo">İstatistikler Bambuddy sunucunuzdan gelir. Ayarlar’dan bir sunucu bağlayın.</string>
+    <string name="stats_load_error">İstatistikler yüklenemedi: %1$s</string>
+    <string name="stats_empty">Bu dönemde baskı yok.</string>
+    <string name="stats_tile_prints">Baskılar</string>
+    <string name="stats_tile_success">Başarı oranı</string>
+    <string name="stats_tile_time">Baskı süresi</string>
+    <string name="stats_tile_filament">Filament</string>
+    <string name="stats_section_cost">Maliyet</string>
+    <string name="stats_cost_row">Filament ve aşınma</string>
+    <string name="stats_section_filament">Filamente göre baskılar</string>
+    <string name="stats_section_printers">Yazıcıya göre baskılar</string>
+    <string name="stats_section_reasons">Baskılar neden başarısız oldu</string>
+    <string name="stats_outcome_finished">Tamamlandı</string>
+    <string name="stats_outcome_failed">Başarısız</string>
+    <string name="stats_outcome_cancelled">İptal edildi</string>
+    <string name="stats_rejected_note">%1$d tamamlanan baskı Reddedildi olarak değerlendirildi, bu yüzden %2$s kullanılabilir çıktı.</string>
 </resources>

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.victormanuel.nozzlecast.core.model.MaterialFamily
 import com.victormanuel.nozzlecast.core.model.Printer
 import com.victormanuel.nozzlecast.core.model.Spool
+import com.victormanuel.nozzlecast.core.model.matchesSearch
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatch
 import androidx.compose.ui.res.stringResource
@@ -76,11 +77,7 @@ fun AmsAssignSheet(
         if (q.isEmpty()) {
             spools
         } else {
-            spools.filter {
-                it.colorName.contains(q, ignoreCase = true) ||
-                    it.brand.contains(q, ignoreCase = true) ||
-                    it.material.contains(q, ignoreCase = true)
-            }
+            spools.filter { it.matchesSearch(q) }
         }
     }
 

@@ -515,4 +515,25 @@
     <string name="label_printer_footer">NIIMBOT D110 и D110_M. QR-код открывает эту катушку в NozzleCast.</string>
     <string name="label_printer_find_katasymbol">Найти принтер KATASYMBOL</string>
     <string name="label_printer_footer_katasymbol">KATASYMBOL E11 печатает на 11 мм ленты, первые и последние 2 мм остаются пустыми. QR-код открывает эту катушку в NozzleCast.</string>
+    <string name="prints_segment_stats">Статистика</string>
+    <string name="stats_range_week">7 дней</string>
+    <string name="stats_range_month">30 дней</string>
+    <string name="stats_range_quarter">90 дней</string>
+    <string name="stats_range_all">Всё время</string>
+    <string name="stats_demo">Статистика берётся с вашего сервера Bambuddy. Подключите сервер в настройках.</string>
+    <string name="stats_load_error">Не удалось загрузить статистику: %1$s</string>
+    <string name="stats_empty">За этот период печатей нет.</string>
+    <string name="stats_tile_prints">Печати</string>
+    <string name="stats_tile_success">Успешность</string>
+    <string name="stats_tile_time">Время печати</string>
+    <string name="stats_tile_filament">Филамент</string>
+    <string name="stats_section_cost">Стоимость</string>
+    <string name="stats_cost_row">Филамент и износ</string>
+    <string name="stats_section_filament">Печати по филаменту</string>
+    <string name="stats_section_printers">Печати по принтерам</string>
+    <string name="stats_section_reasons">Почему печати не удались</string>
+    <string name="stats_outcome_finished">Завершено</string>
+    <string name="stats_outcome_failed">Сбой</string>
+    <string name="stats_outcome_cancelled">Отменено</string>
+    <string name="stats_rejected_note">%1$d завершённых печатей оценены как брак, поэтому пригодных — %2$s.</string>
 </resources>

@@ -100,6 +100,7 @@ import com.victormanuel.nozzlecast.core.model.MaterialFamily
 import com.victormanuel.nozzlecast.core.model.ShoppingListItem
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.model.SpoolLocation
+import com.victormanuel.nozzlecast.core.model.matchesSearch
 import com.victormanuel.nozzlecast.core.store.AppState
 import com.victormanuel.nozzlecast.core.store.AppStore
 import com.victormanuel.nozzlecast.ui.components.FilamentSwatchBackground
@@ -226,19 +227,12 @@ fun InventoryScreen(
     }
 
     val visibleSpools = remember(sourceSpools, search, captionsById) {
-        val query = search.trim().lowercase()
+        val query = search.trim()
         if (query.isEmpty()) {
             sourceSpools
         } else {
             sourceSpools.filter { spool ->
-                spool.colorName.lowercase().contains(query) ||
-                    spool.material.lowercase().contains(query) ||
-                    spool.materialWithSubtype.lowercase().contains(query) ||
-                    (spool.brand?.lowercase()?.contains(query) == true) ||
-                    (spool.subtype?.lowercase()?.contains(query) == true) ||
-                    (spool.effectType?.lowercase()?.contains(query) == true) ||
-                    (spool.materialNumber?.lowercase()?.contains(query) == true) ||
-                    (captionsById[spool.id]?.lowercase()?.contains(query) == true)
+                spool.matchesSearch(query) || captionsById[spool.id]?.contains(query, ignoreCase = true) == true
             }
         }
     }
