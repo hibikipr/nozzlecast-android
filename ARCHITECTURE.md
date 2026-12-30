@@ -231,6 +231,14 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   that card. Cost is a bare number (Bambuddy doesn't expose its currency). Needs `stats:read`.
 - **Spool search** matches Bambuddy's inventory search fields (id, material, subtype, brand, colour, note,
   slicer filament, storage, material number, suppliers); `#48` is an exact id lookup (`Spool.matchesSearch`).
+- **Spool Printers section** (spool card and edit sheet). Shows what Bambuddy pairs a spool with per printer: K
+  profiles (read-only, one per hotend) and slicer presets per printer MODEL and nozzle size (an empty size is "any
+  nozzle"). Both PUTs replace the whole set, so `AppStore.editSpoolPresetRows` re-reads the rows, edits them with
+  `SpoolPresetCatalog` and sends every row back. The picker merges `GET /cloud/settings` (401 when the server isn't
+  signed in to Bambu Cloud), `GET /local-presets/` and `GET /cloud/builtin-filaments`, and names a source it
+  couldn't read. A new row is saved at the size in the preset's name, else 0.4 mm. The routes follow the inventory
+  backend (`/api/v1/inventory` or `/api/v1/spoolman/inventory`). The section is hidden for demo data and draws a
+  spinner while loading.
 - **Relay-backed job control.** When the configured `nozzlecast-relay` answers `GET /control/status` with
   `enabled` and `reachable`, `AppStore` keeps the advertised actions and the printers it controls
   (`RelayControlClient`, matched by normalised printer name, id or serial). A printer without Developer LAN mode

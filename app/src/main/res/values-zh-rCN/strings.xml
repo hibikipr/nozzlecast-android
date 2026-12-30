@@ -526,4 +526,32 @@
     <plurals name="settings_relay_control_active">
         <item quantity="other">中继打印控制已对 %d 台打印机启用。</item>
     </plurals>
+    <string name="spool_printers_title">打印机</string>
+    <string name="spool_printers_failed_refused">服务器拒绝了此密钥的配置文件请求。API 密钥需要读取权限。</string>
+    <string name="spool_printers_failed_newer">此服务器不提供料盘配置文件，需要更新版本的 Bambuddy。</string>
+    <string name="spool_printers_failed_unreadable">无法读取服务器关于此料盘配置文件的响应。</string>
+    <string name="spool_printers_failed_generic">无法加载此料盘的配置文件。</string>
+    <string name="spool_printers_nozzle_n">喷嘴 %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · 任意喷嘴</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">为打印机型号选择切片预设</string>
+    <string name="spool_preset_search">搜索预设</string>
+    <string name="spool_preset_unavailable">不可用：%1$s预设。</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">已导入</string>
+    <string name="spool_preset_source_builtin">内置</string>
+    <string name="spool_preset_source_local_lower">已导入的</string>
+    <string name="spool_preset_source_builtin_lower">内置的</string>
+    <string name="spool_preset_nozzle_size">喷嘴尺寸</string>
+    <string name="spool_preset_size_from_name">从预设名称</string>
+    <string name="spool_preset_size_footer">Bambuddy 按喷嘴尺寸保存预设。“自动”使用预设名称中的尺寸，否则使用 0.4 mm。</string>
+    <string name="spool_preset_move_header">移动到某个喷嘴尺寸</string>
+    <string name="spool_preset_move_footer">此预设保存为适用于任意喷嘴，Bambuddy 的料盘表单不会显示。请将其移动到某个尺寸以便在那里看到。</string>
+    <string name="spool_preset_use_own">使用料盘自带的预设</string>
+    <string name="spool_preset_for_model">适用于 %1$s</string>
+    <string name="spool_preset_all">所有预设</string>
+    <string name="spool_preset_none_found">服务器上没有找到耗材预设。</string>
+    <string name="spool_preset_load_failed">无法从 Bambuddy 加载预设。</string>
+    <string name="spool_preset_save_failed">无法保存预设</string>
 </resources>

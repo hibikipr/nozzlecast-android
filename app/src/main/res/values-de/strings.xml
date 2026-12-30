@@ -532,4 +532,32 @@
         <item quantity="one">Druckersteuerung über das Relay ist für %d Drucker aktiv.</item>
         <item quantity="other">Druckersteuerung über das Relay ist für %d Drucker aktiv.</item>
     </plurals>
+    <string name="spool_printers_title">Drucker</string>
+    <string name="spool_printers_failed_refused">Der Server hat die Profilabfrage dieses Schlüssels abgelehnt. Der API-Schlüssel braucht Lesezugriff.</string>
+    <string name="spool_printers_failed_newer">Dieser Server bietet keine Spulenprofile an. Dafür ist ein neueres Bambuddy nötig.</string>
+    <string name="spool_printers_failed_unreadable">Die Antwort des Servers zu den Profilen dieser Spule konnte nicht gelesen werden.</string>
+    <string name="spool_printers_failed_generic">Die Profile dieser Spule konnten nicht geladen werden.</string>
+    <string name="spool_printers_nozzle_n">Düse %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · jede Düse</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">Slicer-Profil für ein Druckermodell wählen</string>
+    <string name="spool_preset_search">Profile suchen</string>
+    <string name="spool_preset_unavailable">Nicht verfügbar: %1$s-Profile.</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">Importiert</string>
+    <string name="spool_preset_source_builtin">Integriert</string>
+    <string name="spool_preset_source_local_lower">importierte</string>
+    <string name="spool_preset_source_builtin_lower">integrierte</string>
+    <string name="spool_preset_nozzle_size">Düsengröße</string>
+    <string name="spool_preset_size_from_name">Aus dem Profilnamen</string>
+    <string name="spool_preset_size_footer">Bambuddy speichert Profile pro Düsengröße. Automatisch nutzt die Größe im Profilnamen oder 0,4 mm.</string>
+    <string name="spool_preset_move_header">In eine Düsengröße verschieben</string>
+    <string name="spool_preset_move_footer">Dieses Profil gilt für jede Düse, was das Spulenformular von Bambuddy nicht anzeigt. Verschiebe es in eine Größe, damit es dort erscheint.</string>
+    <string name="spool_preset_use_own">Eigenes Profil der Spule verwenden</string>
+    <string name="spool_preset_for_model">Für %1$s</string>
+    <string name="spool_preset_all">Alle Profile</string>
+    <string name="spool_preset_none_found">Keine Filamentprofile auf dem Server gefunden.</string>
+    <string name="spool_preset_load_failed">Profile konnten nicht von Bambuddy geladen werden.</string>
+    <string name="spool_preset_save_failed">Profil konnte nicht gespeichert werden</string>
 </resources>

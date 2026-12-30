@@ -532,4 +532,32 @@
         <item quantity="one">O controle de impressão do relay está ativo para %d impressora.</item>
         <item quantity="other">O controle de impressão do relay está ativo para %d impressoras.</item>
     </plurals>
+    <string name="spool_printers_title">Impressoras</string>
+    <string name="spool_printers_failed_refused">O servidor recusou o pedido de perfis desta chave. A chave de API precisa de acesso de leitura.</string>
+    <string name="spool_printers_failed_newer">Este servidor não oferece perfis de carretel. É preciso um Bambuddy mais recente.</string>
+    <string name="spool_printers_failed_unreadable">Não foi possível ler a resposta do servidor sobre os perfis deste carretel.</string>
+    <string name="spool_printers_failed_generic">Não foi possível carregar os perfis deste carretel.</string>
+    <string name="spool_printers_nozzle_n">Bico %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · qualquer bico</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">Escolher um preset do slicer para um modelo de impressora</string>
+    <string name="spool_preset_search">Buscar presets</string>
+    <string name="spool_preset_unavailable">Indisponível: presets %1$s.</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">Importado</string>
+    <string name="spool_preset_source_builtin">Integrado</string>
+    <string name="spool_preset_source_local_lower">importados</string>
+    <string name="spool_preset_source_builtin_lower">integrados</string>
+    <string name="spool_preset_nozzle_size">Tamanho do bico</string>
+    <string name="spool_preset_size_from_name">Do nome do preset</string>
+    <string name="spool_preset_size_footer">O Bambuddy guarda os presets por tamanho de bico. Automático usa o tamanho no nome do preset, ou 0,4 mm.</string>
+    <string name="spool_preset_move_header">Mover para um tamanho de bico</string>
+    <string name="spool_preset_move_footer">Este preset está salvo para qualquer bico, o que o formulário de carretel do Bambuddy não mostra. Mova-o para um tamanho para vê-lo lá.</string>
+    <string name="spool_preset_use_own">Usar o preset do próprio carretel</string>
+    <string name="spool_preset_for_model">Para %1$s</string>
+    <string name="spool_preset_all">Todos os presets</string>
+    <string name="spool_preset_none_found">Nenhum preset de filamento encontrado no servidor.</string>
+    <string name="spool_preset_load_failed">Não foi possível carregar os presets do Bambuddy.</string>
+    <string name="spool_preset_save_failed">Não foi possível salvar o preset</string>
 </resources>

@@ -526,4 +526,32 @@
     <plurals name="settings_relay_control_active">
         <item quantity="other">リレーの印刷制御は %d 台のプリンターで有効です。</item>
     </plurals>
+    <string name="spool_printers_title">プリンター</string>
+    <string name="spool_printers_failed_refused">サーバーがこのキーによるプロファイルの取得を拒否しました。APIキーには読み取り権限が必要です。</string>
+    <string name="spool_printers_failed_newer">このサーバーはスプールのプロファイルに対応していません。より新しいBambuddyが必要です。</string>
+    <string name="spool_printers_failed_unreadable">このスプールのプロファイルに関するサーバーの応答を読み取れませんでした。</string>
+    <string name="spool_printers_failed_generic">このスプールのプロファイルを読み込めませんでした。</string>
+    <string name="spool_printers_nozzle_n">ノズル %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · 任意のノズル</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">プリンターモデルのスライサープリセットを選択</string>
+    <string name="spool_preset_search">プリセットを検索</string>
+    <string name="spool_preset_unavailable">利用できません: %1$sプリセット。</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">インポート済み</string>
+    <string name="spool_preset_source_builtin">内蔵</string>
+    <string name="spool_preset_source_local_lower">インポート済みの</string>
+    <string name="spool_preset_source_builtin_lower">内蔵の</string>
+    <string name="spool_preset_nozzle_size">ノズルサイズ</string>
+    <string name="spool_preset_size_from_name">プリセット名から</string>
+    <string name="spool_preset_size_footer">Bambuddyはノズルサイズごとにプリセットを保存します。「自動」はプリセット名のサイズ、なければ0.4 mmを使います。</string>
+    <string name="spool_preset_move_header">ノズルサイズに移動</string>
+    <string name="spool_preset_move_footer">このプリセットは任意のノズル用に保存されており、Bambuddyのスプールフォームには表示されません。サイズに移動すると表示されます。</string>
+    <string name="spool_preset_use_own">スプール自体のプリセットを使う</string>
+    <string name="spool_preset_for_model">%1$s 用</string>
+    <string name="spool_preset_all">すべてのプリセット</string>
+    <string name="spool_preset_none_found">サーバーにフィラメントのプリセットが見つかりません。</string>
+    <string name="spool_preset_load_failed">Bambuddyからプリセットを読み込めませんでした。</string>
+    <string name="spool_preset_save_failed">プリセットを保存できませんでした</string>
 </resources>

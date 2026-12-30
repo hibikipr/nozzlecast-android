@@ -544,4 +544,32 @@
         <item quantity="many">Управление печатью через relay включено для %d принтеров.</item>
         <item quantity="other">Управление печатью через relay включено для %d принтера.</item>
     </plurals>
+    <string name="spool_printers_title">Принтеры</string>
+    <string name="spool_printers_failed_refused">Сервер отклонил запрос профилей с этим ключом. Ключу API нужен доступ на чтение.</string>
+    <string name="spool_printers_failed_newer">Этот сервер не поддерживает профили катушек. Нужна более новая версия Bambuddy.</string>
+    <string name="spool_printers_failed_unreadable">Не удалось прочитать ответ сервера о профилях этой катушки.</string>
+    <string name="spool_printers_failed_generic">Не удалось загрузить профили этой катушки.</string>
+    <string name="spool_printers_nozzle_n">Сопло %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · любое сопло</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">Выбрать пресет слайсера для модели принтера</string>
+    <string name="spool_preset_search">Поиск пресетов</string>
+    <string name="spool_preset_unavailable">Недоступно: пресеты (%1$s).</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">Импортированные</string>
+    <string name="spool_preset_source_builtin">Встроенные</string>
+    <string name="spool_preset_source_local_lower">импортированные</string>
+    <string name="spool_preset_source_builtin_lower">встроенные</string>
+    <string name="spool_preset_nozzle_size">Размер сопла</string>
+    <string name="spool_preset_size_from_name">Из названия пресета</string>
+    <string name="spool_preset_size_footer">Bambuddy хранит пресеты для каждого размера сопла. «Автоматически» берёт размер из названия пресета или 0,4 мм.</string>
+    <string name="spool_preset_move_header">Перенести на размер сопла</string>
+    <string name="spool_preset_move_footer">Этот пресет сохранён для любого сопла, а форма катушки в Bambuddy такие не показывает. Перенесите его на размер, чтобы увидеть там.</string>
+    <string name="spool_preset_use_own">Использовать собственный пресет катушки</string>
+    <string name="spool_preset_for_model">Для %1$s</string>
+    <string name="spool_preset_all">Все пресеты</string>
+    <string name="spool_preset_none_found">На сервере не найдено пресетов филамента.</string>
+    <string name="spool_preset_load_failed">Не удалось загрузить пресеты из Bambuddy.</string>
+    <string name="spool_preset_save_failed">Не удалось сохранить пресет</string>
 </resources>

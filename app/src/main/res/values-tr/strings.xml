@@ -532,4 +532,32 @@
         <item quantity="one">Relay yazdırma denetimi %d yazıcı için etkin.</item>
         <item quantity="other">Relay yazdırma denetimi %d yazıcı için etkin.</item>
     </plurals>
+    <string name="spool_printers_title">Yazıcılar</string>
+    <string name="spool_printers_failed_refused">Sunucu bu anahtarın profil isteğini reddetti. API anahtarının okuma erişimine ihtiyacı var.</string>
+    <string name="spool_printers_failed_newer">Bu sunucu makara profillerini sunmuyor. Daha yeni bir Bambuddy gerekiyor.</string>
+    <string name="spool_printers_failed_unreadable">Sunucunun bu makaranın profilleriyle ilgili yanıtı okunamadı.</string>
+    <string name="spool_printers_failed_generic">Bu makaranın profilleri yüklenemedi.</string>
+    <string name="spool_printers_nozzle_n">Nozul %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · herhangi bir nozul</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">Bir yazıcı modeli için dilimleyici ön ayarı seç</string>
+    <string name="spool_preset_search">Ön ayarlarda ara</string>
+    <string name="spool_preset_unavailable">Kullanılamıyor: %1$s ön ayarları.</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">İçe aktarılan</string>
+    <string name="spool_preset_source_builtin">Yerleşik</string>
+    <string name="spool_preset_source_local_lower">içe aktarılan</string>
+    <string name="spool_preset_source_builtin_lower">yerleşik</string>
+    <string name="spool_preset_nozzle_size">Nozul boyutu</string>
+    <string name="spool_preset_size_from_name">Ön ayar adından</string>
+    <string name="spool_preset_size_footer">Bambuddy ön ayarları nozul boyutuna göre saklar. Otomatik, ön ayar adındaki boyutu veya 0,4 mm\'yi kullanır.</string>
+    <string name="spool_preset_move_header">Bir nozul boyutuna taşı</string>
+    <string name="spool_preset_move_footer">Bu ön ayar herhangi bir nozul için kayıtlı; Bambuddy\'nin makara formu bunu göstermez. Orada görmek için bir boyuta taşıyın.</string>
+    <string name="spool_preset_use_own">Makaranın kendi ön ayarını kullan</string>
+    <string name="spool_preset_for_model">%1$s için</string>
+    <string name="spool_preset_all">Tüm ön ayarlar</string>
+    <string name="spool_preset_none_found">Sunucuda filament ön ayarı bulunamadı.</string>
+    <string name="spool_preset_load_failed">Ön ayarlar Bambuddy’den yüklenemedi.</string>
+    <string name="spool_preset_save_failed">Ön ayar kaydedilemedi</string>
 </resources>
