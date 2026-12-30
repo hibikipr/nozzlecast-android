@@ -53,7 +53,7 @@ data class SpoolLabelOptions(
     val showSpoolId: Boolean = false,
     val margin: Double = 4.0,
     /** Smallest font size before text is truncated with an ellipsis, in pixels. */
-    val minFontSize: Double = 14.0,
+    val minFontSize: Double = 12.0,
     val maxFontSize: Double = 30.0,
     /**
      * When no QR code is placed, put the brand in a short header row at the top right (as a logo when
@@ -65,9 +65,12 @@ data class SpoolLabelOptions(
     val brandLogoAspectRatio: Double? = null,
 )
 
-/** Returns the rendered width in pixels of `text` at `fontSize`. */
+/** Semantic font weight for a label text line. */
+enum class LabelFontWeight { REGULAR, SEMIBOLD, BOLD }
+
+/** Returns the rendered width in pixels of `text` at `fontSize` for a semantic [weight]. */
 fun interface LabelTextMeasurer {
-    fun measure(text: String, fontSize: Double, bold: Boolean): Double
+    fun measure(text: String, fontSize: Double, weight: LabelFontWeight): Double
 }
 
 /** A rectangle on the canvas, in pixels, with its origin at the top left. */
@@ -83,6 +86,7 @@ data class PlacedLabelText(
     val frame: LabelRect,
     /** True when [text] was shortened to fit. */
     val wasTruncated: Boolean,
+    val weight: LabelFontWeight = if (bold) LabelFontWeight.BOLD else LabelFontWeight.REGULAR,
 )
 
 /** The complete placement of a spool label. */
@@ -160,18 +164,53 @@ data class SpoolLabelLayout(
                 return headerLayout(content, size, options, margin, measure, qrOmittedReason)
             }
 
-            // Every line gets the same slot height and starts at the same font size.
+            // Each semantic field receives a proportional slot and font scale so the material line leads the
+            // hierarchy instead of letting a short colour name dominate. The material line is fitted first,
+            // so a width-constrained material caps brand and colour too.
             val lines = ArrayList<PlacedLabelText>()
             if (fields.isNotEmpty()) {
-                val slot = innerH / fields.size
                 val minFont = options.minFontSize
-                val fontCap = min(options.maxFontSize, slot * 0.85)
-                val startFont = max(minFont, floor(fontCap))
+                val totalWeight = fields.sumOf { it.slotWeight }
+                var y = margin
+                val bottom = margin + innerH
+
+                val frames = ArrayList<LabelRect>()
+                val startFonts = ArrayList<Double>()
                 for ((index, field) in fields.withIndex()) {
-                    val frame = LabelRect(margin, margin + index * slot, textWidth, slot)
-                    val placed = fitted(field.text, field.bold, startFont, minFont, textWidth, measure)
-                    lines.add(PlacedLabelText(placed.text, field.bold, placed.fontSize, frame, placed.wasTruncated))
+                    val slot = if (index == fields.size - 1) {
+                        max(0.0, bottom - y)
+                    } else {
+                        max(0.0, (innerH * field.slotWeight / totalWeight).roundHalfAwayFromZero())
+                    }
+                    val fontCap = min(options.maxFontSize, slot * field.fontScale)
+                    startFonts.add(max(minFont, floor(fontCap)))
+                    frames.add(LabelRect(margin, y, textWidth, slot))
+                    y += slot
                 }
+
+                val placedLines = arrayOfNulls<PlacedLabelText>(fields.size)
+                var materialFontSize: Double? = null
+                val materialIndex = fields.indexOfFirst { it.kind == LabelFieldKind.MATERIAL }
+                if (materialIndex >= 0) {
+                    val field = fields[materialIndex]
+                    val placed = fitted(field.text, field.weight, startFonts[materialIndex], minFont, textWidth, measure)
+                    materialFontSize = placed.fontSize
+                    placedLines[materialIndex] = PlacedLabelText(placed.text, field.bold, placed.fontSize, frames[materialIndex], placed.wasTruncated, field.weight)
+                }
+                for ((index, field) in fields.withIndex()) {
+                    if (placedLines[index] != null) continue
+                    var startFont = startFonts[index]
+                    if (materialFontSize != null) {
+                        startFont = when (field.kind) {
+                            LabelFieldKind.BRAND -> min(startFont, max(minFont, materialFontSize - 1))
+                            LabelFieldKind.COLOR, LabelFieldKind.SPOOL_ID -> min(startFont, max(minFont, materialFontSize))
+                            LabelFieldKind.MATERIAL -> startFont
+                        }
+                    }
+                    val placed = fitted(field.text, field.weight, startFont, minFont, textWidth, measure)
+                    placedLines[index] = PlacedLabelText(placed.text, field.bold, placed.fontSize, frames[index], placed.wasTruncated, field.weight)
+                }
+                lines.addAll(placedLines.filterNotNull())
             }
             return SpoolLabelLayout(size.canvasWidthPx, size.canvasHeightPx, lines, qrFrame, qrOmittedReason)
         }
@@ -220,9 +259,9 @@ data class SpoolLabelLayout(
                     usedRight = logoW
                 } else {
                     val fontMin = min(minFont, headerFont)
-                    val placed = fitted(brand, true, headerFont, fontMin, brandBoxW, measure)
-                    val width = min(brandBoxW, measure.measure(placed.text, placed.fontSize, true))
-                    brandLine = PlacedLabelText(placed.text, true, placed.fontSize, LabelRect(right - width, margin, width, headerH), placed.wasTruncated)
+                    val placed = fitted(brand, LabelFontWeight.SEMIBOLD, headerFont, fontMin, brandBoxW, measure)
+                    val width = min(brandBoxW, measure.measure(placed.text, placed.fontSize, LabelFontWeight.SEMIBOLD))
+                    brandLine = PlacedLabelText(placed.text, true, placed.fontSize, LabelRect(right - width, margin, width, headerH), placed.wasTruncated, LabelFontWeight.SEMIBOLD)
                     usedRight = width
                 }
             }
@@ -236,9 +275,9 @@ data class SpoolLabelLayout(
             val cornerW = innerW - usedRight - (if (usedRight > 0) margin else 0.0)
             val cornerMin = min(minFont, headerFont)
             if (cornerText.isNotEmpty() && cornerW >= cornerMin * 2) {
-                val placed = fitted(cornerText, true, headerFont, cornerMin, cornerW, measure)
+                val placed = fitted(cornerText, LabelFontWeight.SEMIBOLD, headerFont, cornerMin, cornerW, measure)
                 if (placed.text.isNotEmpty()) {
-                    lines.add(PlacedLabelText(placed.text, true, placed.fontSize, LabelRect(margin, margin, cornerW, headerH), placed.wasTruncated))
+                    lines.add(PlacedLabelText(placed.text, true, placed.fontSize, LabelRect(margin, margin, cornerW, headerH), placed.wasTruncated, LabelFontWeight.SEMIBOLD))
                 }
             }
             brandLine?.let { lines.add(it) }
@@ -246,18 +285,22 @@ data class SpoolLabelLayout(
             // Body: material (bold) and colour name (regular). One of them alone takes the whole body.
             val body = ArrayList<LabelField>()
             val material = content.materialLine.trim()
-            if (material.isNotEmpty()) body.add(LabelField(material, true))
+            if (material.isNotEmpty()) body.add(LabelField(LabelFieldKind.MATERIAL, material, true, LabelFontWeight.BOLD))
             val color = content.colorName.trim()
-            if (color.isNotEmpty()) body.add(LabelField(color, false))
+            if (color.isNotEmpty()) body.add(LabelField(LabelFieldKind.COLOR, color, false, LabelFontWeight.REGULAR))
 
             val bodyH = innerH - headerH
             var y = margin + headerH
+            var materialFontSize: Double? = null
             for ((index, field) in body.withIndex()) {
                 val materialSlot = (bodyH * HEADER_MATERIAL_FRACTION).roundHalfAwayFromZero()
                 val slot = if (body.size == 1) bodyH else if (index == 0) materialSlot else bodyH - materialSlot
-                val start = max(minFont, min(options.maxFontSize, floor(slot * 0.9)))
-                val placed = fitted(field.text, field.bold, start, minFont, innerW, measure)
-                lines.add(PlacedLabelText(placed.text, field.bold, placed.fontSize, LabelRect(margin, y, innerW, slot), placed.wasTruncated))
+                var start = max(minFont, min(options.maxFontSize, floor(slot * 0.9)))
+                val leadFont = materialFontSize
+                if (field.kind == LabelFieldKind.COLOR && leadFont != null) start = min(start, max(minFont, leadFont))
+                val placed = fitted(field.text, field.weight, start, minFont, innerW, measure)
+                if (field.kind == LabelFieldKind.MATERIAL) materialFontSize = placed.fontSize
+                lines.add(PlacedLabelText(placed.text, field.bold, placed.fontSize, LabelRect(margin, y, innerW, slot), placed.wasTruncated, field.weight))
                 y += slot
             }
 
@@ -267,48 +310,60 @@ data class SpoolLabelLayout(
         private class Fitted(val text: String, val fontSize: Double, val wasTruncated: Boolean)
 
         /** Shrinks [text] one pixel at a time from [start] until it fits, then truncates it. */
-        private fun fitted(text: String, bold: Boolean, start: Double, minFont: Double, maxWidth: Double, measure: LabelTextMeasurer): Fitted {
+        private fun fitted(text: String, weight: LabelFontWeight, start: Double, minFont: Double, maxWidth: Double, measure: LabelTextMeasurer): Fitted {
             var fontSize = max(minFont, start)
-            while (fontSize > minFont && measure.measure(text, fontSize, bold) > maxWidth) {
+            while (fontSize > minFont && measure.measure(text, fontSize, weight) > maxWidth) {
                 fontSize = max(minFont, fontSize - 1)
             }
-            if (measure.measure(text, fontSize, bold) > maxWidth) {
-                return Fitted(truncate(text, fontSize, bold, maxWidth, measure), fontSize, true)
+            if (measure.measure(text, fontSize, weight) > maxWidth) {
+                return Fitted(truncate(text, fontSize, weight, maxWidth, measure), fontSize, true)
             }
             return Fitted(text, fontSize, false)
         }
 
         private fun textFields(content: SpoolLabelContent, options: SpoolLabelOptions): List<LabelField> {
             val fields = ArrayList<LabelField>()
-            content.brand.trim().takeIf { it.isNotEmpty() }?.let { fields.add(LabelField(it, true)) }
-            content.materialLine.trim().takeIf { it.isNotEmpty() }?.let { fields.add(LabelField(it, true)) }
-            content.colorName.trim().takeIf { it.isNotEmpty() }?.let { fields.add(LabelField(it, false)) }
+            content.brand.trim().takeIf { it.isNotEmpty() }
+                ?.let { fields.add(LabelField(LabelFieldKind.BRAND, it, true, LabelFontWeight.SEMIBOLD, slotWeight = 0.27, fontScale = 0.80)) }
+            content.materialLine.trim().takeIf { it.isNotEmpty() }
+                ?.let { fields.add(LabelField(LabelFieldKind.MATERIAL, it, true, LabelFontWeight.BOLD, slotWeight = 0.39, fontScale = 0.78)) }
+            content.colorName.trim().takeIf { it.isNotEmpty() }
+                ?.let { fields.add(LabelField(LabelFieldKind.COLOR, it, false, LabelFontWeight.REGULAR, slotWeight = 0.34, fontScale = 0.68)) }
             if (options.showSpoolId && content.spoolId != null) {
                 // Drop any leading "#" the caller already added, so the label never shows "##".
                 val number = content.spoolId.trim().dropWhile { it == '#' }.trim()
-                if (number.isNotEmpty()) fields.add(LabelField("#$number", true))
+                if (number.isNotEmpty()) fields.add(LabelField(LabelFieldKind.SPOOL_ID, "#$number", true, LabelFontWeight.SEMIBOLD, slotWeight = 0.24, fontScale = 0.75))
             }
             return fields
         }
 
         /** Shortens [text] to fit [maxWidth], dropping whole characters from the end and adding "…". */
-        private fun truncate(text: String, fontSize: Double, bold: Boolean, maxWidth: Double, measure: LabelTextMeasurer): String {
+        private fun truncate(text: String, fontSize: Double, weight: LabelFontWeight, maxWidth: Double, measure: LabelTextMeasurer): String {
             val ellipsis = "\u2026"
             val codePoints = text.codePoints().toArray()
             var keep = codePoints.size
             while (keep > 0) {
                 val prefix = String(codePoints, 0, keep).trim()
                 val candidate = prefix + ellipsis
-                if (measure.measure(candidate, fontSize, bold) <= maxWidth) return candidate
+                if (measure.measure(candidate, fontSize, weight) <= maxWidth) return candidate
                 keep -= 1
             }
-            return if (measure.measure(ellipsis, fontSize, bold) <= maxWidth) ellipsis else ""
+            return if (measure.measure(ellipsis, fontSize, weight) <= maxWidth) ellipsis else ""
         }
 
         /** Swift's `.rounded()` (half away from zero), not Kotlin's banker's rounding. */
         private fun Double.roundHalfAwayFromZero(): Double = if (this < 0) -floor(-this + 0.5) else floor(this + 0.5)
 
-        private class LabelField(val text: String, val bold: Boolean)
+        private enum class LabelFieldKind { BRAND, MATERIAL, COLOR, SPOOL_ID }
+
+        private class LabelField(
+            val kind: LabelFieldKind,
+            val text: String,
+            val bold: Boolean,
+            val weight: LabelFontWeight,
+            val slotWeight: Double = 0.0,
+            val fontScale: Double = 0.0,
+        )
     }
 }
 

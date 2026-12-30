@@ -36,18 +36,45 @@ class SpoolLabelLayoutTests {
     }
 
     @Test
-    fun `three lines get equal slots and do not overlap`() {
+    fun `three lines get weighted slots and do not overlap`() {
         val layout = make(SpoolLabelContent("Bambu", "PLA Basic", "Black"))
         assertEquals(listOf("Bambu", "PLA Basic", "Black"), layout.lines.map { it.text })
         assertEquals(listOf(true, true, false), layout.lines.map { it.bold })
+        assertEquals(listOf(LabelFontWeight.SEMIBOLD, LabelFontWeight.BOLD, LabelFontWeight.REGULAR), layout.lines.map { it.weight })
+        // Inner height is 96 - 2 * 4 = 88, split proportionally: brand 24, material 34, colour 30.
+        assertEquals(listOf(24.0, 34.0, 30.0), layout.lines.map { it.frame.height })
         for (line in layout.lines) {
-            assertEquals(88.0 / 3.0, line.frame.height, eps)
+            assertEquals(4.0, line.frame.x, eps)
             assertEquals(168.0, line.frame.width, eps)
-            assertEquals(24.0, line.fontSize, eps)
             assertFalse(line.wasTruncated)
         }
+        // Starting fonts: brand floor(24 * 0.80) = 19, material floor(34 * 0.78) = 26, colour floor(30 * 0.68) = 20.
+        assertEquals(listOf(19.0, 26.0, 20.0), layout.lines.map { it.fontSize })
         assertEquals(4.0, layout.lines[0].frame.y, eps)
         assertEquals(92.0, layout.lines[2].frame.y + layout.lines[2].frame.height, eps)
+    }
+
+    @Test
+    fun `a long material caps the brand and colour font sizes`() {
+        val options = SpoolLabelOptions(includeQr = true, qrPayload = "nozzlecast://spool/42")
+        val layout = make(SpoolLabelContent("Bambu Lab", "Support for PLA", "Clear"), LabelSize.D110_12x22, options)
+        val (brand, material, color) = layout.lines
+        assertTrue(material.fontSize < 26)
+        if (material.fontSize > options.minFontSize) {
+            assertTrue(brand.fontSize < material.fontSize)
+        } else {
+            assertEquals(options.minFontSize, brand.fontSize, eps)
+        }
+        assertTrue(color.fontSize <= material.fontSize)
+        assertInside(layout)
+    }
+
+    @Test
+    fun `two lines split the height by weight and material leads`() {
+        val layout = make(SpoolLabelContent("Bambu", "PLA Basic", ""))
+        assertEquals(listOf(LabelFontWeight.SEMIBOLD, LabelFontWeight.BOLD), layout.lines.map { it.weight })
+        assertEquals(36.0, layout.lines[0].frame.height, eps)
+        assertEquals(52.0, layout.lines[1].frame.height, eps)
     }
 
     @Test
@@ -59,9 +86,9 @@ class SpoolLabelLayoutTests {
         val longBrand = "Supercalifragilistic".repeat(3)
         val brand = make(SpoolLabelContent(longBrand, "PLA Basic", "Black")).lines[0]
         assertTrue(brand.wasTruncated)
-        assertEquals(14.0, brand.fontSize, eps)
+        assertEquals(12.0, brand.fontSize, eps)
         assertTrue(brand.text.endsWith("\u2026"))
-        assertTrue(measure.measure(brand.text, brand.fontSize, brand.bold) <= brand.frame.width + eps)
+        assertTrue(measure.measure(brand.text, brand.fontSize, brand.weight) <= brand.frame.width + eps)
     }
 
     @Test
