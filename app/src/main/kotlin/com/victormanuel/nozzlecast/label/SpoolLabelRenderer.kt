@@ -12,6 +12,7 @@ import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.niimbot.LabelBitmap
+import com.victormanuel.nozzlecast.core.niimbot.LabelFontWeight
 import com.victormanuel.nozzlecast.core.niimbot.LabelSize
 import com.victormanuel.nozzlecast.core.niimbot.LabelTextMeasurer
 import com.victormanuel.nozzlecast.core.niimbot.SpoolLabelContent
@@ -21,27 +22,33 @@ import com.victormanuel.nozzlecast.core.scan.SpoolDeepLink
 
 /**
  * Draws a [SpoolLabelLayout] into a 1-bit [LabelBitmap]. One canvas pixel is one bitmap pixel, so there
- * is no screen density in play. Uses the bundled Outfit fonts (SIL OFL), the same as the iOS app.
+ * is no screen density in play. Uses the bundled Barlow Semi Condensed fonts (SIL OFL), the same as the iOS app: Bold for the material
+ * line, SemiBold for brand and spool ID, Medium for the colour name, so stems stay at least 2 px on a 203 dpi head.
  */
 class SpoolLabelRenderer(context: Context) {
-    private val regular: Typeface = load(context, "fonts/Outfit-Regular.ttf", Typeface.DEFAULT)
-    private val semiBold: Typeface = load(context, "fonts/Outfit-SemiBold.ttf", Typeface.DEFAULT_BOLD)
+    private val medium: Typeface = load(context, "fonts/BarlowSemiCondensed-Medium.ttf", Typeface.DEFAULT)
+    private val semiBold: Typeface = load(context, "fonts/BarlowSemiCondensed-SemiBold.ttf", Typeface.DEFAULT_BOLD)
+    private val bold: Typeface = load(context, "fonts/BarlowSemiCondensed-Bold.ttf", Typeface.DEFAULT_BOLD)
 
-    private fun paint(size: Double, bold: Boolean) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = if (bold) semiBold else regular
+    private fun paint(size: Double, weight: LabelFontWeight) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = when (weight) {
+            LabelFontWeight.BOLD -> bold
+            LabelFontWeight.SEMIBOLD -> semiBold
+            LabelFontWeight.REGULAR -> medium
+        }
         textSize = size.toFloat()
         color = Color.BLACK
     }
 
-    val measurer = LabelTextMeasurer { text, fontSize, bold -> paint(fontSize, bold).measureText(text).toDouble() }
+    val measurer = LabelTextMeasurer { text, fontSize, weight -> kotlin.math.ceil(paint(fontSize, weight).measureText(text).toDouble()) }
 
     fun makeLayout(content: SpoolLabelContent, size: LabelSize, options: SpoolLabelOptions): SpoolLabelLayout =
         SpoolLabelLayout.make(content, size, options, measurer)
 
-    fun render(content: SpoolLabelContent, size: LabelSize, options: SpoolLabelOptions, threshold: Int = 160): LabelBitmap =
+    fun render(content: SpoolLabelContent, size: LabelSize, options: SpoolLabelOptions, threshold: Int = 124): LabelBitmap =
         render(makeLayout(content, size, options), options.qrPayload, threshold)
 
-    fun render(layout: SpoolLabelLayout, qrPayload: String?, threshold: Int = 160): LabelBitmap {
+    fun render(layout: SpoolLabelLayout, qrPayload: String?, threshold: Int = 124): LabelBitmap {
         val w = layout.canvasWidth
         val h = layout.canvasHeight
         if (w <= 0 || h <= 0) return LabelBitmap(maxOf(0, w), maxOf(0, h))
@@ -51,11 +58,11 @@ class SpoolLabelRenderer(context: Context) {
             canvas.drawColor(Color.WHITE)
             for (line in layout.lines) {
                 if (line.text.isEmpty()) continue
-                val p = paint(line.fontSize, line.bold)
+                val p = paint(line.fontSize, line.weight)
                 val fm = p.fontMetrics
                 val lineHeight = fm.descent - fm.ascent
-                val top = line.frame.y + (line.frame.height - lineHeight) / 2
-                canvas.drawText(line.text, line.frame.x.toFloat(), (top - fm.ascent).toFloat(), p)
+                val top = Math.round(line.frame.y + (line.frame.height - lineHeight) / 2).toDouble()
+                canvas.drawText(line.text, Math.round(line.frame.x).toFloat(), (top - fm.ascent).toFloat(), p)
             }
             val qr = layout.qrFrame
             if (qr != null && !qrPayload.isNullOrEmpty()) drawQr(canvas, qrPayload, qr.x, qr.y, qr.width, qr.height)

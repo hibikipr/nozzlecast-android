@@ -242,7 +242,7 @@ fun ScanScreen(
     fun runBarcodeLookup(code: String, notifyMissing: Boolean = false) {
         step = ScanStep.LOADING
         scope.launch {
-            val outcome = app.filamentLookupService.lookup(code)
+            val outcome = app.filamentLookupService.lookup(code, appStore.threeDFPClient())
             applyScannedResult(outcome.result, if (outcome.found) outcome.source else null)
             step = ScanStep.REVIEW
             if (outcome.lookupError != null) {
@@ -256,7 +256,7 @@ fun ScanScreen(
     fun runLabelReading(reading: FilamentLabelReader.Reading) {
         step = ScanStep.LOADING
         scope.launch {
-            val outcome = app.filamentLookupService.analyze(reading)
+            val outcome = app.filamentLookupService.analyze(reading, appStore.threeDFPClient())
             applyScannedResult(outcome.result, outcome.source)
             step = ScanStep.REVIEW
             if (outcome.lookupError != null) {
@@ -276,7 +276,7 @@ fun ScanScreen(
                 step = ScanStep.CAPTURE
                 noticeMessage = context.getString(R.string.scan_photo_read_error)
             } else {
-                val outcome = app.filamentLookupService.analyze(reading)
+                val outcome = app.filamentLookupService.analyze(reading, appStore.threeDFPClient())
                 applyScannedResult(outcome.result, outcome.source)
                 step = ScanStep.REVIEW
                 if (outcome.lookupError != null) noticeMessage = outcome.lookupError

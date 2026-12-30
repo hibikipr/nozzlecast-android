@@ -1,7 +1,10 @@
 package com.victormanuel.nozzlecast.core.scan
 
 import com.victormanuel.nozzlecast.core.model.MaterialFamily
+import com.victormanuel.nozzlecast.core.network.BambuddyApiClient
 import com.victormanuel.nozzlecast.core.network.NozzleCastJson
+import com.victormanuel.nozzlecast.core.network.ThreeDFPLookupIssue
+import com.victormanuel.nozzlecast.core.network.ThreeDFPMapper
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
@@ -467,7 +470,11 @@ class FilamentLookupService(
         }
     }
 
-    suspend fun lookup(barcode: String): Outcome = coroutineScope {
+    /**
+     * [threeDFP]: the user's Bambuddy, asked last for a barcode neither open database knows (Bambuddy 1.4.0+
+     * with a connected 3D Filament Profiles account); null skips it.
+     */
+    suspend fun lookup(barcode: String, threeDFP: BambuddyApiClient? = null): Outcome = coroutineScope {
         val (code, kind) = FilamentCode.classify(barcode)
         val ofdDeferred = async {
             attempt {
@@ -507,6 +514,9 @@ class FilamentLookupService(
                     result = blankResult(barcode = code),
                     lookupError = "No match in the Open Filament Database, and couldn't reach SpoolmanDB-Community.",
                 )
+            }
+            if (kind == FilamentCodeKind.GTIN && threeDFP != null) {
+                return@coroutineScope threeDFPOutcome(code, threeDFP)
             }
             return@coroutineScope Outcome(
                 found = false,
@@ -572,9 +582,47 @@ class FilamentLookupService(
         Outcome(found = true, source = source, result = result)
     }
 
+    /** The last resort for a GTIN: 3D Filament Profiles through Bambuddy. Costs up to two of the account's monthly requests. */
+    private suspend fun threeDFPOutcome(barcode: String, client: BambuddyApiClient): Outcome {
+        val notFound = Outcome(found = false, source = "none", result = blankResult(barcode = barcode))
+        return try {
+            val matches = client.threeDFPLookup(barcode)
+            val pick = ThreeDFPMapper.preferred(matches) ?: return notFound
+            // The summary has no weight or temperatures; a failed second call keeps the summary.
+            val full = try {
+                client.threeDFPFilament(pick.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                pick
+            }
+            val fields = ThreeDFPMapper.fields(full)
+            val result = ScannedResult(
+                material = BambuddyMaterials.canonical(fields.material ?: "PLA"),
+                colorName = fields.colorName.orEmpty(),
+                colorHex = fields.rgba?.let { "#$it" } ?: "#808080",
+                brand = fields.brand.orEmpty(),
+                netWeightGrams = fields.labelWeight ?: 1000,
+                barcode = barcode,
+                alsoMatches = if (matches.size > 1) "${matches.size - 1} other filaments share this barcode on 3D Filament Profiles" else null,
+                subtype = fields.subtype,
+                effectType = FilamentLabelReader.effect(listOfNotNull(fields.subtype, fields.colorName).joinToString(" ")),
+                nozzleTempMin = fields.nozzleTempMin,
+                nozzleTempMax = fields.nozzleTempMax,
+                matchedCode = barcode,
+            )
+            Outcome(found = true, source = "3dfp", result = result)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            val issue = ThreeDFPLookupIssue.from(e) ?: return notFound
+            notFound.copy(lookupError = issue.message)
+        }
+    }
+
     suspend fun parse(text: String): Outcome = analyze(FilamentLabelReader.Reading(text = text))
 
-    suspend fun analyze(reading: FilamentLabelReader.Reading): Outcome = coroutineScope {
+    suspend fun analyze(reading: FilamentLabelReader.Reading, threeDFP: BambuddyApiClient? = null): Outcome = coroutineScope {
         val text = reading.text
         val ofdBrands = async { ofdClient.brands() }
         val smdbBrands = async { spoolmanDbClient.brands() }
@@ -601,7 +649,7 @@ class FilamentLookupService(
         var lookupError: String? = null
 
         for (code in FilamentLabelReader.codeCandidates(reading)) {
-            val outcome = lookup(code)
+            val outcome = lookup(code, threeDFP)
             if (outcome.found) {
                 val hit = outcome.result
                 var colorName = hit.colorName.ifEmpty { result.colorName }

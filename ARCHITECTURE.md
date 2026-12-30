@@ -214,7 +214,7 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   `:core` (`core/niimbot`, pure Kotlin, ported from the iOS app's `NiimbotLabel` package, itself a port of
   niimbluelib by MultiMote, MIT). The session talks to a `NiimbotLink`; `NiimbotBleClient` (app) is the BLE
   implementation, opened per print and closed after. `SpoolLabelRenderer` draws the layout with the bundled
-  Outfit fonts (SIL OFL) and a zxing-core QR, thresholded to 1-bit at 160. The QR encodes `nozzlecast://spool/<id>`.
+  Barlow Semi Condensed fonts (SIL OFL; Bold material line, SemiBold brand and ID, Medium colour name; text slots weighted 0.27/0.39/0.34/0.24 so the material line leads) and a zxing-core QR, thresholded to 1-bit at 124. The QR encodes `nozzlecast://spool/<id>`.
   The saved printer and label settings are plain preferences (not credentials). Untested on real hardware from CI.
 - **KATASYMBOL E11 labels.** `core/katasymbol` ports the iOS `KatasymbolLabel` package (itself from the MIT web
   driver khromov/supvan-katasymbol-printer-web-ui): frame packets, the 4000-byte print buffers, a small
@@ -239,6 +239,12 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   couldn't read. A new row is saved at the size in the preset's name, else 0.4 mm. The routes follow the inventory
   backend (`/api/v1/inventory` or `/api/v1/spoolman/inventory`). The section is hidden for demo data and draws a
   spinner while loading.
+- **Barcode lookup through Bambuddy** (Bambuddy 1.4.0+). After the Open Filament Database and SpoolmanDB-Community
+  both miss a GTIN, `FilamentLookupService` asks the user's own Bambuddy for 3D Filament Profiles
+  (`GET /api/v1/threedfp/lookup`, then `/filaments/{id}` for weight and temperatures). The token stays on the
+  server. It runs last because the free plan allows 100 requests a month. 404 and 405 mean "not offered" (older
+  Bambuddy or PrintBuddy) and read as no match; 409 (not connected), 403 (key lacks cloud access) and 429 (monthly
+  limit used) are explained on the review screen.
 - **Relay-backed job control.** When the configured `nozzlecast-relay` answers `GET /control/status` with
   `enabled` and `reachable`, `AppStore` keeps the advertised actions and the printers it controls
   (`RelayControlClient`, matched by normalised printer name, id or serial). A printer without Developer LAN mode

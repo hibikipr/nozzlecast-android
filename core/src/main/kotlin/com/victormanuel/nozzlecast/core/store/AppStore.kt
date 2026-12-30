@@ -443,6 +443,9 @@ class AppStore(
         }
     }
 
+    /** The client for the 3D Filament Profiles barcode lookup. Null for demo data; a server without it answers 404. */
+    fun threeDFPClient(): BambuddyApiClient? = if (_state.value.isShowingDemoData) null else currentClient()
+
     private fun currentClient(backend: InventoryBackend = _state.value.inventoryBackend): BambuddyApiClient? {
         val cfg = bambuddyConfigStore.state.value
         val baseUrl = cfg.normalizedServerUrl ?: return null
