@@ -239,6 +239,12 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   couldn't read. A new row is saved at the size in the preset's name, else 0.4 mm. The routes follow the inventory
   backend (`/api/v1/inventory` or `/api/v1/spoolman/inventory`). The section is hidden for demo data and draws a
   spinner while loading.
+- **Barcode lookup through Bambuddy** (Bambuddy 1.4.0+). After the Open Filament Database and SpoolmanDB-Community
+  both miss a GTIN, `FilamentLookupService` asks the user's own Bambuddy for 3D Filament Profiles
+  (`GET /api/v1/threedfp/lookup`, then `/filaments/{id}` for weight and temperatures). The token stays on the
+  server. It runs last because the free plan allows 100 requests a month. 404 and 405 mean "not offered" (older
+  Bambuddy or PrintBuddy) and read as no match; 409 (not connected), 403 (key lacks cloud access) and 429 (monthly
+  limit used) are explained on the review screen.
 - **Relay-backed job control.** When the configured `nozzlecast-relay` answers `GET /control/status` with
   `enabled` and `reachable`, `AppStore` keeps the advertised actions and the printers it controls
   (`RelayControlClient`, matched by normalised printer name, id or serial). A printer without Developer LAN mode

@@ -557,6 +557,13 @@ class BambuddyApiClient(
 
     suspend fun builtinFilaments(): List<BambuddyBuiltinFilamentDto> = get("/api/v1/cloud/builtin-filaments")
 
+    /** Filament summaries for a barcode (8 to 14 digits). Empty when 3DFP doesn't know it. */
+    suspend fun threeDFPLookup(barcode: String): List<ThreeDFPFilamentDto> =
+        get<ThreeDFPLookupResponse>("/api/v1/threedfp/lookup", listOf("q" to barcode)).results
+
+    /** One filament with its weights and temperatures (a barcode lookup returns summaries only). */
+    suspend fun threeDFPFilament(id: Int): ThreeDFPFilamentDto = get("/api/v1/threedfp/filaments/$id")
+
     suspend fun deleteSpool(spoolId: Int) {
         send("${inventory.basePath}/spools/$spoolId", HttpMethod.Delete)
     }
