@@ -532,4 +532,32 @@
         <item quantity="one">Utskriftsstyrning via reläet är aktiv för %d skrivare.</item>
         <item quantity="other">Utskriftsstyrning via reläet är aktiv för %d skrivare.</item>
     </plurals>
+    <string name="spool_printers_title">Skrivare</string>
+    <string name="spool_printers_failed_refused">Servern avvisade den här nyckelns begäran om profiler. API-nyckeln behöver läsbehörighet.</string>
+    <string name="spool_printers_failed_newer">Den här servern erbjuder inte spolprofiler. Det kräver en nyare Bambuddy.</string>
+    <string name="spool_printers_failed_unreadable">Det gick inte att läsa serverns svar om den här spolens profiler.</string>
+    <string name="spool_printers_failed_generic">Det gick inte att läsa in den här spolens profiler.</string>
+    <string name="spool_printers_nozzle_n">Nozzle %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · valfritt nozzle</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">Välj en slicerförinställning för en skrivarmodell</string>
+    <string name="spool_preset_search">Sök förinställningar</string>
+    <string name="spool_preset_unavailable">Inte tillgängligt: %1$s-förinställningar.</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">Importerad</string>
+    <string name="spool_preset_source_builtin">Inbyggd</string>
+    <string name="spool_preset_source_local_lower">importerade</string>
+    <string name="spool_preset_source_builtin_lower">inbyggda</string>
+    <string name="spool_preset_nozzle_size">Nozzlestorlek</string>
+    <string name="spool_preset_size_from_name">Från förinställningens namn</string>
+    <string name="spool_preset_size_footer">Bambuddy sparar förinställningar per nozzlestorlek. Automatiskt använder storleken i förinställningens namn, annars 0,4 mm.</string>
+    <string name="spool_preset_move_header">Flytta till en nozzlestorlek</string>
+    <string name="spool_preset_move_footer">Den här förinställningen är sparad för valfritt nozzle, vilket Bambuddys spolformulär inte visar. Flytta den till en storlek för att se den där.</string>
+    <string name="spool_preset_use_own">Använd spolens egen förinställning</string>
+    <string name="spool_preset_for_model">För %1$s</string>
+    <string name="spool_preset_all">Alla förinställningar</string>
+    <string name="spool_preset_none_found">Inga filamentförinställningar hittades på servern.</string>
+    <string name="spool_preset_load_failed">Det gick inte att läsa in förinställningar från Bambuddy.</string>
+    <string name="spool_preset_save_failed">Det gick inte att spara förinställningen</string>
 </resources>

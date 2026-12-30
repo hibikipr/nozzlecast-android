@@ -544,4 +544,32 @@
         <item quantity="many">Sterowanie drukiem przez relay jest aktywne dla %d drukarek.</item>
         <item quantity="other">Sterowanie drukiem przez relay jest aktywne dla %d drukarki.</item>
     </plurals>
+    <string name="spool_printers_title">Drukarki</string>
+    <string name="spool_printers_failed_refused">Serwer odrzucił żądanie profili z tego klucza. Klucz API wymaga dostępu do odczytu.</string>
+    <string name="spool_printers_failed_newer">Ten serwer nie udostępnia profili szpuli. Wymaga nowszego Bambuddy.</string>
+    <string name="spool_printers_failed_unreadable">Nie udało się odczytać odpowiedzi serwera o profilach tej szpuli.</string>
+    <string name="spool_printers_failed_generic">Nie udało się wczytać profili tej szpuli.</string>
+    <string name="spool_printers_nozzle_n">Dysza %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · dowolna dysza</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">Wybierz preset slicera dla modelu drukarki</string>
+    <string name="spool_preset_search">Szukaj presetów</string>
+    <string name="spool_preset_unavailable">Niedostępne: presety (%1$s).</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">Zaimportowane</string>
+    <string name="spool_preset_source_builtin">Wbudowane</string>
+    <string name="spool_preset_source_local_lower">zaimportowane</string>
+    <string name="spool_preset_source_builtin_lower">wbudowane</string>
+    <string name="spool_preset_nozzle_size">Rozmiar dyszy</string>
+    <string name="spool_preset_size_from_name">Z nazwy presetu</string>
+    <string name="spool_preset_size_footer">Bambuddy zapisuje presety dla każdego rozmiaru dyszy. Automatycznie używa rozmiaru z nazwy presetu lub 0,4 mm.</string>
+    <string name="spool_preset_move_header">Przenieś do rozmiaru dyszy</string>
+    <string name="spool_preset_move_footer">Ten preset jest zapisany dla dowolnej dyszy, czego formularz szpuli Bambuddy nie pokazuje. Przenieś go do rozmiaru, aby był tam widoczny.</string>
+    <string name="spool_preset_use_own">Użyj własnego presetu szpuli</string>
+    <string name="spool_preset_for_model">Dla %1$s</string>
+    <string name="spool_preset_all">Wszystkie presety</string>
+    <string name="spool_preset_none_found">Nie znaleziono na serwerze presetów filamentu.</string>
+    <string name="spool_preset_load_failed">Nie udało się wczytać presetów z Bambuddy.</string>
+    <string name="spool_preset_save_failed">Nie udało się zapisać presetu</string>
 </resources>

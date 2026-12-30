@@ -532,4 +532,32 @@
         <item quantity="one">El control de impresión del relay está activo para %d impresora.</item>
         <item quantity="other">El control de impresión del relay está activo para %d impresoras.</item>
     </plurals>
+    <string name="spool_printers_title">Impresoras</string>
+    <string name="spool_printers_failed_refused">El servidor rechazó la solicitud de perfiles de esta clave. La clave de API necesita acceso de lectura.</string>
+    <string name="spool_printers_failed_newer">Este servidor no ofrece perfiles de bobina. Necesita un Bambuddy más reciente.</string>
+    <string name="spool_printers_failed_unreadable">No se pudo leer la respuesta del servidor sobre los perfiles de esta bobina.</string>
+    <string name="spool_printers_failed_generic">No se pudieron cargar los perfiles de esta bobina.</string>
+    <string name="spool_printers_nozzle_n">Boquilla %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · cualquier boquilla</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">Elegir un perfil del slicer para un modelo de impresora</string>
+    <string name="spool_preset_search">Buscar perfiles</string>
+    <string name="spool_preset_unavailable">No disponible: perfiles %1$s.</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">Importado</string>
+    <string name="spool_preset_source_builtin">Integrado</string>
+    <string name="spool_preset_source_local_lower">importados</string>
+    <string name="spool_preset_source_builtin_lower">integrados</string>
+    <string name="spool_preset_nozzle_size">Tamaño de boquilla</string>
+    <string name="spool_preset_size_from_name">Del nombre del perfil</string>
+    <string name="spool_preset_size_footer">Bambuddy guarda los perfiles por tamaño de boquilla. Automático usa el tamaño del nombre del perfil, o 0,4 mm.</string>
+    <string name="spool_preset_move_header">Mover a un tamaño de boquilla</string>
+    <string name="spool_preset_move_footer">Este perfil está guardado para cualquier boquilla, algo que el formulario de bobinas de Bambuddy no muestra. Muévelo a un tamaño para verlo allí.</string>
+    <string name="spool_preset_use_own">Usar el perfil propio de la bobina</string>
+    <string name="spool_preset_for_model">Para %1$s</string>
+    <string name="spool_preset_all">Todos los perfiles</string>
+    <string name="spool_preset_none_found">No se encontraron perfiles de filamento en el servidor.</string>
+    <string name="spool_preset_load_failed">No se pudieron cargar los perfiles desde Bambuddy.</string>
+    <string name="spool_preset_save_failed">No se pudo guardar el perfil</string>
 </resources>

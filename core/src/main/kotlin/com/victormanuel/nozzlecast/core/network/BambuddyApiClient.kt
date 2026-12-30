@@ -540,6 +540,23 @@ class BambuddyApiClient(
         send("${inventory.basePath}/spools/$spoolId/restore", HttpMethod.Post)
     }
 
+    suspend fun spoolKProfiles(spoolId: Int): List<BambuddySpoolKProfileDto> =
+        get("${inventory.basePath}/spools/$spoolId/k-profiles")
+
+    suspend fun spoolFilamentPresets(spoolId: Int): List<BambuddySpoolPresetDto> =
+        get("${inventory.basePath}/spools/$spoolId/filament-presets")
+
+    /** Replaces the spool's whole per-model preset set; callers send every row they want kept. */
+    suspend fun setSpoolFilamentPresets(spoolId: Int, rows: List<BambuddySpoolPresetWriteDto>) {
+        sendJsonUnit("${inventory.basePath}/spools/$spoolId/filament-presets", HttpMethod.Put, rows)
+    }
+
+    suspend fun cloudFilamentPresets(): BambuddyCloudSettingsDto = get("/api/v1/cloud/settings")
+
+    suspend fun localFilamentPresets(): BambuddyLocalPresetsDto = get("/api/v1/local-presets/")
+
+    suspend fun builtinFilaments(): List<BambuddyBuiltinFilamentDto> = get("/api/v1/cloud/builtin-filaments")
+
     suspend fun deleteSpool(spoolId: Int) {
         send("${inventory.basePath}/spools/$spoolId", HttpMethod.Delete)
     }

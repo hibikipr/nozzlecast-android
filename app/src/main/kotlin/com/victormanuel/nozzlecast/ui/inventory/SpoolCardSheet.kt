@@ -246,6 +246,8 @@ fun SpoolCardSheet(
                     }
                 }
             }
+
+            SpoolPrinterProfilesSection(spoolId = current.id, appStore = appStore)
         }
     }
 

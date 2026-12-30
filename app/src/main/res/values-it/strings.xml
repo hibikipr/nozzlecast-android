@@ -532,4 +532,32 @@
         <item quantity="one">Il controllo di stampa del relay è attivo per %d stampante.</item>
         <item quantity="other">Il controllo di stampa del relay è attivo per %d stampanti.</item>
     </plurals>
+    <string name="spool_printers_title">Stampanti</string>
+    <string name="spool_printers_failed_refused">Il server ha rifiutato la richiesta di profili di questa chiave. La chiave API richiede l\'accesso in lettura.</string>
+    <string name="spool_printers_failed_newer">Questo server non offre i profili della bobina. Serve un Bambuddy più recente.</string>
+    <string name="spool_printers_failed_unreadable">Impossibile leggere la risposta del server sui profili di questa bobina.</string>
+    <string name="spool_printers_failed_generic">Impossibile caricare i profili di questa bobina.</string>
+    <string name="spool_printers_nozzle_n">Ugello %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · qualsiasi ugello</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">Scegli un preset dello slicer per un modello di stampante</string>
+    <string name="spool_preset_search">Cerca preset</string>
+    <string name="spool_preset_unavailable">Non disponibili: preset %1$s.</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">Importato</string>
+    <string name="spool_preset_source_builtin">Integrato</string>
+    <string name="spool_preset_source_local_lower">importati</string>
+    <string name="spool_preset_source_builtin_lower">integrati</string>
+    <string name="spool_preset_nozzle_size">Dimensione ugello</string>
+    <string name="spool_preset_size_from_name">Dal nome del preset</string>
+    <string name="spool_preset_size_footer">Bambuddy salva i preset per dimensione dell\'ugello. Automatico usa la dimensione nel nome del preset, oppure 0,4 mm.</string>
+    <string name="spool_preset_move_header">Sposta a una dimensione ugello</string>
+    <string name="spool_preset_move_footer">Questo preset è salvato per qualsiasi ugello, cosa che il modulo bobina di Bambuddy non mostra. Spostalo a una dimensione per vederlo.</string>
+    <string name="spool_preset_use_own">Usa il preset della bobina</string>
+    <string name="spool_preset_for_model">Per %1$s</string>
+    <string name="spool_preset_all">Tutti i preset</string>
+    <string name="spool_preset_none_found">Nessun preset di filamento trovato sul server.</string>
+    <string name="spool_preset_load_failed">Impossibile caricare i preset da Bambuddy.</string>
+    <string name="spool_preset_save_failed">Impossibile salvare il preset</string>
 </resources>

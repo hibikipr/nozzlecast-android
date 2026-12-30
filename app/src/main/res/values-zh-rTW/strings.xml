@@ -526,4 +526,32 @@
     <plurals name="settings_relay_control_active">
         <item quantity="other">中繼列印控制已對 %d 台印表機啟用。</item>
     </plurals>
+    <string name="spool_printers_title">列印機</string>
+    <string name="spool_printers_failed_refused">伺服器拒絕了此金鑰的設定檔請求。API 金鑰需要讀取權限。</string>
+    <string name="spool_printers_failed_newer">此伺服器不提供線軸設定檔，需要較新版本的 Bambuddy。</string>
+    <string name="spool_printers_failed_unreadable">無法讀取伺服器關於此線軸設定檔的回應。</string>
+    <string name="spool_printers_failed_generic">無法載入此線軸的設定檔。</string>
+    <string name="spool_printers_nozzle_n">噴嘴 %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · 任意噴嘴</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">為列印機型號選擇切片預設</string>
+    <string name="spool_preset_search">搜尋預設</string>
+    <string name="spool_preset_unavailable">無法使用：%1$s預設。</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">已匯入</string>
+    <string name="spool_preset_source_builtin">內建</string>
+    <string name="spool_preset_source_local_lower">已匯入的</string>
+    <string name="spool_preset_source_builtin_lower">內建的</string>
+    <string name="spool_preset_nozzle_size">噴嘴尺寸</string>
+    <string name="spool_preset_size_from_name">從預設名稱</string>
+    <string name="spool_preset_size_footer">Bambuddy 依噴嘴尺寸儲存預設。「自動」會使用預設名稱中的尺寸，否則使用 0.4 mm。</string>
+    <string name="spool_preset_move_header">移動到某個噴嘴尺寸</string>
+    <string name="spool_preset_move_footer">此預設儲存為適用於任意噴嘴，Bambuddy 的線軸表單不會顯示。請將其移動到某個尺寸以便在那裡看到。</string>
+    <string name="spool_preset_use_own">使用線軸自身的預設</string>
+    <string name="spool_preset_for_model">適用於 %1$s</string>
+    <string name="spool_preset_all">所有預設</string>
+    <string name="spool_preset_none_found">伺服器上找不到耗材預設。</string>
+    <string name="spool_preset_load_failed">無法從 Bambuddy 載入預設。</string>
+    <string name="spool_preset_save_failed">無法儲存預設</string>
 </resources>

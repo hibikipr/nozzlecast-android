@@ -532,4 +532,32 @@
         <item quantity="one">Printbediening via de relay is actief voor %d printer.</item>
         <item quantity="other">Printbediening via de relay is actief voor %d printers.</item>
     </plurals>
+    <string name="spool_printers_title">Printers</string>
+    <string name="spool_printers_failed_refused">De server weigerde het profielverzoek van deze sleutel. De API-sleutel heeft leestoegang nodig.</string>
+    <string name="spool_printers_failed_newer">Deze server biedt geen spoelprofielen. Daarvoor is een nieuwere Bambuddy nodig.</string>
+    <string name="spool_printers_failed_unreadable">Het antwoord van de server over de profielen van deze spoel kon niet worden gelezen.</string>
+    <string name="spool_printers_failed_generic">De profielen van deze spoel konden niet worden geladen.</string>
+    <string name="spool_printers_nozzle_n">Nozzle %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · elke nozzle</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">Kies een slicerpreset voor een printermodel</string>
+    <string name="spool_preset_search">Presets zoeken</string>
+    <string name="spool_preset_unavailable">Niet beschikbaar: %1$s-presets.</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">Geïmporteerd</string>
+    <string name="spool_preset_source_builtin">Ingebouwd</string>
+    <string name="spool_preset_source_local_lower">geïmporteerde</string>
+    <string name="spool_preset_source_builtin_lower">ingebouwde</string>
+    <string name="spool_preset_nozzle_size">Nozzlemaat</string>
+    <string name="spool_preset_size_from_name">Uit de presetnaam</string>
+    <string name="spool_preset_size_footer">Bambuddy bewaart presets per nozzlemaat. Automatisch gebruikt de maat in de presetnaam, of 0,4 mm.</string>
+    <string name="spool_preset_move_header">Verplaats naar een nozzlemaat</string>
+    <string name="spool_preset_move_footer">Deze preset is voor elke nozzle opgeslagen, wat het spoelformulier van Bambuddy niet toont. Verplaats hem naar een maat om hem daar te zien.</string>
+    <string name="spool_preset_use_own">Eigen preset van de spoel gebruiken</string>
+    <string name="spool_preset_for_model">Voor %1$s</string>
+    <string name="spool_preset_all">Alle presets</string>
+    <string name="spool_preset_none_found">Geen filamentpresets op de server gevonden.</string>
+    <string name="spool_preset_load_failed">Presets konden niet van Bambuddy worden geladen.</string>
+    <string name="spool_preset_save_failed">Preset kon niet worden opgeslagen</string>
 </resources>

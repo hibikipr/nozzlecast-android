@@ -334,6 +334,13 @@ fun EditSpoolSheet(
                 )
             }
 
+            if (existingSpool != null) {
+                Spacer(modifier = Modifier.height(6.dp))
+                HorizontalDivider(color = NCColor.Divider)
+                Spacer(modifier = Modifier.height(6.dp))
+                SpoolPrinterProfilesSection(spoolId = existingSpool.id, appStore = appStore)
+            }
+
             if (!usageRecords.isNullOrEmpty()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 HorizontalDivider(color = NCColor.Divider)

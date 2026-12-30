@@ -570,4 +570,32 @@
         <item quantity="one">Relay print control is active for %d printer.</item>
         <item quantity="other">Relay print control is active for %d printers.</item>
     </plurals>
+    <string name="spool_printers_title">Printers</string>
+    <string name="spool_printers_failed_refused">The server refused this key\'s request for profiles. The API key needs read access.</string>
+    <string name="spool_printers_failed_newer">This server doesn\'t offer spool profiles. They need a newer Bambuddy.</string>
+    <string name="spool_printers_failed_unreadable">Couldn\'t read the server\'s answer about this spool\'s profiles.</string>
+    <string name="spool_printers_failed_generic">Couldn\'t load this spool\'s profiles.</string>
+    <string name="spool_printers_nozzle_n">Nozzle %1$d</string>
+    <string name="spool_printers_mm">%1$s mm</string>
+    <string name="spool_printers_preset_any_nozzle">%1$s · any nozzle</string>
+    <string name="spool_printers_k_value">K %1$s</string>
+    <string name="spool_printers_add">Choose a slicer preset for a printer model</string>
+    <string name="spool_preset_search">Search presets</string>
+    <string name="spool_preset_unavailable">Not available: %1$s presets.</string>
+    <string name="spool_preset_source_cloud">Bambu Cloud</string>
+    <string name="spool_preset_source_local">Imported</string>
+    <string name="spool_preset_source_builtin">Built-in</string>
+    <string name="spool_preset_source_local_lower">imported</string>
+    <string name="spool_preset_source_builtin_lower">built-in</string>
+    <string name="spool_preset_nozzle_size">Nozzle size</string>
+    <string name="spool_preset_size_from_name">From the preset name</string>
+    <string name="spool_preset_size_footer">Bambuddy keeps presets per nozzle size. Automatic uses the size in the preset\'s name, or 0.4 mm.</string>
+    <string name="spool_preset_move_header">Move to a nozzle size</string>
+    <string name="spool_preset_move_footer">This preset is saved for any nozzle, which Bambuddy\'s spool form doesn\'t show. Move it to a size to see it there.</string>
+    <string name="spool_preset_use_own">Use the spool\'s own preset</string>
+    <string name="spool_preset_for_model">For %1$s</string>
+    <string name="spool_preset_all">All presets</string>
+    <string name="spool_preset_none_found">No filament presets found on the server.</string>
+    <string name="spool_preset_load_failed">Couldn\'t load presets from Bambuddy.</string>
+    <string name="spool_preset_save_failed">Couldn\'t save the preset</string>
 </resources>
