@@ -22,7 +22,16 @@ import com.victormanuel.nozzlecast.core.model.ShoppingListItem
 import com.victormanuel.nozzlecast.core.model.SmartPlugPair
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.model.SpoolLocation
+import com.victormanuel.nozzlecast.core.model.CloudPresetEntry
+import com.victormanuel.nozzlecast.core.model.SpoolKProfile
+import com.victormanuel.nozzlecast.core.model.SpoolModelPreset
+import com.victormanuel.nozzlecast.core.model.SpoolModelPresetRow
+import com.victormanuel.nozzlecast.core.model.SpoolPresetCatalog
+import com.victormanuel.nozzlecast.core.model.SpoolPresetOption
+import com.victormanuel.nozzlecast.core.model.SpoolPrinterProfiles
+import com.victormanuel.nozzlecast.core.model.SpoolPrinterProfilesState
 import com.victormanuel.nozzlecast.core.model.SpoolUsageRecord
+import com.victormanuel.nozzlecast.core.network.BambuddySpoolPresetWriteDto
 import com.victormanuel.nozzlecast.core.network.BambuddyApiClient
 import com.victormanuel.nozzlecast.core.network.BambuddyApiException
 import com.victormanuel.nozzlecast.core.network.BambuddyArchiveStatsDto
@@ -135,6 +144,8 @@ data class AppState(
     val liveStreamState: BambuddyEventStream.State = BambuddyEventStream.State.Idle,
     val actionError: String? = null,
 )
+
+private const val NEEDS_SERVER_MESSAGE = "This needs a connected Bambuddy server."
 
 class AppStore(
     val bambuddyConfigStore: BambuddyConfigStore,
@@ -1276,6 +1287,113 @@ class AppStore(
         val dtos = runCatching { client.spoolUsage(bbId, limit) }.getOrNull() ?: return null
         return dtos.map { dto ->
             BambuddyMapper.mapSpoolUsage(dto) { printerId -> printerById(printerId)?.name }
+        }
+    }
+
+    /** What Bambuddy pairs [spoolId] with per printer: K profiles (read-only) and slicer presets per printer model. */
+    suspend fun spoolPrinterProfiles(spoolId: String): SpoolPrinterProfilesState {
+        if (_state.value.isShowingDemoData) return SpoolPrinterProfilesState.Unavailable
+        val client = currentClient() ?: return SpoolPrinterProfilesState.Unavailable
+        val bbId = bambuddyId(spoolId) ?: return SpoolPrinterProfilesState.Unavailable
+        val (kRead, presetRead) = coroutineScope {
+            val k = async { runCatching { client.spoolKProfiles(bbId) } }
+            val p = async { runCatching { client.spoolFilamentPresets(bbId) } }
+            k.await() to p.await()
+        }
+        kRead.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+        presetRead.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+        val k = kRead.getOrNull()
+        val presets = presetRead.getOrNull()
+        if (k == null && presets == null) {
+            return SpoolPrinterProfilesState.Failed(failureReason(kRead.exceptionOrNull() ?: presetRead.exceptionOrNull()))
+        }
+        val kProfiles = (k ?: emptyList()).map { dto ->
+            val printerId = "bb-${dto.printerId}"
+            SpoolKProfile(
+                printerId = printerId,
+                printerName = printerById(printerId)?.name ?: "Printer ${dto.printerId}",
+                extruder = dto.extruder ?: 0,
+                nozzleDiameter = dto.nozzleDiameter.orEmpty(),
+                kValue = dto.kValue,
+                name = dto.name,
+            )
+        }.sortedWith(compareBy({ it.printerName }, { it.extruder }, { it.nozzleDiameter }))
+        val modelPresets = (presets ?: emptyList()).mapNotNull { dto ->
+            val name = listOfNotNull(dto.slicerFilamentName, dto.slicerFilament).firstOrNull { it.isNotEmpty() }
+                ?: return@mapNotNull null
+            SpoolModelPreset(dto.printerModel, dto.nozzleDiameter.orEmpty(), name, dto.slicerFilament)
+        }.sortedWith(compareBy({ it.printerModel }, { it.nozzleDiameter }))
+        return SpoolPrinterProfilesState.Loaded(SpoolPrinterProfiles(kProfiles, modelPresets))
+    }
+
+    /** 401 and 403 are a key without read access, 404 a server without the routes, a parse error an odd answer. */
+    private fun failureReason(error: Throwable?): SpoolPrinterProfilesState.Reason = when {
+        error is BambuddyApiException.Http && (error.statusCode == 401 || error.statusCode == 403) ->
+            SpoolPrinterProfilesState.Reason.REFUSED
+        error is BambuddyApiException.Http && error.statusCode == 404 -> SpoolPrinterProfilesState.Reason.NEEDS_NEWER_SERVER
+        error is BambuddyApiException.Decoding -> SpoolPrinterProfilesState.Reason.UNREADABLE
+        else -> SpoolPrinterProfilesState.Reason.FAILED
+    }
+
+    /** The presets one spool can be paired with, from the three sources a source that can't be read is named in [unavailable]. */
+    data class SpoolPresetChoices(
+        val options: List<SpoolPresetOption>,
+        val unavailable: List<SpoolPresetOption.Source>,
+    )
+
+    /** Null when none of the three sources could be read. */
+    suspend fun spoolPresetOptions(): SpoolPresetChoices? {
+        val client = currentClient() ?: return null
+        val (cloud, local, builtin) = coroutineScope {
+            val c = async { runCatching { client.cloudFilamentPresets() } }
+            val l = async { runCatching { client.localFilamentPresets() } }
+            val b = async { runCatching { client.builtinFilaments() } }
+            Triple(c.await(), l.await(), b.await())
+        }
+        listOf(cloud, local, builtin).forEach { r -> r.exceptionOrNull()?.let { if (it is CancellationException) throw it } }
+        val unavailable = buildList {
+            if (cloud.isFailure) add(SpoolPresetOption.Source.CLOUD)
+            if (local.isFailure) add(SpoolPresetOption.Source.LOCAL)
+            if (builtin.isFailure) add(SpoolPresetOption.Source.BUILTIN)
+        }
+        if (unavailable.size >= 3) return null
+        val options = SpoolPresetCatalog.options(
+            cloud = cloud.getOrNull()?.filament.orEmpty().map { CloudPresetEntry(it.settingId, it.name, it.filamentId, it.isCustom ?: false) },
+            local = local.getOrNull()?.filament.orEmpty().map { it.id to it.name },
+            builtin = builtin.getOrNull().orEmpty().map { it.filamentId to it.name },
+        )
+        return SpoolPresetChoices(options, unavailable)
+    }
+
+    /** Pairs the spool with [option] for one printer model and nozzle size, or clears that row. Returns an error text, or null. */
+    suspend fun setSpoolModelPreset(spoolId: String, model: String, nozzleDiameter: String, option: SpoolPresetOption?): String? =
+        editSpoolPresetRows(spoolId) { SpoolPresetCatalog.rowsReplacing(it, model, nozzleDiameter, option) }
+
+    /** Moves one model's preset from one nozzle size to another (either may be empty for "any nozzle"). */
+    suspend fun moveSpoolModelPreset(spoolId: String, model: String, from: String, to: String): String? =
+        editSpoolPresetRows(spoolId) { SpoolPresetCatalog.rowsMoving(it, model, from, to) }
+
+    /**
+     * Bambuddy replaces the spool's whole per-model set on save, so the current rows are read fresh first,
+     * [edit] changes them, and every row is sent back (a stale list would delete another printer's preset).
+     */
+    private suspend fun editSpoolPresetRows(spoolId: String, edit: (List<SpoolModelPresetRow>) -> List<SpoolModelPresetRow>): String? {
+        val client = currentClient()
+        val bbId = bambuddyId(spoolId)
+        if (_state.value.isShowingDemoData || client == null || bbId == null) return NEEDS_SERVER_MESSAGE
+        return try {
+            val current = client.spoolFilamentPresets(bbId).map {
+                SpoolModelPresetRow(it.printerModel, it.nozzleDiameter.orEmpty(), it.slicerFilament, it.slicerFilamentName)
+            }
+            client.setSpoolFilamentPresets(
+                bbId,
+                edit(current).map { BambuddySpoolPresetWriteDto(it.printerModel, it.nozzleDiameter, it.slicerFilament, it.slicerFilamentName) },
+            )
+            null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            e.message ?: "Couldn't save the preset."
         }
     }
 
