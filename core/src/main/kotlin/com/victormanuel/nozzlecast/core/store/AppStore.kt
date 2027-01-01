@@ -1,6 +1,8 @@
 package com.victormanuel.nozzlecast.core.store
 
 import com.victormanuel.nozzlecast.core.model.QueueTodoGroup
+import com.victormanuel.nozzlecast.core.network.TimelapseDownload
+import com.victormanuel.nozzlecast.core.network.TimelapseUnavailableException
 import com.victormanuel.nozzlecast.core.model.StorageLocation
 import com.victormanuel.nozzlecast.core.model.StorageLocationHierarchy
 import com.victormanuel.nozzlecast.core.model.QueueTodoMapper
@@ -1848,6 +1850,22 @@ class AppStore(
                     },
                     actionError = e.message ?: "Couldn't save verdict",
                 )
+            }
+        }
+    }
+
+    /** Downloads a print run's archived timelapse; throws [TimelapseUnavailableException] with a readable reason. */
+    suspend fun downloadTimelapse(record: PrintRecord): TimelapseDownload {
+        val client = currentClient() ?: throw TimelapseUnavailableException("Not connected to your server.")
+        val archiveId = record.archiveId
+            ?: throw TimelapseUnavailableException("This print has no linked archive on your server.")
+        try {
+            return client.downloadTimelapse(archiveId, record.logId)
+        } catch (e: BambuddyApiException.Http) {
+            throw when (e.statusCode) {
+                404 -> TimelapseUnavailableException("No timelapse was found for this print.")
+                403 -> TimelapseUnavailableException("Your API key doesn't have permission to view timelapses.")
+                else -> e
             }
         }
     }

@@ -593,4 +593,5 @@
     <string name="inventory_location_all">모든 위치</string>
     <string name="notifications_view_on_wiki">Bambu 위키에서 보기</string>
     <string name="notifications_wiki_code">위키: %1$s</string>
+    <string name="prints_watch_timelapse">타임랩스 보기</string>
 </resources>

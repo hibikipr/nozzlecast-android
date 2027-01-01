@@ -4,6 +4,7 @@ import com.victormanuel.nozzlecast.core.model.PrintVerdict
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
@@ -54,11 +55,19 @@ class BambuddyApiClient(
         method: HttpMethod = HttpMethod.Get,
         query: List<Pair<String, String>> = emptyList(),
         jsonBody: String? = null,
+        /** Large downloads (timelapses) need far longer than the 15 s used for JSON calls. */
+        longTransferMs: Long? = null,
     ): ByteArray {
         val url = buildUrl(path, query)
         suspend fun execute(client: HttpClient): Pair<Int, ByteArray> {
             val response = client.request(url) {
                 this.method = method
+                if (longTransferMs != null) {
+                    timeout {
+                        requestTimeoutMillis = longTransferMs
+                        socketTimeoutMillis = 60_000
+                    }
+                }
                 header(HttpHeaders.Authorization, "Bearer $apiKey")
                 if (jsonBody != null) {
                     contentType(ContentType.Application.Json)
@@ -426,6 +435,21 @@ class BambuddyApiClient(
             listOf("limit" to limit.toString(), "offset" to offset.toString()),
         )
 
+    /**
+     * One print run's archived timelapse. Tries the per-run route first and falls back to the archive's latest
+     * timelapse when the run has none of its own (404).
+     */
+    suspend fun downloadTimelapse(archiveId: Int, runId: Int?): TimelapseDownload {
+        if (runId != null) {
+            try {
+                return TimelapseDownload.of(send("/api/v1/archives/$archiveId/runs/$runId/timelapse", longTransferMs = TIMELAPSE_TIMEOUT_MS))
+            } catch (e: BambuddyApiException.Http) {
+                if (e.statusCode != 404) throw e
+            }
+        }
+        return TimelapseDownload.of(send("/api/v1/archives/$archiveId/timelapse", longTransferMs = TIMELAPSE_TIMEOUT_MS))
+    }
+
     suspend fun printLogThumbnailData(entryId: Int): ByteArray =
         send("/api/v1/print-log/$entryId/thumbnail")
 
@@ -624,6 +648,8 @@ class BambuddyApiClient(
     }
 
     companion object {
+        private const val TIMELAPSE_TIMEOUT_MS = 180_000L
+
         /** The `detail` string of a FastAPI error body, or null when the body isn't that shape. */
         fun serverDetail(body: String): String? = try {
             (NozzleCastJson.parseToJsonElement(body) as? kotlinx.serialization.json.JsonObject)

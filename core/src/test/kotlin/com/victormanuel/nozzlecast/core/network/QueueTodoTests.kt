@@ -64,3 +64,14 @@ class HmsCodeExtractionTests {
         assertEquals(emptyList(), HmsCodeLookup.extractCodes("Print finished at 1234-5678"))
     }
 }
+
+class TimelapseTests {
+    @Test
+    fun sniffsContainerFromMagicBytes() {
+        val avi = "RIFF".encodeToByteArray() + byteArrayOf(0, 0, 0, 0) + "AVI ".encodeToByteArray()
+        assertEquals("avi", TimelapseDownload.sniffExtension(avi))
+        assertEquals("mkv", TimelapseDownload.sniffExtension(byteArrayOf(0x1A, 0x45, 0xDF.toByte(), 0xA3.toByte(), 1)))
+        assertEquals("mp4", TimelapseDownload.sniffExtension("....ftypisom".encodeToByteArray()))
+        assertEquals("mp4", TimelapseDownload.sniffExtension(ByteArray(0)))
+    }
+}

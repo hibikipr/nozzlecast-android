@@ -593,4 +593,5 @@
     <string name="inventory_location_all">すべての保管場所</string>
     <string name="notifications_view_on_wiki">Bambu Wiki で見る</string>
     <string name="notifications_wiki_code">Wiki: %1$s</string>
+    <string name="prints_watch_timelapse">タイムラプスを見る</string>
 </resources>

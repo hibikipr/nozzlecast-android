@@ -121,6 +121,7 @@ fun PrintsScreen(
     var statsRange by remember { mutableStateOf(StatsRange.MONTH) }
     var pendingRemoval by remember { mutableStateOf<QueuedPrint?>(null) }
     var openedQueueJobId by remember { mutableStateOf<Int?>(null) }
+    var timelapseRecord by remember { mutableStateOf<PrintRecord?>(null) }
     var isLoadingMore by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.isShowingDemoData, state.connectionStatus) {
@@ -342,6 +343,7 @@ fun PrintsScreen(
                                         record = record,
                                         coverBytes = state.archiveCovers[record.logId],
                                         onOpenQueueJob = { openedQueueJobId = it },
+                                        onOpenTimelapse = { timelapseRecord = record },
                                         onSetVerdict = { verdict ->
                                             val next = if (record.verdict == verdict) null else verdict
                                             scope.launch { appStore.setVerdict(record.id, next) }
@@ -404,6 +406,9 @@ fun PrintsScreen(
         }
     }
 
+    timelapseRecord?.let { record ->
+        TimelapsePlayerDialog(record = record, appStore = appStore, onDismiss = { timelapseRecord = null })
+    }
     openedQueueJobId?.let { jobId ->
         QueueJobDialog(appStore = appStore, jobId = jobId, onDismiss = { openedQueueJobId = null })
     }
@@ -592,6 +597,7 @@ private fun PrintHistoryCard(
     record: PrintRecord,
     coverBytes: ByteArray?,
     onOpenQueueJob: (Int) -> Unit,
+    onOpenTimelapse: () -> Unit,
     onSetVerdict: (PrintVerdict) -> Unit,
 ) {
     val outcomeLabel = record.outcome.localizedLabel()
@@ -683,6 +689,17 @@ private fun PrintHistoryCard(
                 fontWeight = FontWeight.Medium,
                 color = NCColor.Accent,
                 modifier = Modifier.clickable { onOpenQueueJob(jobId) },
+            )
+        }
+
+        if (record.hasTimelapse) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.prints_watch_timelapse),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = NCColor.Accent,
+                modifier = Modifier.clickable(onClick = onOpenTimelapse),
             )
         }
 

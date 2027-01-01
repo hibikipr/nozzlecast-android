@@ -599,4 +599,5 @@
     <string name="inventory_location_all">Tous les emplacements</string>
     <string name="notifications_view_on_wiki">Voir sur le wiki Bambu</string>
     <string name="notifications_wiki_code">Wiki : %1$s</string>
+    <string name="prints_watch_timelapse">Voir le timelapse</string>
 </resources>

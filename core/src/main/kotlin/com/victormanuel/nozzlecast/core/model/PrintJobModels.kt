@@ -126,6 +126,8 @@ data class PrintRecord(
     val acceptsVerdict: Boolean = false,
     /** The queue job that started this print (Bambuddy 1.4.1+); null when not queued or not reported. */
     val queueJobId: Int? = null,
+    /** This run has an archived timelapse video on the server (and an archive to fetch it from). */
+    val hasTimelapse: Boolean = false,
 ) {
     sealed interface Outcome {
         data object Completed : Outcome

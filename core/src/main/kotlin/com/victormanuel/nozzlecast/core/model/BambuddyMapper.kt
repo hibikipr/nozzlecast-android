@@ -545,6 +545,7 @@ object BambuddyMapper {
             verdict = PrintVerdict.fromRaw(dto.userVerdict),
             acceptsVerdict = false,
             queueJobId = dto.queueItemId,
+            hasTimelapse = dto.archiveId != null && !dto.timelapsePath.isNullOrBlank(),
         )
     }
 

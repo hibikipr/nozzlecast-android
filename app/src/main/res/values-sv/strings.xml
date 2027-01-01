@@ -599,4 +599,5 @@
     <string name="inventory_location_all">Alla platser</string>
     <string name="notifications_view_on_wiki">Visa på Bambu Wiki</string>
     <string name="notifications_wiki_code">Wiki: %1$s</string>
+    <string name="prints_watch_timelapse">Titta på timelapse</string>
 </resources>

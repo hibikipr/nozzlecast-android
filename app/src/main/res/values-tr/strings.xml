@@ -599,4 +599,5 @@
     <string name="inventory_location_all">Tüm konumlar</string>
     <string name="notifications_view_on_wiki">Bambu Wiki\'de görüntüle</string>
     <string name="notifications_wiki_code">Wiki: %1$s</string>
+    <string name="prints_watch_timelapse">Timelapse\'i izle</string>
 </resources>

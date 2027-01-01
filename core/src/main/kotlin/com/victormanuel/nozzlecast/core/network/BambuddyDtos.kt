@@ -467,6 +467,8 @@ data class BambuddyPrintLogEntryDto(
     @SerialName("failure_reason") val failureReason: String? = null,
     @SerialName("user_verdict") val userVerdict: String? = null,
     @SerialName("thumbnail_path") val thumbnailPath: String? = null,
+    /** Relative path to this run's archived timelapse video, when present. */
+    @SerialName("timelapse_path") val timelapsePath: String? = null,
     /** The queue job that started this print (Bambuddy 1.4.1+); null when not queued or on older servers. */
     @SerialName("queue_item_id") val queueItemId: Int? = null,
     @SerialName("created_at") val createdAt: String,

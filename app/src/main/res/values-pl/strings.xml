@@ -611,4 +611,5 @@
     <string name="inventory_location_all">Wszystkie lokalizacje</string>
     <string name="notifications_view_on_wiki">Zobacz w wiki Bambu</string>
     <string name="notifications_wiki_code">Wiki: %1$s</string>
+    <string name="prints_watch_timelapse">Obejrzyj timelapse</string>
 </resources>
