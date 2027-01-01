@@ -679,4 +679,14 @@
     <string name="library_project_queued">%1$d queued</string>
     <string name="library_print">Print</string>
     <string name="library_project_no_files">No library files are linked to this project yet.</string>
+    <string name="label_printer_server_chip">Bambuddy server (Brother QL)</string>
+    <string name="label_server_status">Status</string>
+    <string name="label_server_configured">Configured</string>
+    <string name="label_server_not_configured">Not configured</string>
+    <string name="label_server_tape">Tape</string>
+    <string name="label_server_length">Label length</string>
+    <string name="label_server_die_cut">%1$d mm (die-cut)</string>
+    <string name="label_server_refresh">Refresh server status</string>
+    <string name="label_server_test">Print test label</string>
+    <string name="label_server_footer">Configure your network Brother QL printer in Bambuddy under Settings, Label Printer. Labels are rendered and printed by your server.</string>
 </resources>

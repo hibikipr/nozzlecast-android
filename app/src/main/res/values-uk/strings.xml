@@ -653,4 +653,14 @@
     <string name="library_project_queued">У черзі: %1$d</string>
     <string name="library_print">Друк</string>
     <string name="library_project_no_files">До цього проєкту ще не прив\'язано файлів бібліотеки.</string>
+    <string name="label_printer_server_chip">Сервер Bambuddy (Brother QL)</string>
+    <string name="label_server_status">Стан</string>
+    <string name="label_server_configured">Налаштовано</string>
+    <string name="label_server_not_configured">Не налаштовано</string>
+    <string name="label_server_tape">Стрічка</string>
+    <string name="label_server_length">Довжина етикетки</string>
+    <string name="label_server_die_cut">%1$d мм (висічка)</string>
+    <string name="label_server_refresh">Оновити стан сервера</string>
+    <string name="label_server_test">Друк тестової етикетки</string>
+    <string name="label_server_footer">Налаштуйте мережевий принтер Brother QL у Bambuddy: Налаштування, Принтер етикеток. Етикетки створює та друкує сервер.</string>
 </resources>

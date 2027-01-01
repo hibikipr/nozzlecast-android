@@ -641,4 +641,14 @@
     <string name="library_project_queued">%1$d i kö</string>
     <string name="library_print">Skriv ut</string>
     <string name="library_project_no_files">Inga biblioteksfiler är kopplade till det här projektet ännu.</string>
+    <string name="label_printer_server_chip">Bambuddy-server (Brother QL)</string>
+    <string name="label_server_status">Status</string>
+    <string name="label_server_configured">Konfigurerad</string>
+    <string name="label_server_not_configured">Inte konfigurerad</string>
+    <string name="label_server_tape">Tejp</string>
+    <string name="label_server_length">Etikettlängd</string>
+    <string name="label_server_die_cut">%1$d mm (stansad)</string>
+    <string name="label_server_refresh">Uppdatera serverstatus</string>
+    <string name="label_server_test">Skriv ut testetikett</string>
+    <string name="label_server_footer">Konfigurera din nätverksanslutna Brother QL-skrivare i Bambuddy under Inställningar, Etikettskrivare. Etiketter skapas och skrivs ut av servern.</string>
 </resources>

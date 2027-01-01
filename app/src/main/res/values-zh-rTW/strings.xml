@@ -635,4 +635,14 @@
     <string name="library_project_queued">%1$d 個排隊中</string>
     <string name="library_print">列印</string>
     <string name="library_project_no_files">此專案尚未關聯任何資料庫檔案。</string>
+    <string name="label_printer_server_chip">Bambuddy 伺服器（Brother QL）</string>
+    <string name="label_server_status">狀態</string>
+    <string name="label_server_configured">已設定</string>
+    <string name="label_server_not_configured">未設定</string>
+    <string name="label_server_tape">色帶</string>
+    <string name="label_server_length">標籤長度</string>
+    <string name="label_server_die_cut">%1$d mm（模切）</string>
+    <string name="label_server_refresh">重新整理伺服器狀態</string>
+    <string name="label_server_test">列印測試標籤</string>
+    <string name="label_server_footer">請在 Bambuddy 的「設定」，「標籤列印機」中設定網路 Brother QL 列印機。標籤由您的伺服器產生並列印。</string>
 </resources>

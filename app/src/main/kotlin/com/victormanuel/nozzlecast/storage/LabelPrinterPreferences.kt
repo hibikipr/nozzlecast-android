@@ -32,7 +32,12 @@ class LabelPrinterPreferences(context: Context) {
         get() = prefs.getInt("density", 3).coerceIn(1, 5)
         set(v) = prefs.edit().putInt("density", v.coerceIn(1, 5)).apply()
 
-    /** `niimbot` or `katasymbol`. */
+    /** Label length for continuous tape on the server's Brother QL, in mm. */
+    var serverLengthMm: Double
+        get() = prefs.getFloat("server_length", 62f).toDouble()
+        set(v) = prefs.edit().putFloat("server_length", v.toFloat()).apply()
+
+    /** `niimbot`, `katasymbol` or `server`. */
     var kind: String
         get() = prefs.getString("kind", "niimbot") ?: "niimbot"
         set(v) = prefs.edit().putString("kind", v).apply()

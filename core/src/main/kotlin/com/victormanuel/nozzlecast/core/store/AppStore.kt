@@ -1,6 +1,7 @@
 package com.victormanuel.nozzlecast.core.store
 
 import com.victormanuel.nozzlecast.core.model.LibraryFile
+import com.victormanuel.nozzlecast.core.network.ServerLabelPrinterStatus
 import com.victormanuel.nozzlecast.core.model.LibraryFolder
 import com.victormanuel.nozzlecast.core.model.LibraryProject
 import com.victormanuel.nozzlecast.core.model.QueueTodoGroup
@@ -124,6 +125,7 @@ data class AppState(
     val archivedSpools: List<Spool> = emptyList(),
     val queue: List<QueuedPrint> = emptyList(),
     val storageLocations: List<StorageLocation> = emptyList(),
+    val serverLabelPrinter: ServerLabelPrinterStatus = ServerLabelPrinterStatus.NONE,
     val libraryFolders: List<LibraryFolder> = emptyList(),
     val libraryFiles: List<LibraryFile> = emptyList(),
     val libraryProjects: List<LibraryProject> = emptyList(),
@@ -1916,6 +1918,50 @@ class AppStore(
             ),
         )
         loadPrints()
+    }
+
+    /** Asks the server whether it has a Brother QL configured and which tape is loaded. Failures keep the last answer. */
+    suspend fun refreshServerLabelPrinter() {
+        val client = currentClient()
+        if (client == null) {
+            _state.update { it.copy(serverLabelPrinter = ServerLabelPrinterStatus.NONE) }
+            return
+        }
+        try {
+            val flags = client.uiFlags()
+            _state.update {
+                it.copy(
+                    serverLabelPrinter = ServerLabelPrinterStatus(
+                        configured = flags.labelPrinterConfigured ?: false,
+                        tape = flags.labelPrinterTape?.takeIf { t -> t.isNotBlank() } ?: "50",
+                    ),
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** Has the server print one spool's label and waits (up to 30 s) for the job; throws with the server's reason on failure. */
+    suspend fun printServerLabel(spool: Spool, tape: String, lengthMm: Double, onProgress: (Float) -> Unit) {
+        val client = currentClient() ?: throw IllegalStateException("Not connected to your Bambuddy server.")
+        val bbId = bambuddyId(spool.id) ?: throw IllegalStateException("This spool isn't synced with your server.")
+        var job = client.printServerSpoolLabels(listOf(bbId), tape, lengthMm)
+        val deadline = System.currentTimeMillis() + 30_000
+        while (job.state != "done" && job.state != "failed" && System.currentTimeMillis() < deadline) {
+            val fraction = if (job.total > 0) job.printed.toFloat() / job.total else 0.25f
+            onProgress(fraction.coerceIn(0.1f, 0.95f))
+            kotlinx.coroutines.delay(400)
+            job = client.labelPrintJob(job.jobId)
+        }
+        if (job.state == "failed") throw IllegalStateException(job.error ?: "Server label printing failed.")
+        onProgress(1f)
+    }
+
+    suspend fun testServerLabelPrinter() {
+        val client = currentClient() ?: throw IllegalStateException("Not connected to your Bambuddy server.")
+        client.testServerLabelPrinter()
     }
 
     suspend fun loadLibrary(folderId: Int?) {

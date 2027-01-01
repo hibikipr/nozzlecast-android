@@ -653,4 +653,14 @@
     <string name="library_project_queued">%1$d w kolejce</string>
     <string name="library_print">Drukuj</string>
     <string name="library_project_no_files">Do tego projektu nie podłączono jeszcze plików z biblioteki.</string>
+    <string name="label_printer_server_chip">Serwer Bambuddy (Brother QL)</string>
+    <string name="label_server_status">Stan</string>
+    <string name="label_server_configured">Skonfigurowana</string>
+    <string name="label_server_not_configured">Nieskonfigurowana</string>
+    <string name="label_server_tape">Taśma</string>
+    <string name="label_server_length">Długość etykiety</string>
+    <string name="label_server_die_cut">%1$d mm (wykrojona)</string>
+    <string name="label_server_refresh">Odśwież stan serwera</string>
+    <string name="label_server_test">Drukuj etykietę testową</string>
+    <string name="label_server_footer">Skonfiguruj sieciową drukarkę Brother QL w Bambuddy: Ustawienia, Drukarka etykiet. Etykiety tworzy i drukuje serwer.</string>
 </resources>

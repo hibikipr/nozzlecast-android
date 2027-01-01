@@ -635,4 +635,14 @@
     <string name="library_project_queued">%1$d 件キュー中</string>
     <string name="library_print">印刷</string>
     <string name="library_project_no_files">このプロジェクトにはまだライブラリファイルがリンクされていません。</string>
+    <string name="label_printer_server_chip">Bambuddyサーバー（Brother QL）</string>
+    <string name="label_server_status">ステータス</string>
+    <string name="label_server_configured">設定済み</string>
+    <string name="label_server_not_configured">未設定</string>
+    <string name="label_server_tape">テープ</string>
+    <string name="label_server_length">ラベルの長さ</string>
+    <string name="label_server_die_cut">%1$d mm（ダイカット）</string>
+    <string name="label_server_refresh">サーバーの状態を更新</string>
+    <string name="label_server_test">テストラベルを印刷</string>
+    <string name="label_server_footer">ネットワークのBrother QLプリンターはBambuddyの設定、ラベルプリンターで設定します。ラベルはサーバーが作成して印刷します。</string>
 </resources>

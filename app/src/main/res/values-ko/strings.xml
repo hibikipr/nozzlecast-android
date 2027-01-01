@@ -635,4 +635,14 @@
     <string name="library_project_queued">대기열 %1$d건</string>
     <string name="library_print">출력</string>
     <string name="library_project_no_files">이 프로젝트에 연결된 라이브러리 파일이 아직 없습니다.</string>
+    <string name="label_printer_server_chip">Bambuddy 서버 (Brother QL)</string>
+    <string name="label_server_status">상태</string>
+    <string name="label_server_configured">설정됨</string>
+    <string name="label_server_not_configured">설정되지 않음</string>
+    <string name="label_server_tape">테이프</string>
+    <string name="label_server_length">라벨 길이</string>
+    <string name="label_server_die_cut">%1$d mm(다이컷)</string>
+    <string name="label_server_refresh">서버 상태 새로 고침</string>
+    <string name="label_server_test">테스트 라벨 출력</string>
+    <string name="label_server_footer">네트워크 Brother QL 프린터는 Bambuddy 설정의 라벨 프린터에서 구성하세요. 라벨은 서버에서 만들고 출력합니다.</string>
 </resources>

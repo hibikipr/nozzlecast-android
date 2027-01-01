@@ -641,4 +641,14 @@
     <string name="library_project_queued">%1$d sırada</string>
     <string name="library_print">Yazdır</string>
     <string name="library_project_no_files">Bu projeye henüz kitaplık dosyası bağlanmadı.</string>
+    <string name="label_printer_server_chip">Bambuddy sunucusu (Brother QL)</string>
+    <string name="label_server_status">Durum</string>
+    <string name="label_server_configured">Yapılandırıldı</string>
+    <string name="label_server_not_configured">Yapılandırılmadı</string>
+    <string name="label_server_tape">Bant</string>
+    <string name="label_server_length">Etiket uzunluğu</string>
+    <string name="label_server_die_cut">%1$d mm (kalıpla kesilmiş)</string>
+    <string name="label_server_refresh">Sunucu durumunu yenile</string>
+    <string name="label_server_test">Test etiketi yazdır</string>
+    <string name="label_server_footer">Ağdaki Brother QL yazıcınızı Bambuddy\'de Ayarlar, Etiket Yazıcısı bölümünden yapılandırın. Etiketleri sunucunuz oluşturur ve yazdırır.</string>
 </resources>

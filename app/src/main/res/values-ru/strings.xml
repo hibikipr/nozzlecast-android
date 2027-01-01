@@ -653,4 +653,14 @@
     <string name="library_project_queued">В очереди: %1$d</string>
     <string name="library_print">Печать</string>
     <string name="library_project_no_files">К этому проекту пока не привязаны файлы библиотеки.</string>
+    <string name="label_printer_server_chip">Сервер Bambuddy (Brother QL)</string>
+    <string name="label_server_status">Состояние</string>
+    <string name="label_server_configured">Настроен</string>
+    <string name="label_server_not_configured">Не настроен</string>
+    <string name="label_server_tape">Лента</string>
+    <string name="label_server_length">Длина этикетки</string>
+    <string name="label_server_die_cut">%1$d мм (высечка)</string>
+    <string name="label_server_refresh">Обновить состояние сервера</string>
+    <string name="label_server_test">Печать тестовой этикетки</string>
+    <string name="label_server_footer">Настройте сетевой принтер Brother QL в Bambuddy: Настройки, Принтер этикеток. Этикетки создаёт и печатает сервер.</string>
 </resources>
