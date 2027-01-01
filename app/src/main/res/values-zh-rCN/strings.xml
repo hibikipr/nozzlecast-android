@@ -645,4 +645,16 @@
     <string name="label_server_refresh">刷新服务器状态</string>
     <string name="label_server_test">打印测试标签</string>
     <string name="label_server_footer">请在 Bambuddy 的“设置”，“标签打印机”中配置网络 Brother QL 打印机。标签由您的服务器生成并打印。</string>
+    <string name="wall_mode_cd">墙面模式</string>
+    <string name="wall_printing_count">%1$d 台打印中</string>
+    <string name="wall_attention_count">%1$d 台需要关注</string>
+    <string name="wall_refresh">刷新</string>
+    <string name="wall_exit">退出</string>
+    <string name="wall_need_action">%1$d 项需要处理</string>
+    <string name="wall_next">下一个：%1$s</string>
+    <string name="wall_layer">第 %1$d/%2$d 层</string>
+    <string name="wall_light_on">灯已开</string>
+    <string name="wall_light_off">灯已关</string>
+    <string name="wall_pause">暂停</string>
+    <string name="wall_resume">继续</string>
 </resources>

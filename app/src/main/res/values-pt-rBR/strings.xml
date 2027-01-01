@@ -651,4 +651,16 @@
     <string name="label_server_refresh">Atualizar status do servidor</string>
     <string name="label_server_test">Imprimir etiqueta de teste</string>
     <string name="label_server_footer">Configure sua impressora de rede Brother QL no Bambuddy, em Configurações, Impressora de etiquetas. O servidor gera e imprime as etiquetas.</string>
+    <string name="wall_mode_cd">Modo parede</string>
+    <string name="wall_printing_count">%1$d imprimindo</string>
+    <string name="wall_attention_count">%1$d precisam de atenção</string>
+    <string name="wall_refresh">Atualizar</string>
+    <string name="wall_exit">Sair</string>
+    <string name="wall_need_action">%1$d exigem ação</string>
+    <string name="wall_next">Próximo: %1$s</string>
+    <string name="wall_layer">Camada %1$d/%2$d</string>
+    <string name="wall_light_on">Luz ligada</string>
+    <string name="wall_light_off">Luz desligada</string>
+    <string name="wall_pause">Pausar</string>
+    <string name="wall_resume">Retomar</string>
 </resources>

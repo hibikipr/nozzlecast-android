@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Print
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -123,6 +124,7 @@ fun MonitorScreen(
 ) {
     val scope = rememberCoroutineScope()
     var showLayoutMenu by remember { mutableStateOf(false) }
+    var showWallMode by remember { mutableStateOf(false) }
     val heroMjpegClient = remember { MjpegStreamClient() }
 
     val latestPrintByPrinterId = remember(state.printHistory) {
@@ -135,6 +137,8 @@ fun MonitorScreen(
         }
         map
     }
+
+    if (showWallMode) WallModeDialog(state = state, appStore = appStore, onDismiss = { showWallMode = false })
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -248,6 +252,16 @@ fun MonitorScreen(
                             Icon(
                                 imageVector = Icons.Filled.Notifications,
                                 contentDescription = stringResource(R.string.monitor_notifications_cd),
+                                tint = NCColor.TextPrimary,
+                            )
+                        }
+                    }
+
+                    if (state.printers.isNotEmpty()) {
+                        IconButton(onClick = { showWallMode = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.Fullscreen,
+                                contentDescription = stringResource(R.string.wall_mode_cd),
                                 tint = NCColor.TextPrimary,
                             )
                         }

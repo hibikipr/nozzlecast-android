@@ -651,4 +651,16 @@
     <string name="label_server_refresh">Aggiorna stato del server</string>
     <string name="label_server_test">Stampa etichetta di prova</string>
     <string name="label_server_footer">Configura la stampante di rete Brother QL in Bambuddy, Impostazioni, Stampante etichette. Le etichette vengono generate e stampate dal server.</string>
+    <string name="wall_mode_cd">Modalità parete</string>
+    <string name="wall_printing_count">%1$d in stampa</string>
+    <string name="wall_attention_count">%1$d richiedono attenzione</string>
+    <string name="wall_refresh">Aggiorna</string>
+    <string name="wall_exit">Esci</string>
+    <string name="wall_need_action">%1$d richiedono un\'azione</string>
+    <string name="wall_next">Prossimo: %1$s</string>
+    <string name="wall_layer">Strato %1$d/%2$d</string>
+    <string name="wall_light_on">Luce accesa</string>
+    <string name="wall_light_off">Luce spenta</string>
+    <string name="wall_pause">Pausa</string>
+    <string name="wall_resume">Riprendi</string>
 </resources>

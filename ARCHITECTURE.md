@@ -233,8 +233,8 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   totals and draws stacked bars of prints per day (per month for all-time ranges over 90 days) plus a calendar
   heatmap, both from `DailyPrintActivity`. All time starts at the first print, capped at five years back, instead
   of a fixed 90 days. An Energy card (kWh, energy cost, a "still warming up" note) and a Printer wear cost row show
-  when the server reports them. A failed slim request just leaves the activity card out. Unlike iOS there is no
-  outcome donut.
+  when the server reports them. A failed slim request just leaves the activity card out. Outcomes are a Canvas donut
+  with a legend.
 - **Queue To Do, nested locations, HMS links** (iOS PR 224). The Queue segment opens with a "Needs action" card from
   `GET /queue/todo` (Bambuddy 1.4+; a failure just hides it) with Mark plate clear and Start shortcuts. Spool locations
   resolve to their full path and Inventory gets a location filter that includes a location's children
@@ -247,6 +247,13 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   then nearest colour) and posts `POST /queue/` (queue next, add to end or stage only). A new Library segment browses
   the server's file manager and Projects and prints a file through the same sheet. Not ported: uploading files and the
   MakerWorld URL import (no share target or file-picker flow yet).
+- **Wall Mode and server label printing** (iOS PR 225). `WallModeDialog` is a full-screen dialog opened from the Monitor
+  top bar: a tile per printer (progress ring, ETA, layer, temperatures, light and pause buttons), the queue's next job
+  and To Do count, refreshed every 10 s with `FLAG_KEEP_SCREEN_ON` on the dialog window only while it is open. Unlike
+  iOS the tiles have no live camera. The label sheet has a third printer kind, "Bambuddy server (Brother QL)": the
+  server renders and prints (`POST /inventory/labels/print`, or `/spoolman/labels/print`), the app polls the job for up to
+  30 s, and `GET /settings/ui-flags` says whether a printer and which tape are configured. There is no Bluetooth,
+  preview or density on that path.
 - **Spool search** matches Bambuddy's inventory search fields (id, material, subtype, brand, colour, note,
   slicer filament, storage, material number, suppliers); `#48` is an exact id lookup (`Spool.matchesSearch`).
 - **Spool Printers section** (spool card and edit sheet). Shows what Bambuddy pairs a spool with per printer: K

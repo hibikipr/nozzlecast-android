@@ -651,4 +651,16 @@
     <string name="label_server_refresh">Uppdatera serverstatus</string>
     <string name="label_server_test">Skriv ut testetikett</string>
     <string name="label_server_footer">Konfigurera din nätverksanslutna Brother QL-skrivare i Bambuddy under Inställningar, Etikettskrivare. Etiketter skapas och skrivs ut av servern.</string>
+    <string name="wall_mode_cd">Väggläge</string>
+    <string name="wall_printing_count">%1$d skriver ut</string>
+    <string name="wall_attention_count">%1$d behöver uppmärksamhet</string>
+    <string name="wall_refresh">Uppdatera</string>
+    <string name="wall_exit">Avsluta</string>
+    <string name="wall_need_action">%1$d kräver åtgärd</string>
+    <string name="wall_next">Nästa: %1$s</string>
+    <string name="wall_layer">Lager %1$d/%2$d</string>
+    <string name="wall_light_on">Ljus på</string>
+    <string name="wall_light_off">Ljus av</string>
+    <string name="wall_pause">Pausa</string>
+    <string name="wall_resume">Återuppta</string>
 </resources>

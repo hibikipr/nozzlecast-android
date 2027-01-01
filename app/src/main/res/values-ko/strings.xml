@@ -645,4 +645,16 @@
     <string name="label_server_refresh">서버 상태 새로 고침</string>
     <string name="label_server_test">테스트 라벨 출력</string>
     <string name="label_server_footer">네트워크 Brother QL 프린터는 Bambuddy 설정의 라벨 프린터에서 구성하세요. 라벨은 서버에서 만들고 출력합니다.</string>
+    <string name="wall_mode_cd">월 모드</string>
+    <string name="wall_printing_count">%1$d대 출력 중</string>
+    <string name="wall_attention_count">%1$d대 확인 필요</string>
+    <string name="wall_refresh">새로 고침</string>
+    <string name="wall_exit">종료</string>
+    <string name="wall_need_action">%1$d건 조치 필요</string>
+    <string name="wall_next">다음: %1$s</string>
+    <string name="wall_layer">레이어 %1$d/%2$d</string>
+    <string name="wall_light_on">조명 켜짐</string>
+    <string name="wall_light_off">조명 꺼짐</string>
+    <string name="wall_pause">일시 정지</string>
+    <string name="wall_resume">재개</string>
 </resources>

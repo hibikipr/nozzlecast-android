@@ -651,4 +651,16 @@
     <string name="label_server_refresh">Serverstatus aktualisieren</string>
     <string name="label_server_test">Testetikett drucken</string>
     <string name="label_server_footer">Richte deinen Brother-QL-Netzwerkdrucker in Bambuddy unter Einstellungen, Etikettendrucker ein. Etiketten werden von deinem Server erstellt und gedruckt.</string>
+    <string name="wall_mode_cd">Wandmodus</string>
+    <string name="wall_printing_count">%1$d druckt</string>
+    <string name="wall_attention_count">%1$d brauchen Aufmerksamkeit</string>
+    <string name="wall_refresh">Aktualisieren</string>
+    <string name="wall_exit">Beenden</string>
+    <string name="wall_need_action">%1$d brauchen eine Aktion</string>
+    <string name="wall_next">Als Nächstes: %1$s</string>
+    <string name="wall_layer">Schicht %1$d/%2$d</string>
+    <string name="wall_light_on">Licht an</string>
+    <string name="wall_light_off">Licht aus</string>
+    <string name="wall_pause">Pause</string>
+    <string name="wall_resume">Fortsetzen</string>
 </resources>

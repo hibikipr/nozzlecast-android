@@ -663,4 +663,16 @@
     <string name="label_server_refresh">Odśwież stan serwera</string>
     <string name="label_server_test">Drukuj etykietę testową</string>
     <string name="label_server_footer">Skonfiguruj sieciową drukarkę Brother QL w Bambuddy: Ustawienia, Drukarka etykiet. Etykiety tworzy i drukuje serwer.</string>
+    <string name="wall_mode_cd">Tryb ścienny</string>
+    <string name="wall_printing_count">Drukuje: %1$d</string>
+    <string name="wall_attention_count">Wymaga uwagi: %1$d</string>
+    <string name="wall_refresh">Odśwież</string>
+    <string name="wall_exit">Zamknij</string>
+    <string name="wall_need_action">Wymaga działania: %1$d</string>
+    <string name="wall_next">Następne: %1$s</string>
+    <string name="wall_layer">Warstwa %1$d/%2$d</string>
+    <string name="wall_light_on">Światło wł.</string>
+    <string name="wall_light_off">Światło wył.</string>
+    <string name="wall_pause">Wstrzymaj</string>
+    <string name="wall_resume">Wznów</string>
 </resources>

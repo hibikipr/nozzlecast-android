@@ -645,4 +645,16 @@
     <string name="label_server_refresh">重新整理伺服器狀態</string>
     <string name="label_server_test">列印測試標籤</string>
     <string name="label_server_footer">請在 Bambuddy 的「設定」，「標籤列印機」中設定網路 Brother QL 列印機。標籤由您的伺服器產生並列印。</string>
+    <string name="wall_mode_cd">牆面模式</string>
+    <string name="wall_printing_count">%1$d 台列印中</string>
+    <string name="wall_attention_count">%1$d 台需要注意</string>
+    <string name="wall_refresh">重新整理</string>
+    <string name="wall_exit">結束</string>
+    <string name="wall_need_action">%1$d 項需要處理</string>
+    <string name="wall_next">下一個：%1$s</string>
+    <string name="wall_layer">第 %1$d/%2$d 層</string>
+    <string name="wall_light_on">燈已開</string>
+    <string name="wall_light_off">燈已關</string>
+    <string name="wall_pause">暫停</string>
+    <string name="wall_resume">繼續</string>
 </resources>

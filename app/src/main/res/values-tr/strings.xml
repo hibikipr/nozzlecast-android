@@ -651,4 +651,16 @@
     <string name="label_server_refresh">Sunucu durumunu yenile</string>
     <string name="label_server_test">Test etiketi yazdır</string>
     <string name="label_server_footer">Ağdaki Brother QL yazıcınızı Bambuddy\'de Ayarlar, Etiket Yazıcısı bölümünden yapılandırın. Etiketleri sunucunuz oluşturur ve yazdırır.</string>
+    <string name="wall_mode_cd">Duvar modu</string>
+    <string name="wall_printing_count">%1$d yazdırıyor</string>
+    <string name="wall_attention_count">%1$d dikkat gerektiriyor</string>
+    <string name="wall_refresh">Yenile</string>
+    <string name="wall_exit">Çık</string>
+    <string name="wall_need_action">%1$d işlem gerektiriyor</string>
+    <string name="wall_next">Sıradaki: %1$s</string>
+    <string name="wall_layer">Katman %1$d/%2$d</string>
+    <string name="wall_light_on">Işık açık</string>
+    <string name="wall_light_off">Işık kapalı</string>
+    <string name="wall_pause">Duraklat</string>
+    <string name="wall_resume">Devam et</string>
 </resources>

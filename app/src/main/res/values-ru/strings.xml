@@ -663,4 +663,16 @@
     <string name="label_server_refresh">Обновить состояние сервера</string>
     <string name="label_server_test">Печать тестовой этикетки</string>
     <string name="label_server_footer">Настройте сетевой принтер Brother QL в Bambuddy: Настройки, Принтер этикеток. Этикетки создаёт и печатает сервер.</string>
+    <string name="wall_mode_cd">Настенный режим</string>
+    <string name="wall_printing_count">Печатает: %1$d</string>
+    <string name="wall_attention_count">Требуют внимания: %1$d</string>
+    <string name="wall_refresh">Обновить</string>
+    <string name="wall_exit">Выйти</string>
+    <string name="wall_need_action">Требуют действия: %1$d</string>
+    <string name="wall_next">Далее: %1$s</string>
+    <string name="wall_layer">Слой %1$d/%2$d</string>
+    <string name="wall_light_on">Свет вкл.</string>
+    <string name="wall_light_off">Свет выкл.</string>
+    <string name="wall_pause">Пауза</string>
+    <string name="wall_resume">Продолжить</string>
 </resources>

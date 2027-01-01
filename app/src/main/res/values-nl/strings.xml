@@ -651,4 +651,16 @@
     <string name="label_server_refresh">Serverstatus vernieuwen</string>
     <string name="label_server_test">Testlabel printen</string>
     <string name="label_server_footer">Stel je Brother QL-netwerkprinter in bij Bambuddy onder Instellingen, Labelprinter. Labels worden door je server gemaakt en geprint.</string>
+    <string name="wall_mode_cd">Wandmodus</string>
+    <string name="wall_printing_count">%1$d aan het printen</string>
+    <string name="wall_attention_count">%1$d hebben aandacht nodig</string>
+    <string name="wall_refresh">Vernieuwen</string>
+    <string name="wall_exit">Sluiten</string>
+    <string name="wall_need_action">%1$d vragen actie</string>
+    <string name="wall_next">Volgende: %1$s</string>
+    <string name="wall_layer">Laag %1$d/%2$d</string>
+    <string name="wall_light_on">Licht aan</string>
+    <string name="wall_light_off">Licht uit</string>
+    <string name="wall_pause">Pauzeren</string>
+    <string name="wall_resume">Hervatten</string>
 </resources>
