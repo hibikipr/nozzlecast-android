@@ -577,4 +577,8 @@
     <string name="skip_objects_confirm_message">Gli oggetti saltati non si possono riprendere durante questa stampa.</string>
     <string name="skip_objects_submit">Salta %1$d selezionati</string>
     <string name="skip_objects_action">Salta</string>
+    <string name="stats_section_energy">Energia</string>
+    <string name="stats_energy_warming_up">Lo storico dell\'energia è ancora in preparazione sul tuo server.</string>
+    <string name="stats_section_activity">Attività di stampa</string>
+    <string name="stats_wear_row">Usura della stampante</string>
 </resources>

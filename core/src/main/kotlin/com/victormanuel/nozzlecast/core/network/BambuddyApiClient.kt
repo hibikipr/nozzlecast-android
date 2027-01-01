@@ -136,6 +136,9 @@ class BambuddyApiClient(
     /** Totals over a date range (Bambuddy's Statistics page). Needs the `stats:read` permission. */
     suspend fun archiveStats(range: StatsRange): BambuddyArchiveStatsDto = get("/api/v1/archives/stats", range.query())
 
+    /** Per-print records for the activity chart and heatmap. */
+    suspend fun archivesSlim(range: StatsRange): List<BambuddyArchiveSlimDto> = get("/api/v1/archives/slim", range.query())
+
     suspend fun failureAnalysis(range: StatsRange): BambuddyFailureAnalysisDto {
         // Without a range the server looks back 30 days, so "All time" asks for a century.
         val query = if (range == StatsRange.ALL) listOf("days" to "36500") else range.query()

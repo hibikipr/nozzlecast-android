@@ -577,4 +577,8 @@
     <string name="skip_objects_confirm_message">Överhoppade objekt kan inte återupptas under den här utskriften.</string>
     <string name="skip_objects_submit">Hoppa över %1$d valda</string>
     <string name="skip_objects_action">Hoppa över</string>
+    <string name="stats_section_energy">Energi</string>
+    <string name="stats_energy_warming_up">Energihistoriken byggs fortfarande upp på din server.</string>
+    <string name="stats_section_activity">Utskriftsaktivitet</string>
+    <string name="stats_wear_row">Skrivarslitage</string>
 </resources>

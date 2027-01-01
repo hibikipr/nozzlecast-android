@@ -571,4 +571,8 @@
     <string name="skip_objects_confirm_message">已跳过的对象在本次打印中无法恢复。</string>
     <string name="skip_objects_submit">跳过所选 %1$d 个</string>
     <string name="skip_objects_action">跳过</string>
+    <string name="stats_section_energy">能耗</string>
+    <string name="stats_energy_warming_up">能耗历史仍在您的服务器上生成中。</string>
+    <string name="stats_section_activity">打印活动</string>
+    <string name="stats_wear_row">打印机损耗</string>
 </resources>

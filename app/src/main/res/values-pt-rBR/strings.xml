@@ -577,4 +577,8 @@
     <string name="skip_objects_confirm_message">Objetos pulados não podem ser retomados durante esta impressão.</string>
     <string name="skip_objects_submit">Pular %1$d selecionados</string>
     <string name="skip_objects_action">Pular</string>
+    <string name="stats_section_energy">Energia</string>
+    <string name="stats_energy_warming_up">O histórico de energia ainda está sendo preparado no seu servidor.</string>
+    <string name="stats_section_activity">Atividade de impressão</string>
+    <string name="stats_wear_row">Desgaste da impressora</string>
 </resources>

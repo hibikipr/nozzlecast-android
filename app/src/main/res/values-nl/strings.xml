@@ -577,4 +577,8 @@
     <string name="skip_objects_confirm_message">Overgeslagen objecten kunnen tijdens deze print niet worden hervat.</string>
     <string name="skip_objects_submit">%1$d geselecteerde overslaan</string>
     <string name="skip_objects_action">Overslaan</string>
+    <string name="stats_section_energy">Energie</string>
+    <string name="stats_energy_warming_up">De energiegeschiedenis wordt op je server nog opgebouwd.</string>
+    <string name="stats_section_activity">Printactiviteit</string>
+    <string name="stats_wear_row">Printerslijtage</string>
 </resources>

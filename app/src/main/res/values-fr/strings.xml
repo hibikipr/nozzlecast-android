@@ -577,4 +577,8 @@
     <string name="skip_objects_confirm_message">Les objets ignorés ne peuvent pas être repris pendant cette impression.</string>
     <string name="skip_objects_submit">Ignorer les %1$d sélectionnés</string>
     <string name="skip_objects_action">Ignorer</string>
+    <string name="stats_section_energy">Énergie</string>
+    <string name="stats_energy_warming_up">L\'historique d\'énergie est encore en cours de constitution sur votre serveur.</string>
+    <string name="stats_section_activity">Activité d\'impression</string>
+    <string name="stats_wear_row">Usure de l\'imprimante</string>
 </resources>

@@ -229,6 +229,12 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   time sends no dates for the totals and `days=36500` for the failure analysis. The totals show as soon as they
   arrive because the failure breakdown can take about 30 s on a large history, and a failure there only hides
   that card. Cost is a bare number (Bambuddy doesn't expose its currency). Needs `stats:read`.
+- **Stats activity and energy** (iOS PRs 225, 228). The Stats segment also loads `GET /archives/slim` alongside the
+  totals and draws stacked bars of prints per day (per month for all-time ranges over 90 days) plus a calendar
+  heatmap, both from `DailyPrintActivity`. All time starts at the first print, capped at five years back, instead
+  of a fixed 90 days. An Energy card (kWh, energy cost, a "still warming up" note) and a Printer wear cost row show
+  when the server reports them. A failed slim request just leaves the activity card out. Unlike iOS there is no
+  outcome donut.
 - **Spool search** matches Bambuddy's inventory search fields (id, material, subtype, brand, colour, note,
   slicer filament, storage, material number, suppliers); `#48` is an exact id lookup (`Spool.matchesSearch`).
 - **Spool Printers section** (spool card and edit sheet). Shows what Bambuddy pairs a spool with per printer: K

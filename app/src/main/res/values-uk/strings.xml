@@ -589,4 +589,8 @@
     <string name="skip_objects_confirm_message">Пропущені об’єкти не можна відновити під час цього друку.</string>
     <string name="skip_objects_submit">Пропустити вибрані: %1$d</string>
     <string name="skip_objects_action">Пропустити</string>
+    <string name="stats_section_energy">Енергія</string>
+    <string name="stats_energy_warming_up">Історія енергоспоживання ще накопичується на вашому сервері.</string>
+    <string name="stats_section_activity">Активність друку</string>
+    <string name="stats_wear_row">Знос принтера</string>
 </resources>

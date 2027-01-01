@@ -577,4 +577,8 @@
     <string name="skip_objects_confirm_message">Atlanan nesneler bu baskı sırasında sürdürülemez.</string>
     <string name="skip_objects_submit">Seçili %1$d nesneyi atla</string>
     <string name="skip_objects_action">Atla</string>
+    <string name="stats_section_energy">Enerji</string>
+    <string name="stats_energy_warming_up">Enerji geçmişi sunucunuzda hâlâ oluşturuluyor.</string>
+    <string name="stats_section_activity">Baskı etkinliği</string>
+    <string name="stats_wear_row">Yazıcı aşınması</string>
 </resources>

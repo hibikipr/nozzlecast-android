@@ -589,4 +589,8 @@
     <string name="skip_objects_confirm_message">Пропущенные объекты нельзя возобновить во время этой печати.</string>
     <string name="skip_objects_submit">Пропустить выбранные: %1$d</string>
     <string name="skip_objects_action">Пропустить</string>
+    <string name="stats_section_energy">Энергия</string>
+    <string name="stats_energy_warming_up">История энергопотребления ещё накапливается на вашем сервере.</string>
+    <string name="stats_section_activity">Активность печати</string>
+    <string name="stats_wear_row">Износ принтера</string>
 </resources>

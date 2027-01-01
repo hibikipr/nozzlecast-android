@@ -1,6 +1,15 @@
 package com.victormanuel.nozzlecast.ui.prints
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import com.victormanuel.nozzlecast.core.network.DailyPrintActivity
+import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -115,6 +124,13 @@ private fun LazyListScope.statsContent(state: AppState, stats: BambuddyArchiveSt
         }
     }
     item(key = "stats-outcome") { OutcomeCard(state, stats) }
+    if (state.statsActivity.isNotEmpty()) {
+        item(key = "stats-activity") { ActivityCard(state.statsActivity, state.statsRange ?: StatsRange.MONTH) }
+    }
+    val kwh = stats.totalEnergyKwh
+    if (kwh != null && kwh > 0) {
+        item(key = "stats-energy") { EnergyCard(kwh, stats.totalEnergyCost, stats.energyDataWarmingUp == true) }
+    }
     if (stats.totalCost > 0) {
         item(key = "stats-cost") {
             GlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -126,6 +142,16 @@ private fun LazyListScope.statsContent(state: AppState, stats: BambuddyArchiveSt
                         NumberFormat.getNumberInstance().apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(stats.totalCost),
                         color = NCColor.TextPrimary, fontSize = 14.sp,
                     )
+                }
+                val wear = stats.totalWearCost
+                if (wear != null && wear > 0) {
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(stringResource(R.string.stats_wear_row), color = NCColor.TextPrimary, fontSize = 14.sp)
+                        Text(
+                            NumberFormat.getNumberInstance().apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(wear),
+                            color = NCColor.TextPrimary, fontSize = 14.sp,
+                        )
+                    }
                 }
             }
         }
@@ -217,6 +243,91 @@ private fun BarsCard(title: String, rows: List<Pair<String, Int>>, tint: Color) 
                     Box(Modifier.fillMaxWidth().height(6.dp)) {
                         Box(Modifier.fillMaxWidth(maxOf(count.toFloat() / top, 0.02f)).fillMaxHeight().clip(CircleShape).background(tint.copy(alpha = 0.85f)))
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EnergyCard(kwh: Double, cost: Double?, warmingUp: Boolean) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        SectionTitle(stringResource(R.string.stats_section_energy))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "${NumberFormat.getNumberInstance().apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }.format(kwh)} kWh",
+                color = NCColor.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold,
+            )
+            if (cost != null && cost > 0) {
+                Text(
+                    NumberFormat.getNumberInstance().apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(cost),
+                    color = NCColor.TextSecondary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+        if (warmingUp) {
+            Text(stringResource(R.string.stats_energy_warming_up), color = NCColor.TextTertiary, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+        }
+    }
+}
+
+/** Stacked bars of prints per day (per month for long all-time ranges), with a calendar heatmap under them. */
+@Composable
+private fun ActivityCard(daily: List<DailyPrintActivity.Bucket>, range: StatsRange) {
+    val monthly = range == StatsRange.ALL && daily.size > 90
+    val bars = if (monthly) DailyPrintActivity.monthlyBuckets(daily) else daily
+    val finishedColor = NCColor.StatusPrinting
+    val failedColor = NCColor.StatusError
+    val cancelledColor = NCColor.StatusWarning
+    val gridColor = NCColor.TextTertiary.copy(alpha = 0.25f)
+    val maxTotal = (bars.maxOfOrNull { it.total } ?: 1).coerceAtLeast(1)
+    val dateFormat = remember(monthly) {
+        DateTimeFormatter.ofPattern(if (monthly) "MMM yy" else "MMM d", Locale.getDefault())
+    }
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        SectionTitle(stringResource(R.string.stats_section_activity))
+        Canvas(Modifier.fillMaxWidth().height(110.dp)) {
+            val n = bars.size
+            if (n == 0) return@Canvas
+            val gap = if (n > 60) 1.dp.toPx() else 3.dp.toPx()
+            val barWidth = ((size.width - gap * (n - 1)) / n).coerceAtLeast(1f)
+            drawLine(gridColor, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
+            bars.forEachIndexed { index, bucket ->
+                val x = index * (barWidth + gap)
+                var bottom = size.height
+                for ((count, color) in listOf(bucket.finished to finishedColor, bucket.failed to failedColor, bucket.cancelled to cancelledColor)) {
+                    if (count == 0) continue
+                    val h = size.height * count / maxTotal
+                    drawRect(color, Offset(x, bottom - h), Size(barWidth, h))
+                    bottom -= h
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(bars.first().day.format(dateFormat), color = NCColor.TextTertiary, fontSize = 11.sp)
+            Text("max $maxTotal", color = NCColor.TextTertiary, fontSize = 11.sp)
+            Text(bars.last().day.format(dateFormat), color = NCColor.TextTertiary, fontSize = 11.sp)
+        }
+        if (range != StatsRange.WEEK) Heatmap(daily)
+    }
+}
+
+@Composable
+private fun Heatmap(daily: List<DailyPrintActivity.Bucket>) {
+    val weeks = remember(daily) { DailyPrintActivity.calendarWeeks(daily) }
+    val maxCount = (daily.maxOfOrNull { it.total } ?: 1).coerceAtLeast(1)
+    val listState = rememberLazyListState()
+    LaunchedEffect(weeks.size) { if (weeks.isNotEmpty()) listState.scrollToItem(weeks.lastIndex) }
+    LazyRow(state = listState, modifier = Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        items(weeks.size) { weekIndex ->
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                for (cell in weeks[weekIndex]) {
+                    val color = when {
+                        cell == null -> Color.Transparent
+                        cell.total == 0 -> NCColor.WellAlt
+                        else -> NCColor.Accent.copy(alpha = 0.28f + 0.72f * cell.total / maxCount)
+                    }
+                    Box(Modifier.size(15.dp).clip(RoundedCornerShape(3.dp)).background(color))
                 }
             }
         }
