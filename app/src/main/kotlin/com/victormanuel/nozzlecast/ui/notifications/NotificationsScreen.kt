@@ -1,5 +1,7 @@
 package com.victormanuel.nozzlecast.ui.notifications
 
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.only
 import com.victormanuel.nozzlecast.core.network.HmsCodeLookup
 import androidx.compose.ui.platform.LocalUriHandler
 import android.graphics.BitmapFactory
@@ -89,6 +91,7 @@ fun NotificationsScreen(
     }
 
     Scaffold(
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets.systemBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal),
         modifier = modifier.fillMaxSize(),
         containerColor = NCColor.CanvasBackground,
         topBar = {

@@ -663,4 +663,5 @@
     <string name="wall_light_off">Ljus av</string>
     <string name="wall_pause">Pausa</string>
     <string name="wall_resume">Återuppta</string>
+    <string name="library_filter_projects">Filtrera projekt</string>
 </resources>

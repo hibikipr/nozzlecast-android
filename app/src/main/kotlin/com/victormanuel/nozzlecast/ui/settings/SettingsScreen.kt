@@ -1,5 +1,7 @@
 package com.victormanuel.nozzlecast.ui.settings
 
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.only
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -120,6 +122,7 @@ fun SettingsScreen(
     }
 
     Scaffold(
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets.systemBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal),
         containerColor = NCColor.CanvasBackground,
         topBar = {
             TopAppBar(

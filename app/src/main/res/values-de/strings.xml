@@ -663,4 +663,5 @@
     <string name="wall_light_off">Licht aus</string>
     <string name="wall_pause">Pause</string>
     <string name="wall_resume">Fortsetzen</string>
+    <string name="library_filter_projects">Projekte filtern</string>
 </resources>

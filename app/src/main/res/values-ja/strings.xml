@@ -657,4 +657,5 @@
     <string name="wall_light_off">ライトOFF</string>
     <string name="wall_pause">一時停止</string>
     <string name="wall_resume">再開</string>
+    <string name="library_filter_projects">プロジェクトを絞り込む</string>
 </resources>

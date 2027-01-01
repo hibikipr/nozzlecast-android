@@ -86,7 +86,7 @@ fun LazyListScope.libraryItems(
             value = nav.query,
             onValueChange = { nav.query = it },
             singleLine = true,
-            placeholder = { Text(stringResource(R.string.library_filter_hint)) },
+            placeholder = { Text(stringResource(if (nav.mode == LibraryMode.PROJECTS) R.string.library_filter_projects else R.string.library_filter_hint)) },
             modifier = Modifier.fillMaxWidth(),
         )
     }
