@@ -115,8 +115,8 @@ fun WallModeDialog(state: AppState, appStore: AppStore, onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val dim = if (controlsVisible) 1f else 0.35f
-                val counts: @Composable () -> Unit = {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                val counts: @Composable (Modifier) -> Unit = { countsModifier ->
+                    Row(countsModifier, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text(
                             stringResource(R.string.wall_printing_count, printing),
                             color = if (printing > 0) NCColor.StatusPrinting else NCColor.TextSecondary,
@@ -136,7 +136,7 @@ fun WallModeDialog(state: AppState, appStore: AppStore, onDismiss: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(timeFormat.format(now), color = NCColor.TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                    if (compact) counts()
+                    if (compact) counts(Modifier)
                     Box(Modifier.weight(1f))
                     Text(
                         stringResource(R.string.wall_refresh),
@@ -154,7 +154,7 @@ fun WallModeDialog(state: AppState, appStore: AppStore, onDismiss: () -> Unit) {
                             .clickable(onClick = onDismiss).padding(horizontal = 14.dp, vertical = 10.dp),
                     )
                 }
-                if (!compact) counts()
+                if (!compact) counts(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
 
                 val next = state.queue.firstOrNull { it.status == QueuedPrint.Status.PENDING }
                 val strip: @Composable () -> Unit = {
