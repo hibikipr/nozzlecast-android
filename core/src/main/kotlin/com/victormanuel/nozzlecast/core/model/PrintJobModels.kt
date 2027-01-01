@@ -128,6 +128,8 @@ data class PrintRecord(
     val queueJobId: Int? = null,
     /** This run has an archived timelapse video on the server (and an archive to fetch it from). */
     val hasTimelapse: Boolean = false,
+    /** 1-indexed plate inside a multi-plate 3MF, for reprints. */
+    val plateId: Int? = null,
 ) {
     sealed interface Outcome {
         data object Completed : Outcome

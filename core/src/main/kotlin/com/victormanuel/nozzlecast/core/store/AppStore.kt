@@ -1,6 +1,8 @@
 package com.victormanuel.nozzlecast.core.store
 
 import com.victormanuel.nozzlecast.core.model.QueueTodoGroup
+import com.victormanuel.nozzlecast.core.network.BambuddyFilamentRequirementsDto
+import com.victormanuel.nozzlecast.core.network.BambuddyQueueCreateBody
 import com.victormanuel.nozzlecast.core.network.TimelapseDownload
 import com.victormanuel.nozzlecast.core.network.TimelapseUnavailableException
 import com.victormanuel.nozzlecast.core.model.StorageLocation
@@ -1868,6 +1870,44 @@ class AppStore(
                 else -> e
             }
         }
+    }
+
+    suspend fun filamentRequirements(archiveId: Int?, libraryFileId: Int?, plateId: Int?): BambuddyFilamentRequirementsDto {
+        if (_state.value.isShowingDemoData) return BambuddyFilamentRequirementsDto()
+        val client = currentClient() ?: throw IllegalStateException("Not connected to your server.")
+        return when {
+            archiveId != null -> client.archiveFilamentRequirements(archiveId, plateId)
+            libraryFileId != null -> client.libraryFileFilamentRequirements(libraryFileId, plateId)
+            else -> BambuddyFilamentRequirementsDto()
+        }
+    }
+
+    /** Queues an archived print or a library file on a printer; throws with the server's own reason on failure. */
+    suspend fun enqueuePrint(
+        archiveId: Int?,
+        libraryFileId: Int?,
+        printerId: String,
+        plateId: Int?,
+        amsMapping: List<Int>?,
+        manualStart: Boolean,
+        insertAtTop: Boolean,
+    ) {
+        if (_state.value.isShowingDemoData) return
+        val client = currentClient() ?: throw IllegalStateException("Not connected to your server.")
+        val bbPrinterId = bambuddyId(printerId) ?: throw IllegalStateException("Selected printer is no longer available.")
+        client.createQueueItem(
+            BambuddyQueueCreateBody(
+                archiveId = archiveId,
+                libraryFileId = libraryFileId,
+                printerId = bbPrinterId,
+                amsMapping = amsMapping,
+                plateId = plateId,
+                manualStart = manualStart,
+                insertAtTop = insertAtTop,
+                useAms = true,
+            ),
+        )
+        loadPrints()
     }
 
     suspend fun loadArchiveCover(record: PrintRecord) {

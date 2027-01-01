@@ -122,6 +122,7 @@ fun PrintsScreen(
     var pendingRemoval by remember { mutableStateOf<QueuedPrint?>(null) }
     var openedQueueJobId by remember { mutableStateOf<Int?>(null) }
     var timelapseRecord by remember { mutableStateOf<PrintRecord?>(null) }
+    var reprintRecord by remember { mutableStateOf<PrintRecord?>(null) }
     var isLoadingMore by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.isShowingDemoData, state.connectionStatus) {
@@ -344,6 +345,11 @@ fun PrintsScreen(
                                         coverBytes = state.archiveCovers[record.logId],
                                         onOpenQueueJob = { openedQueueJobId = it },
                                         onOpenTimelapse = { timelapseRecord = record },
+                                        onReprint = if (record.archiveId != null && !state.isShowingDemoData && state.printers.isNotEmpty()) {
+                                            { reprintRecord = record }
+                                        } else {
+                                            null
+                                        },
                                         onSetVerdict = { verdict ->
                                             val next = if (record.verdict == verdict) null else verdict
                                             scope.launch { appStore.setVerdict(record.id, next) }
@@ -406,6 +412,20 @@ fun PrintsScreen(
         }
     }
 
+    reprintRecord?.let { record ->
+        ReprintSheet(
+            source = ReprintSource.Archive(
+                title = record.name,
+                archiveId = record.archiveId!!,
+                plateId = record.plateId,
+                preferredPrinterId = record.printerId,
+                subtitle = record.filamentType,
+            ),
+            state = state,
+            appStore = appStore,
+            onDismiss = { reprintRecord = null },
+        )
+    }
     timelapseRecord?.let { record ->
         TimelapsePlayerDialog(record = record, appStore = appStore, onDismiss = { timelapseRecord = null })
     }
@@ -598,6 +618,7 @@ private fun PrintHistoryCard(
     coverBytes: ByteArray?,
     onOpenQueueJob: (Int) -> Unit,
     onOpenTimelapse: () -> Unit,
+    onReprint: (() -> Unit)?,
     onSetVerdict: (PrintVerdict) -> Unit,
 ) {
     val outcomeLabel = record.outcome.localizedLabel()
@@ -700,6 +721,17 @@ private fun PrintHistoryCard(
                 fontWeight = FontWeight.Medium,
                 color = NCColor.Accent,
                 modifier = Modifier.clickable(onClick = onOpenTimelapse),
+            )
+        }
+
+        if (onReprint != null) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.reprint_action),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = NCColor.Accent,
+                modifier = Modifier.clickable(onClick = onReprint),
             )
         }
 

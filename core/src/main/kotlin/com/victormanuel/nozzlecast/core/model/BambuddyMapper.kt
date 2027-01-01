@@ -546,6 +546,7 @@ object BambuddyMapper {
             acceptsVerdict = false,
             queueJobId = dto.queueItemId,
             hasTimelapse = dto.archiveId != null && !dto.timelapsePath.isNullOrBlank(),
+            plateId = dto.plateId,
         )
     }
 

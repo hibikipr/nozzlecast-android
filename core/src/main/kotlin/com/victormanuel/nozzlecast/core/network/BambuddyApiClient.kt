@@ -450,6 +450,22 @@ class BambuddyApiClient(
         return TimelapseDownload.of(send("/api/v1/archives/$archiveId/timelapse", longTransferMs = TIMELAPSE_TIMEOUT_MS))
     }
 
+    /** Filament slots an archived 3MF uses, optionally for one plate. */
+    suspend fun archiveFilamentRequirements(archiveId: Int, plateId: Int? = null): BambuddyFilamentRequirementsDto =
+        withServerDetail {
+            get("/api/v1/archives/$archiveId/filament-requirements", plateId?.let { listOf("plate_id" to it.toString()) } ?: emptyList())
+        }
+
+    suspend fun libraryFileFilamentRequirements(fileId: Int, plateId: Int? = null): BambuddyFilamentRequirementsDto =
+        withServerDetail {
+            get("/api/v1/library/files/$fileId/filament-requirements", plateId?.let { listOf("plate_id" to it.toString()) } ?: emptyList())
+        }
+
+    /** Adds an archived print or a library file to Bambuddy's print queue (replaces the removed `/reprint`). */
+    suspend fun createQueueItem(body: BambuddyQueueCreateBody) {
+        withServerDetail { sendJsonUnit("/api/v1/queue/", HttpMethod.Post, body) }
+    }
+
     suspend fun printLogThumbnailData(entryId: Int): ByteArray =
         send("/api/v1/print-log/$entryId/thumbnail")
 
