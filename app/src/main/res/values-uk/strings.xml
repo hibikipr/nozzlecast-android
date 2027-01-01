@@ -593,4 +593,18 @@
     <string name="stats_energy_warming_up">Історія енергоспоживання ще накопичується на вашому сервері.</string>
     <string name="stats_section_activity">Активність друку</string>
     <string name="stats_wear_row">Знос принтера</string>
+    <string name="queue_todo_title">Потрібна дія</string>
+    <string name="queue_todo_plate_clear">Очистіть плиту</string>
+    <string name="queue_todo_plate_changer_empty">Поповніть змінювач плит</string>
+    <string name="queue_todo_no_sd_card">Вставте SD-картку</string>
+    <string name="queue_todo_load_filament">Завантажте філамент</string>
+    <string name="queue_todo_start_staged">Запустіть підготовлене завдання</string>
+    <string name="queue_todo_sensor_interlock">Перевірте блокування принтера</string>
+    <string name="queue_todo_power_on_failed">Не вдалося ввімкнути розумну розетку</string>
+    <string name="queue_todo_last_print_failed">Попередній друк не вдався</string>
+    <string name="queue_todo_restore_file">Відновіть відсутній файл</string>
+    <string name="queue_todo_out_of_stock">Немає в наявності</string>
+    <string name="queue_todo_needs_grams">Потрібно %1$d г</string>
+    <string name="queue_todo_mark_clear">Позначити плиту як очищену</string>
+    <string name="queue_todo_start">Запустити</string>
 </resources>

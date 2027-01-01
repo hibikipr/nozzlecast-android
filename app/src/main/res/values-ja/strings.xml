@@ -575,4 +575,18 @@
     <string name="stats_energy_warming_up">電力の履歴はサーバー側でまだ準備中です。</string>
     <string name="stats_section_activity">印刷アクティビティ</string>
     <string name="stats_wear_row">プリンターの摩耗</string>
+    <string name="queue_todo_title">対応が必要</string>
+    <string name="queue_todo_plate_clear">ビルドプレートを空にする</string>
+    <string name="queue_todo_plate_changer_empty">プレートチェンジャーを補充</string>
+    <string name="queue_todo_no_sd_card">SDカードを挿入</string>
+    <string name="queue_todo_load_filament">フィラメントをロード</string>
+    <string name="queue_todo_start_staged">準備済みのジョブを開始</string>
+    <string name="queue_todo_sensor_interlock">プリンターのインターロックを確認</string>
+    <string name="queue_todo_power_on_failed">スマートプラグの電源オンに失敗</string>
+    <string name="queue_todo_last_print_failed">前回の印刷が失敗しました</string>
+    <string name="queue_todo_restore_file">不足しているファイルを復元</string>
+    <string name="queue_todo_out_of_stock">在庫切れ</string>
+    <string name="queue_todo_needs_grams">%1$d g 必要</string>
+    <string name="queue_todo_mark_clear">プレートを空にしたと記録</string>
+    <string name="queue_todo_start">開始</string>
 </resources>

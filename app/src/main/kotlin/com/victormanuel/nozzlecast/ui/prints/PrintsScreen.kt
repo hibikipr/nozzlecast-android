@@ -244,6 +244,21 @@ fun PrintsScreen(
                 } else {
                     when (segment) {
                         PrintsSegment.QUEUE -> {
+                            if (state.queueTodoGroups.isNotEmpty()) {
+                                item(key = "queue-todo") {
+                                    QueueTodoCard(
+                                        groups = state.queueTodoGroups,
+                                        totalCount = state.queueTodoCount,
+                                        onMarkPlateClear = { printerId ->
+                                            scope.launch {
+                                                appStore.clearPlate(printerId)
+                                                appStore.loadPrints()
+                                            }
+                                        },
+                                        onStartJob = { jobId -> scope.launch { appStore.startQueuedPrint("q-$jobId") } },
+                                    )
+                                }
+                            }
                             if (state.queue.isEmpty()) {
                                 item(key = "empty-queue") {
                                     GlassCard(modifier = Modifier.fillMaxWidth()) {

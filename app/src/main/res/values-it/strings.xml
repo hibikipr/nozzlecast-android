@@ -581,4 +581,18 @@
     <string name="stats_energy_warming_up">Lo storico dell\'energia è ancora in preparazione sul tuo server.</string>
     <string name="stats_section_activity">Attività di stampa</string>
     <string name="stats_wear_row">Usura della stampante</string>
+    <string name="queue_todo_title">Richiede azione</string>
+    <string name="queue_todo_plate_clear">Svuota il piatto</string>
+    <string name="queue_todo_plate_changer_empty">Ricarica il cambio piatti</string>
+    <string name="queue_todo_no_sd_card">Inserisci la scheda SD</string>
+    <string name="queue_todo_load_filament">Carica il filamento</string>
+    <string name="queue_todo_start_staged">Avvia il lavoro preparato</string>
+    <string name="queue_todo_sensor_interlock">Controlla il blocco di sicurezza</string>
+    <string name="queue_todo_power_on_failed">Accensione della presa smart non riuscita</string>
+    <string name="queue_todo_last_print_failed">La stampa precedente è fallita</string>
+    <string name="queue_todo_restore_file">Ripristina il file mancante</string>
+    <string name="queue_todo_out_of_stock">Esaurito</string>
+    <string name="queue_todo_needs_grams">Servono %1$d g</string>
+    <string name="queue_todo_mark_clear">Segna il piatto come libero</string>
+    <string name="queue_todo_start">Avvia</string>
 </resources>

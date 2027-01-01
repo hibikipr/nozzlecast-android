@@ -581,4 +581,18 @@
     <string name="stats_energy_warming_up">El historial de energía aún se está generando en tu servidor.</string>
     <string name="stats_section_activity">Actividad de impresión</string>
     <string name="stats_wear_row">Desgaste de la impresora</string>
+    <string name="queue_todo_title">Requiere acción</string>
+    <string name="queue_todo_plate_clear">Despejar la placa</string>
+    <string name="queue_todo_plate_changer_empty">Rellenar el cambiador de placas</string>
+    <string name="queue_todo_no_sd_card">Inserta la tarjeta SD</string>
+    <string name="queue_todo_load_filament">Cargar filamento</string>
+    <string name="queue_todo_start_staged">Iniciar el trabajo preparado</string>
+    <string name="queue_todo_sensor_interlock">Revisa el bloqueo de seguridad</string>
+    <string name="queue_todo_power_on_failed">Falló el encendido del enchufe inteligente</string>
+    <string name="queue_todo_last_print_failed">Falló la impresión anterior</string>
+    <string name="queue_todo_restore_file">Restaurar el archivo que falta</string>
+    <string name="queue_todo_out_of_stock">Sin existencias</string>
+    <string name="queue_todo_needs_grams">Necesita %1$d g</string>
+    <string name="queue_todo_mark_clear">Marcar placa como despejada</string>
+    <string name="queue_todo_start">Iniciar</string>
 </resources>
