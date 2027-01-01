@@ -598,4 +598,21 @@
     <string name="spool_preset_none_found">No filament presets found on the server.</string>
     <string name="spool_preset_load_failed">Couldn\'t load presets from Bambuddy.</string>
     <string name="spool_preset_save_failed">Couldn\'t save the preset</string>
+    <string name="detail_speed">Speed</string>
+    <string name="detail_speed_silent">Silent</string>
+    <string name="detail_speed_standard">Standard</string>
+    <string name="detail_speed_sport">Sport</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN off</string>
+    <string name="detail_skip_objects">Skip objects</string>
+    <string name="detail_skip_objects_count">Skip objects (%1$d)</string>
+    <string name="skip_objects_none">The printer hasn\'t reported selectable objects for this plate yet.</string>
+    <string name="skip_objects_load_failed">Couldn\'t load the plate objects.</string>
+    <string name="skip_objects_dev_lan">Developer LAN mode is off. Objects can be inspected, but skipping requires Developer LAN mode.</string>
+    <string name="skip_objects_list_header">Objects (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d skipped</string>
+    <string name="skip_objects_confirm_title">Skip the selected objects?</string>
+    <string name="skip_objects_confirm_message">Skipped objects can\'t be resumed during this print.</string>
+    <string name="skip_objects_submit">Skip %1$d selected</string>
+    <string name="skip_objects_action">Skip</string>
 </resources>

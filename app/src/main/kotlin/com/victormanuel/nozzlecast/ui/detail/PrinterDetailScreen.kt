@@ -3,6 +3,7 @@ package com.victormanuel.nozzlecast.ui.detail
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -107,6 +108,7 @@ fun PrinterDetailScreen(
     val printer = state.printers.firstOrNull { it.id == printerId }
     val scope = rememberCoroutineScope()
     var showHmsSheet by remember { mutableStateOf(false) }
+    var showSkipObjects by remember { mutableStateOf(false) }
     var showAiSheet by remember { mutableStateOf(false) }
     var showStopConfirm by remember { mutableStateOf(false) }
     var assignSlot by remember { mutableStateOf<SlotSelection?>(null) }
@@ -213,6 +215,27 @@ fun PrinterDetailScreen(
                         onHomeAxes = { scope.launch { appStore.homeAxes(printer.id) } },
                         onToggleLight = { on -> scope.launch { appStore.setChamberLight(printer.id, on) } },
                     )
+                }
+            }
+
+            if (printer.state != PrinterState.OFFLINE) {
+                item(key = "speed") {
+                    PrintSpeedCard(printer = printer, onSelect = { level -> scope.launch { appStore.setPrintSpeed(printer.id, level) } })
+                }
+            }
+
+            if ((printer.state == PrinterState.PRINTING || printer.state == PrinterState.PAUSED) &&
+                ((printer.printableObjectsCount ?: 0) > 1 || printer.allowSkipParts == true)
+            ) {
+                item(key = "skip-objects") {
+                    GlassCard(modifier = Modifier.fillMaxWidth().clickable { showSkipObjects = true }) {
+                        val count = printer.printableObjectsCount ?: 0
+                        Text(
+                            if (count > 0) stringResource(R.string.detail_skip_objects_count, count) else stringResource(R.string.detail_skip_objects),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                 }
             }
 
@@ -375,6 +398,10 @@ fun PrinterDetailScreen(
             hmsLookup = hmsLookup,
             onDismiss = { showHmsSheet = false },
         )
+    }
+
+    if (showSkipObjects && printer != null) {
+        SkipObjectsSheet(printer = printer, appStore = appStore, onDismiss = { showSkipObjects = false })
     }
 
     if (showAiSheet && printer != null) {

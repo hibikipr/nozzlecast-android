@@ -560,4 +560,21 @@
     <string name="spool_preset_none_found">Nessun preset di filamento trovato sul server.</string>
     <string name="spool_preset_load_failed">Impossibile caricare i preset da Bambuddy.</string>
     <string name="spool_preset_save_failed">Impossibile salvare il preset</string>
+    <string name="detail_speed">Velocità</string>
+    <string name="detail_speed_silent">Silenzioso</string>
+    <string name="detail_speed_standard">Standard</string>
+    <string name="detail_speed_sport">Sport</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN off</string>
+    <string name="detail_skip_objects">Salta oggetti</string>
+    <string name="detail_skip_objects_count">Salta oggetti (%1$d)</string>
+    <string name="skip_objects_none">La stampante non ha ancora segnalato oggetti selezionabili per questo piatto.</string>
+    <string name="skip_objects_load_failed">Impossibile caricare gli oggetti del piatto.</string>
+    <string name="skip_objects_dev_lan">La modalità LAN sviluppatore è disattivata. Gli oggetti si possono vedere, ma saltarli richiede questa modalità.</string>
+    <string name="skip_objects_list_header">Oggetti (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d saltati</string>
+    <string name="skip_objects_confirm_title">Saltare gli oggetti selezionati?</string>
+    <string name="skip_objects_confirm_message">Gli oggetti saltati non si possono riprendere durante questa stampa.</string>
+    <string name="skip_objects_submit">Salta %1$d selezionati</string>
+    <string name="skip_objects_action">Salta</string>
 </resources>

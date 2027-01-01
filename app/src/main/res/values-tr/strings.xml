@@ -560,4 +560,21 @@
     <string name="spool_preset_none_found">Sunucuda filament ön ayarı bulunamadı.</string>
     <string name="spool_preset_load_failed">Ön ayarlar Bambuddy’den yüklenemedi.</string>
     <string name="spool_preset_save_failed">Ön ayar kaydedilemedi</string>
+    <string name="detail_speed">Hız</string>
+    <string name="detail_speed_silent">Sessiz</string>
+    <string name="detail_speed_standard">Standart</string>
+    <string name="detail_speed_sport">Spor</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN kapalı</string>
+    <string name="detail_skip_objects">Nesneleri atla</string>
+    <string name="detail_skip_objects_count">Nesneleri atla (%1$d)</string>
+    <string name="skip_objects_none">Yazıcı bu plaka için henüz seçilebilir nesne bildirmedi.</string>
+    <string name="skip_objects_load_failed">Plaka nesneleri yüklenemedi.</string>
+    <string name="skip_objects_dev_lan">Geliştirici LAN modu kapalı. Nesneler görüntülenebilir, ancak atlamak için bu mod gerekir.</string>
+    <string name="skip_objects_list_header">Nesneler (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d atlandı</string>
+    <string name="skip_objects_confirm_title">Seçili nesneler atlansın mı?</string>
+    <string name="skip_objects_confirm_message">Atlanan nesneler bu baskı sırasında sürdürülemez.</string>
+    <string name="skip_objects_submit">Seçili %1$d nesneyi atla</string>
+    <string name="skip_objects_action">Atla</string>
 </resources>

@@ -560,4 +560,21 @@
     <string name="spool_preset_none_found">Geen filamentpresets op de server gevonden.</string>
     <string name="spool_preset_load_failed">Presets konden niet van Bambuddy worden geladen.</string>
     <string name="spool_preset_save_failed">Preset kon niet worden opgeslagen</string>
+    <string name="detail_speed">Snelheid</string>
+    <string name="detail_speed_silent">Stil</string>
+    <string name="detail_speed_standard">Standaard</string>
+    <string name="detail_speed_sport">Sport</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN uit</string>
+    <string name="detail_skip_objects">Objecten overslaan</string>
+    <string name="detail_skip_objects_count">Objecten overslaan (%1$d)</string>
+    <string name="skip_objects_none">De printer heeft nog geen selecteerbare objecten voor deze plaat gemeld.</string>
+    <string name="skip_objects_load_failed">De objecten van de plaat konden niet worden geladen.</string>
+    <string name="skip_objects_dev_lan">De ontwikkelaars-LAN-modus staat uit. Objecten zijn te bekijken, maar overslaan vereist die modus.</string>
+    <string name="skip_objects_list_header">Objecten (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d overgeslagen</string>
+    <string name="skip_objects_confirm_title">Geselecteerde objecten overslaan?</string>
+    <string name="skip_objects_confirm_message">Overgeslagen objecten kunnen tijdens deze print niet worden hervat.</string>
+    <string name="skip_objects_submit">%1$d geselecteerde overslaan</string>
+    <string name="skip_objects_action">Overslaan</string>
 </resources>

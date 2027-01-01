@@ -560,4 +560,21 @@
     <string name="spool_preset_none_found">Keine Filamentprofile auf dem Server gefunden.</string>
     <string name="spool_preset_load_failed">Profile konnten nicht von Bambuddy geladen werden.</string>
     <string name="spool_preset_save_failed">Profil konnte nicht gespeichert werden</string>
+    <string name="detail_speed">Geschwindigkeit</string>
+    <string name="detail_speed_silent">Leise</string>
+    <string name="detail_speed_standard">Standard</string>
+    <string name="detail_speed_sport">Sport</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev-LAN aus</string>
+    <string name="detail_skip_objects">Objekte überspringen</string>
+    <string name="detail_skip_objects_count">Objekte überspringen (%1$d)</string>
+    <string name="skip_objects_none">Der Drucker hat für diese Platte noch keine wählbaren Objekte gemeldet.</string>
+    <string name="skip_objects_load_failed">Die Objekte der Platte konnten nicht geladen werden.</string>
+    <string name="skip_objects_dev_lan">Der Developer-LAN-Modus ist aus. Objekte können angesehen werden, zum Überspringen braucht es den Developer-LAN-Modus.</string>
+    <string name="skip_objects_list_header">Objekte (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d übersprungen</string>
+    <string name="skip_objects_confirm_title">Ausgewählte Objekte überspringen?</string>
+    <string name="skip_objects_confirm_message">Übersprungene Objekte lassen sich in diesem Druck nicht wiederaufnehmen.</string>
+    <string name="skip_objects_submit">%1$d ausgewählte überspringen</string>
+    <string name="skip_objects_action">Überspringen</string>
 </resources>

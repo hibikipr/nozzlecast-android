@@ -303,6 +303,21 @@ class BambuddyApiClient(
         send("/api/v1/printers/$printerId/home-axes", HttpMethod.Post)
     }
 
+    /** [mode]: 1 Silent, 2 Standard, 3 Sport, 4 Ludicrous. Needs Developer LAN mode. */
+    suspend fun setPrintSpeed(printerId: Int, mode: Int) {
+        withServerDetail {
+            send("/api/v1/printers/$printerId/print-speed", HttpMethod.Post, listOf("mode" to mode.toString()))
+        }
+    }
+
+    suspend fun printableObjects(printerId: Int, reload: Boolean = false): BambuddyPrintableObjectsResponseDto =
+        withServerDetail {
+            get("/api/v1/printers/$printerId/print/objects", if (reload) listOf("reload" to "true") else emptyList())
+        }
+
+    suspend fun skipObjects(printerId: Int, objectIds: List<Int>): BambuddySkipObjectsResponseDto =
+        withServerDetail { sendJson("/api/v1/printers/$printerId/print/skip-objects", HttpMethod.Post, objectIds) }
+
     suspend fun clearPlate(printerId: Int) {
         send("/api/v1/printers/$printerId/clear-plate", HttpMethod.Post)
     }

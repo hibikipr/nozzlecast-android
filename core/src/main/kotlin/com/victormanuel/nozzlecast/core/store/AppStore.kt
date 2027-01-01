@@ -11,6 +11,9 @@ import com.victormanuel.nozzlecast.core.model.MaintenanceTask
 import com.victormanuel.nozzlecast.core.model.MaterialFamily
 import com.victormanuel.nozzlecast.core.model.MockData
 import com.victormanuel.nozzlecast.core.model.PrintRecord
+import com.victormanuel.nozzlecast.core.model.PrintSpeedLevel
+import com.victormanuel.nozzlecast.core.model.PrintableObject
+import com.victormanuel.nozzlecast.core.model.PrintableObjectsSnapshot
 import com.victormanuel.nozzlecast.core.model.PrintVerdict
 import com.victormanuel.nozzlecast.core.model.Printer
 import com.victormanuel.nozzlecast.core.model.PrinterExtras
@@ -767,6 +770,58 @@ class AppStore(
         performPrinterAction(refreshAfter = false) { client ->
             client.homeAxes(bbId)
         }
+    }
+
+    /** Sets the speed profile, rolling the chip back when the server refuses. Needs Developer LAN mode. */
+    suspend fun setPrintSpeed(printerId: String, level: PrintSpeedLevel) {
+        if (refuseWithoutDeveloperMode(printerId)) return
+        val previous = printerById(printerId)?.speedLevel
+        val bbId = bambuddyId(printerId) ?: if (_state.value.isShowingDemoData) 0 else return
+        performPrinterAction(
+            refreshAfter = false,
+            localChange = { updatePrinter(printerId) { it.copy(speedLevel = level) } },
+        ) { client ->
+            try {
+                client.setPrintSpeed(bbId, level.mode)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                updatePrinter(printerId) { it.copy(speedLevel = previous) }
+                throw e
+            }
+        }
+    }
+
+    /** The plate's objects, as the printer reports them. Throws when the server can't be reached. */
+    suspend fun fetchPrintableObjects(printerId: String, reload: Boolean = false): PrintableObjectsSnapshot {
+        if (_state.value.isShowingDemoData) {
+            val demo = listOf(
+                PrintableObject(1, "Bracket_Left", 70.0, 170.0, false),
+                PrintableObject(2, "Bracket_Right", 185.0, 170.0, false),
+                PrintableObject(3, "Cable_Clip", 128.0, 80.0, true),
+            )
+            return PrintableObjectsSnapshot(demo, 3, 1, true)
+        }
+        val client = currentClient() ?: throw BambuddyApiException.NotConfigured()
+        val bbId = bambuddyId(printerId) ?: throw BambuddyApiException.InvalidResponse()
+        val dto = client.printableObjects(bbId, reload)
+        return PrintableObjectsSnapshot(
+            objects = dto.objects.map { PrintableObject(it.id, it.name, it.x, it.y, it.skipped) },
+            total = dto.total,
+            skippedCount = dto.skippedCount,
+            isPrinting = dto.isPrinting ?: true,
+        )
+    }
+
+    /** Skips the objects for the rest of the print. Returns the server's message, when it sent one. */
+    suspend fun skipObjects(printerId: String, objectIds: List<Int>): String? {
+        if (refuseWithoutDeveloperMode(printerId)) return null
+        if (_state.value.isShowingDemoData) return null
+        val client = currentClient() ?: throw BambuddyApiException.NotConfigured()
+        val bbId = bambuddyId(printerId) ?: throw BambuddyApiException.InvalidResponse()
+        val response = client.skipObjects(bbId, objectIds)
+        refresh()
+        return response.message
     }
 
     suspend fun clearPlate(printerId: String) {

@@ -560,4 +560,21 @@
     <string name="spool_preset_none_found">Nenhum preset de filamento encontrado no servidor.</string>
     <string name="spool_preset_load_failed">Não foi possível carregar os presets do Bambuddy.</string>
     <string name="spool_preset_save_failed">Não foi possível salvar o preset</string>
+    <string name="detail_speed">Velocidade</string>
+    <string name="detail_speed_silent">Silencioso</string>
+    <string name="detail_speed_standard">Padrão</string>
+    <string name="detail_speed_sport">Esportivo</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN desligado</string>
+    <string name="detail_skip_objects">Pular objetos</string>
+    <string name="detail_skip_objects_count">Pular objetos (%1$d)</string>
+    <string name="skip_objects_none">A impressora ainda não informou objetos selecionáveis para esta placa.</string>
+    <string name="skip_objects_load_failed">Não foi possível carregar os objetos da placa.</string>
+    <string name="skip_objects_dev_lan">O modo LAN de desenvolvedor está desligado. Os objetos podem ser vistos, mas pulá-los exige esse modo.</string>
+    <string name="skip_objects_list_header">Objetos (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d pulados</string>
+    <string name="skip_objects_confirm_title">Pular os objetos selecionados?</string>
+    <string name="skip_objects_confirm_message">Objetos pulados não podem ser retomados durante esta impressão.</string>
+    <string name="skip_objects_submit">Pular %1$d selecionados</string>
+    <string name="skip_objects_action">Pular</string>
 </resources>

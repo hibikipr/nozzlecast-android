@@ -572,4 +572,21 @@
     <string name="spool_preset_none_found">Nie znaleziono na serwerze presetów filamentu.</string>
     <string name="spool_preset_load_failed">Nie udało się wczytać presetów z Bambuddy.</string>
     <string name="spool_preset_save_failed">Nie udało się zapisać presetu</string>
+    <string name="detail_speed">Prędkość</string>
+    <string name="detail_speed_silent">Cichy</string>
+    <string name="detail_speed_standard">Standardowy</string>
+    <string name="detail_speed_sport">Sport</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN wył.</string>
+    <string name="detail_skip_objects">Pomiń obiekty</string>
+    <string name="detail_skip_objects_count">Pomiń obiekty (%1$d)</string>
+    <string name="skip_objects_none">Drukarka nie zgłosiła jeszcze obiektów do wyboru na tej płycie.</string>
+    <string name="skip_objects_load_failed">Nie udało się wczytać obiektów płyty.</string>
+    <string name="skip_objects_dev_lan">Tryb LAN dewelopera jest wyłączony. Obiekty można przeglądać, ale pomijanie wymaga tego trybu.</string>
+    <string name="skip_objects_list_header">Obiekty (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d pominięto</string>
+    <string name="skip_objects_confirm_title">Pominąć wybrane obiekty?</string>
+    <string name="skip_objects_confirm_message">Pominiętych obiektów nie można wznowić podczas tego wydruku.</string>
+    <string name="skip_objects_submit">Pomiń wybrane: %1$d</string>
+    <string name="skip_objects_action">Pomiń</string>
 </resources>

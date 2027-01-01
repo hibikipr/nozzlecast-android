@@ -560,4 +560,21 @@
     <string name="spool_preset_none_found">Aucun préréglage de filament trouvé sur le serveur.</string>
     <string name="spool_preset_load_failed">Impossible de charger les préréglages depuis Bambuddy.</string>
     <string name="spool_preset_save_failed">Impossible d\'enregistrer le préréglage</string>
+    <string name="detail_speed">Vitesse</string>
+    <string name="detail_speed_silent">Silencieux</string>
+    <string name="detail_speed_standard">Standard</string>
+    <string name="detail_speed_sport">Sport</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN désactivé</string>
+    <string name="detail_skip_objects">Ignorer des objets</string>
+    <string name="detail_skip_objects_count">Ignorer des objets (%1$d)</string>
+    <string name="skip_objects_none">L\'imprimante n\'a pas encore signalé d\'objets sélectionnables pour ce plateau.</string>
+    <string name="skip_objects_load_failed">Impossible de charger les objets du plateau.</string>
+    <string name="skip_objects_dev_lan">Le mode LAN développeur est désactivé. Les objets sont consultables, mais les ignorer exige ce mode.</string>
+    <string name="skip_objects_list_header">Objets (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d ignorés</string>
+    <string name="skip_objects_confirm_title">Ignorer les objets sélectionnés ?</string>
+    <string name="skip_objects_confirm_message">Les objets ignorés ne peuvent pas être repris pendant cette impression.</string>
+    <string name="skip_objects_submit">Ignorer les %1$d sélectionnés</string>
+    <string name="skip_objects_action">Ignorer</string>
 </resources>

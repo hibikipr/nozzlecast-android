@@ -572,4 +572,21 @@
     <string name="spool_preset_none_found">На сервере не найдено пресетов филамента.</string>
     <string name="spool_preset_load_failed">Не удалось загрузить пресеты из Bambuddy.</string>
     <string name="spool_preset_save_failed">Не удалось сохранить пресет</string>
+    <string name="detail_speed">Скорость</string>
+    <string name="detail_speed_silent">Тихий</string>
+    <string name="detail_speed_standard">Стандарт</string>
+    <string name="detail_speed_sport">Спорт</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN выкл.</string>
+    <string name="detail_skip_objects">Пропуск объектов</string>
+    <string name="detail_skip_objects_count">Пропуск объектов (%1$d)</string>
+    <string name="skip_objects_none">Принтер ещё не сообщил об объектах, которые можно выбрать на этой пластине.</string>
+    <string name="skip_objects_load_failed">Не удалось загрузить объекты пластины.</string>
+    <string name="skip_objects_dev_lan">Режим LAN разработчика выключен. Объекты можно посмотреть, но для пропуска нужен этот режим.</string>
+    <string name="skip_objects_list_header">Объекты (%1$d)</string>
+    <string name="skip_objects_skipped_count">Пропущено: %1$d</string>
+    <string name="skip_objects_confirm_title">Пропустить выбранные объекты?</string>
+    <string name="skip_objects_confirm_message">Пропущенные объекты нельзя возобновить во время этой печати.</string>
+    <string name="skip_objects_submit">Пропустить выбранные: %1$d</string>
+    <string name="skip_objects_action">Пропустить</string>
 </resources>
