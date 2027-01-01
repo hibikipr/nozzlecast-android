@@ -500,6 +500,7 @@ internal data class QueueReorderBody(
 @Serializable
 internal data class LowStockThresholdResponse(
     @SerialName("low_stock_threshold") val lowStockThreshold: Double? = null,
+    @SerialName("currency") val currency: String? = null,
 )
 
 @Serializable

@@ -130,7 +130,7 @@ private fun LazyListScope.statsContent(state: AppState, stats: BambuddyArchiveSt
     }
     val kwh = stats.totalEnergyKwh
     if (kwh != null && kwh > 0) {
-        item(key = "stats-energy") { EnergyCard(kwh, stats.totalEnergyCost, stats.energyDataWarmingUp == true) }
+        item(key = "stats-energy") { EnergyCard(kwh, stats.totalEnergyCost, stats.energyDataWarmingUp == true, state.statsCurrency) }
     }
     if (stats.totalCost > 0) {
         item(key = "stats-cost") {
@@ -138,9 +138,8 @@ private fun LazyListScope.statsContent(state: AppState, stats: BambuddyArchiveSt
                 SectionTitle(stringResource(R.string.stats_section_cost))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(R.string.stats_cost_row), color = NCColor.TextPrimary, fontSize = 14.sp)
-                    // Bambuddy doesn't say which currency its cost settings use, so no symbol.
                     Text(
-                        NumberFormat.getNumberInstance().apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(stats.totalCost),
+                        formatMoney(stats.totalCost, state.statsCurrency),
                         color = NCColor.TextPrimary, fontSize = 14.sp,
                     )
                 }
@@ -149,7 +148,7 @@ private fun LazyListScope.statsContent(state: AppState, stats: BambuddyArchiveSt
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(stringResource(R.string.stats_wear_row), color = NCColor.TextPrimary, fontSize = 14.sp)
                         Text(
-                            NumberFormat.getNumberInstance().apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(wear),
+                            formatMoney(wear, state.statsCurrency),
                             color = NCColor.TextPrimary, fontSize = 14.sp,
                         )
                     }
@@ -266,8 +265,15 @@ private fun BarsCard(title: String, rows: List<Pair<String, Int>>, tint: Color) 
     }
 }
 
+/** Amount with the server's currency symbol; plain number when the code is missing or unknown. */
+private fun formatMoney(amount: Double, code: String?): String {
+    val cur = code?.let { runCatching { java.util.Currency.getInstance(it) }.getOrNull() }
+        ?: return NumberFormat.getNumberInstance().apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(amount)
+    return NumberFormat.getCurrencyInstance().apply { currency = cur }.format(amount)
+}
+
 @Composable
-private fun EnergyCard(kwh: Double, cost: Double?, warmingUp: Boolean) {
+private fun EnergyCard(kwh: Double, cost: Double?, warmingUp: Boolean, currency: String?) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         SectionTitle(stringResource(R.string.stats_section_energy))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -277,7 +283,7 @@ private fun EnergyCard(kwh: Double, cost: Double?, warmingUp: Boolean) {
             )
             if (cost != null && cost > 0) {
                 Text(
-                    NumberFormat.getNumberInstance().apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(cost),
+                    formatMoney(cost, currency),
                     color = NCColor.TextSecondary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                 )
             }

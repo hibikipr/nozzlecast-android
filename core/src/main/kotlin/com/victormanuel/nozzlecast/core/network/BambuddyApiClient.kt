@@ -244,6 +244,9 @@ class BambuddyApiClient(
         return response.lowStockThreshold
     }
 
+    /** The ISO currency code from Bambuddy's cost settings, e.g. "USD". */
+    suspend fun currency(): String? = get<LowStockThresholdResponse>("/api/v1/settings/").currency
+
     suspend fun spoolUsage(spoolId: Int, limit: Int): List<BambuddySpoolUsageDto> =
         get("/api/v1/inventory/spools/$spoolId/usage", listOf("limit" to limit.toString()))
 

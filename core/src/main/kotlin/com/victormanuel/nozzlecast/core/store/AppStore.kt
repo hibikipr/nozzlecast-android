@@ -145,6 +145,8 @@ data class AppState(
     val statsActivity: List<DailyPrintActivity.Bucket> = emptyList(),
     /** The range [archiveStats] was loaded for. */
     val statsRange: StatsRange? = null,
+    /** ISO code of the server's cost currency; null when it didn't say. */
+    val statsCurrency: String? = null,
     /** Why the numbers couldn't load: a key without the stats permission, an older server, no connection. */
     val statsLoadError: String? = null,
     /** What the relay's optional control bridge offers (pause, resume, stop without Developer LAN mode). */
@@ -1587,12 +1589,13 @@ class AppStore(
         val client = currentClient() ?: return
         _state.update { it.copy(statsLoadError = null) }
         try {
-            val (stats, slim) = coroutineScope {
+            val (stats, slim, currency) = coroutineScope {
                 val slimDeferred = async { runCatching { client.archivesSlim(range) }.getOrNull() }
-                client.archiveStats(range) to slimDeferred.await()
+                val currencyDeferred = async { runCatching { client.currency() }.getOrNull() }
+                Triple(client.archiveStats(range), slimDeferred.await(), currencyDeferred.await())
             }
             val activity = slim?.let { DailyPrintActivity.build(it, range) }.orEmpty()
-            _state.update { it.copy(archiveStats = stats, failureAnalysis = null, statsRange = range, statsActivity = activity) }
+            _state.update { it.copy(archiveStats = stats, failureAnalysis = null, statsRange = range, statsActivity = activity, statsCurrency = currency) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {

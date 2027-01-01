@@ -253,7 +253,7 @@ fun InventoryScreen(
     val summaryText = headerSummaryText(
         state = state,
         filter = filter,
-        hasSearch = search.isNotBlank(),
+        hasSearch = search.isNotBlank() || activeLocationId != null,
         visibleSpools = visibleSpools,
     )
 
