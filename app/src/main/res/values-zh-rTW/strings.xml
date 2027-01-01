@@ -554,4 +554,21 @@
     <string name="spool_preset_none_found">伺服器上找不到耗材預設。</string>
     <string name="spool_preset_load_failed">無法從 Bambuddy 載入預設。</string>
     <string name="spool_preset_save_failed">無法儲存預設</string>
+    <string name="detail_speed">速度</string>
+    <string name="detail_speed_silent">靜音</string>
+    <string name="detail_speed_standard">標準</string>
+    <string name="detail_speed_sport">運動</string>
+    <string name="detail_speed_ludicrous">瘋狂</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN 已關閉</string>
+    <string name="detail_skip_objects">跳過物件</string>
+    <string name="detail_skip_objects_count">跳過物件 (%1$d)</string>
+    <string name="skip_objects_none">列印機尚未回報此列印板上可選擇的物件。</string>
+    <string name="skip_objects_load_failed">無法載入列印板物件。</string>
+    <string name="skip_objects_dev_lan">開發者 LAN 模式已關閉。可以查看物件，但跳過需要開啟該模式。</string>
+    <string name="skip_objects_list_header">物件 (%1$d)</string>
+    <string name="skip_objects_skipped_count">已跳過 %1$d 個</string>
+    <string name="skip_objects_confirm_title">要跳過所選物件嗎？</string>
+    <string name="skip_objects_confirm_message">已跳過的物件在本次列印中無法恢復。</string>
+    <string name="skip_objects_submit">跳過所選 %1$d 個</string>
+    <string name="skip_objects_action">跳過</string>
 </resources>

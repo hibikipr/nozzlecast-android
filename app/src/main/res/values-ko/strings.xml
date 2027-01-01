@@ -554,4 +554,21 @@
     <string name="spool_preset_none_found">서버에서 필라멘트 프리셋을 찾을 수 없습니다.</string>
     <string name="spool_preset_load_failed">Bambuddy에서 프리셋을 불러올 수 없습니다.</string>
     <string name="spool_preset_save_failed">프리셋을 저장할 수 없습니다</string>
+    <string name="detail_speed">속도</string>
+    <string name="detail_speed_silent">저소음</string>
+    <string name="detail_speed_standard">표준</string>
+    <string name="detail_speed_sport">스포츠</string>
+    <string name="detail_speed_ludicrous">루디크러스</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN 꺼짐</string>
+    <string name="detail_skip_objects">객체 건너뛰기</string>
+    <string name="detail_skip_objects_count">객체 건너뛰기 (%1$d)</string>
+    <string name="skip_objects_none">프린터가 이 플레이트의 선택 가능한 객체를 아직 보고하지 않았습니다.</string>
+    <string name="skip_objects_load_failed">플레이트 객체를 불러올 수 없습니다.</string>
+    <string name="skip_objects_dev_lan">개발자 LAN 모드가 꺼져 있습니다. 객체는 확인할 수 있지만 건너뛰려면 이 모드가 필요합니다.</string>
+    <string name="skip_objects_list_header">객체 (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d개 건너뜀</string>
+    <string name="skip_objects_confirm_title">선택한 객체를 건너뛸까요?</string>
+    <string name="skip_objects_confirm_message">건너뛴 객체는 이번 출력 중에 다시 시작할 수 없습니다.</string>
+    <string name="skip_objects_submit">선택한 %1$d개 건너뛰기</string>
+    <string name="skip_objects_action">건너뛰기</string>
 </resources>

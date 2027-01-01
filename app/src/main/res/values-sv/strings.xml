@@ -560,4 +560,21 @@
     <string name="spool_preset_none_found">Inga filamentförinställningar hittades på servern.</string>
     <string name="spool_preset_load_failed">Det gick inte att läsa in förinställningar från Bambuddy.</string>
     <string name="spool_preset_save_failed">Det gick inte att spara förinställningen</string>
+    <string name="detail_speed">Hastighet</string>
+    <string name="detail_speed_silent">Tyst</string>
+    <string name="detail_speed_standard">Standard</string>
+    <string name="detail_speed_sport">Sport</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN av</string>
+    <string name="detail_skip_objects">Hoppa över objekt</string>
+    <string name="detail_skip_objects_count">Hoppa över objekt (%1$d)</string>
+    <string name="skip_objects_none">Skrivaren har ännu inte rapporterat valbara objekt för den här plattan.</string>
+    <string name="skip_objects_load_failed">Det gick inte att läsa in plattans objekt.</string>
+    <string name="skip_objects_dev_lan">Utvecklar-LAN-läget är av. Objekt kan visas, men att hoppa över dem kräver det läget.</string>
+    <string name="skip_objects_list_header">Objekt (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d överhoppade</string>
+    <string name="skip_objects_confirm_title">Hoppa över valda objekt?</string>
+    <string name="skip_objects_confirm_message">Överhoppade objekt kan inte återupptas under den här utskriften.</string>
+    <string name="skip_objects_submit">Hoppa över %1$d valda</string>
+    <string name="skip_objects_action">Hoppa över</string>
 </resources>

@@ -245,6 +245,11 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   server. It runs last because the free plan allows 100 requests a month. 404 and 405 mean "not offered" (older
   Bambuddy or PrintBuddy) and read as no match; 409 (not connected), 403 (key lacks cloud access) and 429 (monthly
   limit used) are explained on the review screen.
+- **Speed profiles and Skip objects** (iOS PR 225). `status.speed_level` (1 Silent to 4 Ludicrous) drives a
+  speed row on the printer detail, set through `POST /printers/{id}/print-speed?mode=`; both it and skipping need
+  Developer LAN mode, so they are disabled without it. While a job runs with more than one printable object,
+  a Skip objects sheet lists `GET /printers/{id}/print/objects` and submits `POST .../print/skip-objects`. Unlike
+  iOS it is a checklist, not a top-down plate picture with pins.
 - **Relay-backed job control.** When the configured `nozzlecast-relay` answers `GET /control/status` with
   `enabled` and `reachable`, `AppStore` keeps the advertised actions and the printers it controls
   (`RelayControlClient`, matched by normalised printer name, id or serial). A printer without Developer LAN mode

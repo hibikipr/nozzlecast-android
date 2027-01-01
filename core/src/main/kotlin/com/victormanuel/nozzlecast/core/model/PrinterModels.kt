@@ -260,6 +260,29 @@ data class MaintenanceTask(
         }
 }
 
+/** The printer's speed profile (Bambu's "print speed" modes). */
+enum class PrintSpeedLevel(val mode: Int, val percent: Int) {
+    SILENT(1, 50),
+    STANDARD(2, 100),
+    SPORT(3, 124),
+    LUDICROUS(4, 166),
+    ;
+
+    companion object {
+        fun fromMode(mode: Int?): PrintSpeedLevel? = entries.firstOrNull { it.mode == mode }
+    }
+}
+
+/** One selectable object on the plate, from the printer's own object list. */
+data class PrintableObject(val id: Int, val name: String, val x: Double?, val y: Double?, val skipped: Boolean)
+
+data class PrintableObjectsSnapshot(
+    val objects: List<PrintableObject>,
+    val total: Int,
+    val skippedCount: Int,
+    val isPrinting: Boolean,
+)
+
 data class Printer(
     val id: String,
     val name: String,
@@ -291,6 +314,11 @@ data class Printer(
     val awaitingPlateClear: Boolean = false,
     val activeTrayId: Int? = null,
     val lacksDeveloperMode: Boolean = false,
+    val speedLevel: PrintSpeedLevel? = null,
+    /** Whether the current job allows skipping failed objects. */
+    val allowSkipParts: Boolean? = null,
+    /** Number of printable objects on the current plate, when reported. */
+    val printableObjectsCount: Int? = null,
     /**
      * False for a PrintBuddy printer that isn't a Bambu Lab one (Klipper, Prusa, ...), which has
      * no AMS slot refresh. Bambuddy never sets it.

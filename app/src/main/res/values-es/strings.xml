@@ -560,4 +560,21 @@
     <string name="spool_preset_none_found">No se encontraron perfiles de filamento en el servidor.</string>
     <string name="spool_preset_load_failed">No se pudieron cargar los perfiles desde Bambuddy.</string>
     <string name="spool_preset_save_failed">No se pudo guardar el perfil</string>
+    <string name="detail_speed">Velocidad</string>
+    <string name="detail_speed_silent">Silencioso</string>
+    <string name="detail_speed_standard">Estándar</string>
+    <string name="detail_speed_sport">Sport</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN desactivado</string>
+    <string name="detail_skip_objects">Omitir objetos</string>
+    <string name="detail_skip_objects_count">Omitir objetos (%1$d)</string>
+    <string name="skip_objects_none">La impresora aún no ha informado de objetos seleccionables para esta placa.</string>
+    <string name="skip_objects_load_failed">No se pudieron cargar los objetos de la placa.</string>
+    <string name="skip_objects_dev_lan">El modo LAN para desarrolladores está desactivado. Se pueden ver los objetos, pero omitirlos requiere ese modo.</string>
+    <string name="skip_objects_list_header">Objetos (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d omitidos</string>
+    <string name="skip_objects_confirm_title">¿Omitir los objetos seleccionados?</string>
+    <string name="skip_objects_confirm_message">Los objetos omitidos no se pueden reanudar durante esta impresión.</string>
+    <string name="skip_objects_submit">Omitir %1$d seleccionados</string>
+    <string name="skip_objects_action">Omitir</string>
 </resources>

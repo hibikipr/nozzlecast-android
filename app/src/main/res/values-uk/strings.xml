@@ -572,4 +572,21 @@
     <string name="spool_preset_none_found">На сервері не знайдено пресетів філаменту.</string>
     <string name="spool_preset_load_failed">Не вдалося завантажити пресети з Bambuddy.</string>
     <string name="spool_preset_save_failed">Не вдалося зберегти пресет</string>
+    <string name="detail_speed">Швидкість</string>
+    <string name="detail_speed_silent">Тихий</string>
+    <string name="detail_speed_standard">Стандарт</string>
+    <string name="detail_speed_sport">Спорт</string>
+    <string name="detail_speed_ludicrous">Ludicrous</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN вимк.</string>
+    <string name="detail_skip_objects">Пропуск об’єктів</string>
+    <string name="detail_skip_objects_count">Пропуск об’єктів (%1$d)</string>
+    <string name="skip_objects_none">Принтер ще не повідомив про об’єкти, які можна вибрати на цій пластині.</string>
+    <string name="skip_objects_load_failed">Не вдалося завантажити об’єкти пластини.</string>
+    <string name="skip_objects_dev_lan">Режим LAN розробника вимкнено. Об’єкти можна переглядати, але для пропуску потрібен цей режим.</string>
+    <string name="skip_objects_list_header">Об’єкти (%1$d)</string>
+    <string name="skip_objects_skipped_count">Пропущено: %1$d</string>
+    <string name="skip_objects_confirm_title">Пропустити вибрані об’єкти?</string>
+    <string name="skip_objects_confirm_message">Пропущені об’єкти не можна відновити під час цього друку.</string>
+    <string name="skip_objects_submit">Пропустити вибрані: %1$d</string>
+    <string name="skip_objects_action">Пропустити</string>
 </resources>

@@ -554,4 +554,21 @@
     <string name="spool_preset_none_found">サーバーにフィラメントのプリセットが見つかりません。</string>
     <string name="spool_preset_load_failed">Bambuddyからプリセットを読み込めませんでした。</string>
     <string name="spool_preset_save_failed">プリセットを保存できませんでした</string>
+    <string name="detail_speed">速度</string>
+    <string name="detail_speed_silent">サイレント</string>
+    <string name="detail_speed_standard">標準</string>
+    <string name="detail_speed_sport">スポーツ</string>
+    <string name="detail_speed_ludicrous">ルーディクラス</string>
+    <string name="detail_speed_dev_lan_off">Dev LAN オフ</string>
+    <string name="detail_skip_objects">オブジェクトをスキップ</string>
+    <string name="detail_skip_objects_count">オブジェクトをスキップ (%1$d)</string>
+    <string name="skip_objects_none">このプレートの選択可能なオブジェクトはまだプリンターから報告されていません。</string>
+    <string name="skip_objects_load_failed">プレートのオブジェクトを読み込めませんでした。</string>
+    <string name="skip_objects_dev_lan">デベロッパーLANモードがオフです。オブジェクトは確認できますが、スキップにはこのモードが必要です。</string>
+    <string name="skip_objects_list_header">オブジェクト (%1$d)</string>
+    <string name="skip_objects_skipped_count">%1$d 件スキップ済み</string>
+    <string name="skip_objects_confirm_title">選択したオブジェクトをスキップしますか？</string>
+    <string name="skip_objects_confirm_message">スキップしたオブジェクトは、この印刷中は再開できません。</string>
+    <string name="skip_objects_submit">選択した %1$d 件をスキップ</string>
+    <string name="skip_objects_action">スキップ</string>
 </resources>

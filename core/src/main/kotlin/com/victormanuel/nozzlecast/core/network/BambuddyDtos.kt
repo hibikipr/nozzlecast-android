@@ -143,6 +143,10 @@ data class BambuddyStatusDto(
     @SerialName("awaiting_plate_clear") val awaitingPlateClear: Boolean? = null,
     @SerialName("tray_now") val trayNow: Int? = null,
     @SerialName("stg_cur_name") val stgCurName: String? = null,
+    /** 1 Silent, 2 Standard, 3 Sport, 4 Ludicrous. */
+    @SerialName("speed_level") val speedLevel: Int? = null,
+    @SerialName("allow_skip_parts") val allowSkipParts: Boolean? = null,
+    @SerialName("printable_objects_count") val printableObjectsCount: Int? = null,
 )
 
 @Serializable
