@@ -637,4 +637,20 @@
     <string name="reprint_ams_slot_format">%1$s · Слот %2$d</string>
     <string name="reprint_external_left">Внешний (левый)</string>
     <string name="reprint_external_right">Внешний (правый)</string>
+    <string name="prints_segment_library">Библиотека</string>
+    <string name="library_files">Файлы</string>
+    <string name="library_projects">Проекты</string>
+    <string name="library_demo">Библиотека и проекты загружаются с вашего сервера Bambuddy. Подключите его в настройках.</string>
+    <string name="library_filter_hint">Фильтр файлов и папок</string>
+    <string name="library_root">Корень</string>
+    <string name="library_load_error">Не удалось загрузить библиотеку: %1$s</string>
+    <string name="library_empty_folder">Эта папка пуста.</string>
+    <string name="library_file_count">Файлов: %1$d</string>
+    <string name="library_no_projects">На сервере не найдено проектов.</string>
+    <string name="library_project_done_of">Готово %1$d из %2$d</string>
+    <string name="library_project_done">Готово: %1$d</string>
+    <string name="library_project_prints">Печатей: %1$d</string>
+    <string name="library_project_queued">В очереди: %1$d</string>
+    <string name="library_print">Печать</string>
+    <string name="library_project_no_files">К этому проекту пока не привязаны файлы библиотеки.</string>
 </resources>

@@ -625,4 +625,20 @@
     <string name="reprint_ams_slot_format">%1$s · Emplacement %2$d</string>
     <string name="reprint_external_left">Externe (gauche)</string>
     <string name="reprint_external_right">Externe (droite)</string>
+    <string name="prints_segment_library">Bibliothèque</string>
+    <string name="library_files">Fichiers</string>
+    <string name="library_projects">Projets</string>
+    <string name="library_demo">La bibliothèque et les projets viennent de votre serveur Bambuddy. Connectez-en un dans les réglages.</string>
+    <string name="library_filter_hint">Filtrer fichiers ou dossiers</string>
+    <string name="library_root">Racine</string>
+    <string name="library_load_error">Impossible de charger la bibliothèque : %1$s</string>
+    <string name="library_empty_folder">Ce dossier est vide.</string>
+    <string name="library_file_count">%1$d fichiers</string>
+    <string name="library_no_projects">Aucun projet trouvé sur votre serveur.</string>
+    <string name="library_project_done_of">%1$d/%2$d terminés</string>
+    <string name="library_project_done">%1$d terminés</string>
+    <string name="library_project_prints">%1$d impressions</string>
+    <string name="library_project_queued">%1$d en file</string>
+    <string name="library_print">Imprimer</string>
+    <string name="library_project_no_files">Aucun fichier de la bibliothèque n\'est encore lié à ce projet.</string>
 </resources>

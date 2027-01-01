@@ -637,4 +637,20 @@
     <string name="reprint_ams_slot_format">%1$s · Слот %2$d</string>
     <string name="reprint_external_left">Зовнішній (лівий)</string>
     <string name="reprint_external_right">Зовнішній (правий)</string>
+    <string name="prints_segment_library">Бібліотека</string>
+    <string name="library_files">Файли</string>
+    <string name="library_projects">Проєкти</string>
+    <string name="library_demo">Бібліотека й проєкти надходять із вашого сервера Bambuddy. Підключіть його в налаштуваннях.</string>
+    <string name="library_filter_hint">Фільтр файлів і тек</string>
+    <string name="library_root">Корінь</string>
+    <string name="library_load_error">Не вдалося завантажити бібліотеку: %1$s</string>
+    <string name="library_empty_folder">Ця тека порожня.</string>
+    <string name="library_file_count">Файлів: %1$d</string>
+    <string name="library_no_projects">На сервері не знайдено проєктів.</string>
+    <string name="library_project_done_of">Готово %1$d з %2$d</string>
+    <string name="library_project_done">Готово: %1$d</string>
+    <string name="library_project_prints">Друків: %1$d</string>
+    <string name="library_project_queued">У черзі: %1$d</string>
+    <string name="library_print">Друк</string>
+    <string name="library_project_no_files">До цього проєкту ще не прив\'язано файлів бібліотеки.</string>
 </resources>

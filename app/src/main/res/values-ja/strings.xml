@@ -619,4 +619,20 @@
     <string name="reprint_ams_slot_format">%1$s · スロット %2$d</string>
     <string name="reprint_external_left">外部（左）</string>
     <string name="reprint_external_right">外部（右）</string>
+    <string name="prints_segment_library">ライブラリ</string>
+    <string name="library_files">ファイル</string>
+    <string name="library_projects">プロジェクト</string>
+    <string name="library_demo">ライブラリとプロジェクトはBambuddyサーバーから取得します。設定で接続してください。</string>
+    <string name="library_filter_hint">ファイルやフォルダーを絞り込む</string>
+    <string name="library_root">ルート</string>
+    <string name="library_load_error">ライブラリを読み込めませんでした: %1$s</string>
+    <string name="library_empty_folder">このフォルダーは空です。</string>
+    <string name="library_file_count">%1$d ファイル</string>
+    <string name="library_no_projects">サーバーにプロジェクトが見つかりません。</string>
+    <string name="library_project_done_of">%1$d/%2$d 完了</string>
+    <string name="library_project_done">%1$d 完了</string>
+    <string name="library_project_prints">%1$d 件の印刷</string>
+    <string name="library_project_queued">%1$d 件キュー中</string>
+    <string name="library_print">印刷</string>
+    <string name="library_project_no_files">このプロジェクトにはまだライブラリファイルがリンクされていません。</string>
 </resources>

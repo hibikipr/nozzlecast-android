@@ -619,4 +619,20 @@
     <string name="reprint_ams_slot_format">%1$s · 槽位 %2$d</string>
     <string name="reprint_external_left">外置（左）</string>
     <string name="reprint_external_right">外置（右）</string>
+    <string name="prints_segment_library">資料庫</string>
+    <string name="library_files">檔案</string>
+    <string name="library_projects">專案</string>
+    <string name="library_demo">資料庫和專案來自您的 Bambuddy 伺服器。請在設定中連線。</string>
+    <string name="library_filter_hint">篩選檔案或資料夾</string>
+    <string name="library_root">根目錄</string>
+    <string name="library_load_error">無法載入資料庫：%1$s</string>
+    <string name="library_empty_folder">此資料夾是空的。</string>
+    <string name="library_file_count">%1$d 個檔案</string>
+    <string name="library_no_projects">在您的伺服器上找不到專案。</string>
+    <string name="library_project_done_of">已完成 %1$d/%2$d</string>
+    <string name="library_project_done">已完成 %1$d</string>
+    <string name="library_project_prints">%1$d 次列印</string>
+    <string name="library_project_queued">%1$d 個排隊中</string>
+    <string name="library_print">列印</string>
+    <string name="library_project_no_files">此專案尚未關聯任何資料庫檔案。</string>
 </resources>

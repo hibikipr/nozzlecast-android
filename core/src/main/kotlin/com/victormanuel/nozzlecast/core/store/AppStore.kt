@@ -1,5 +1,8 @@
 package com.victormanuel.nozzlecast.core.store
 
+import com.victormanuel.nozzlecast.core.model.LibraryFile
+import com.victormanuel.nozzlecast.core.model.LibraryFolder
+import com.victormanuel.nozzlecast.core.model.LibraryProject
 import com.victormanuel.nozzlecast.core.model.QueueTodoGroup
 import com.victormanuel.nozzlecast.core.network.BambuddyFilamentRequirementsDto
 import com.victormanuel.nozzlecast.core.network.BambuddyQueueCreateBody
@@ -121,6 +124,11 @@ data class AppState(
     val archivedSpools: List<Spool> = emptyList(),
     val queue: List<QueuedPrint> = emptyList(),
     val storageLocations: List<StorageLocation> = emptyList(),
+    val libraryFolders: List<LibraryFolder> = emptyList(),
+    val libraryFiles: List<LibraryFile> = emptyList(),
+    val libraryProjects: List<LibraryProject> = emptyList(),
+    val isLoadingLibrary: Boolean = false,
+    val libraryLoadError: String? = null,
     val queueTodoGroups: List<QueueTodoGroup> = emptyList(),
     val queueTodoCount: Int = 0,
     val printHistory: List<PrintRecord> = emptyList(),
@@ -1908,6 +1916,62 @@ class AppStore(
             ),
         )
         loadPrints()
+    }
+
+    suspend fun loadLibrary(folderId: Int?) {
+        if (_state.value.isShowingDemoData) return
+        val client = currentClient() ?: return
+        _state.update { it.copy(isLoadingLibrary = true, libraryLoadError = null) }
+        try {
+            val (folders, files) = coroutineScope {
+                val foldersDeferred = async { client.libraryFolders() }
+                val filesDeferred = async { client.libraryFiles(folderId = folderId) }
+                foldersDeferred.await() to filesDeferred.await()
+            }
+            _state.update {
+                it.copy(
+                    libraryFolders = folders.map(LibraryFolder::map),
+                    libraryFiles = files.map(LibraryFile::map),
+                    isLoadingLibrary = false,
+                )
+            }
+        } catch (e: CancellationException) {
+            _state.update { it.copy(isLoadingLibrary = false) }
+            throw e
+        } catch (e: Throwable) {
+            _state.update { it.copy(isLoadingLibrary = false, libraryLoadError = e.message ?: "Couldn't load the library") }
+        }
+    }
+
+    suspend fun loadProjects() {
+        if (_state.value.isShowingDemoData) return
+        val client = currentClient() ?: return
+        _state.update { it.copy(isLoadingLibrary = true, libraryLoadError = null) }
+        try {
+            val projects = client.projects().map(LibraryProject::map)
+            _state.update { it.copy(libraryProjects = projects, isLoadingLibrary = false) }
+        } catch (e: CancellationException) {
+            _state.update { it.copy(isLoadingLibrary = false) }
+            throw e
+        } catch (e: Throwable) {
+            _state.update { it.copy(isLoadingLibrary = false, libraryLoadError = e.message ?: "Couldn't load projects") }
+        }
+    }
+
+    suspend fun projectFiles(projectId: Int): List<LibraryFile> {
+        val client = currentClient() ?: return emptyList()
+        return client.libraryFiles(projectId = projectId).map(LibraryFile::map)
+    }
+
+    suspend fun libraryThumbnail(fileId: Int): ByteArray? {
+        val client = currentClient() ?: return null
+        return try {
+            client.libraryFileThumbnailData(fileId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     suspend fun loadArchiveCover(record: PrintRecord) {

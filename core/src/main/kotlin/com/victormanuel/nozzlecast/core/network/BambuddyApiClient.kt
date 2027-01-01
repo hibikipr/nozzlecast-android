@@ -450,6 +450,20 @@ class BambuddyApiClient(
         return TimelapseDownload.of(send("/api/v1/archives/$archiveId/timelapse", longTransferMs = TIMELAPSE_TIMEOUT_MS))
     }
 
+    suspend fun libraryFolders(): List<BambuddyLibraryFolderDto> = get("/api/v1/library/folders")
+
+    /** Files in one folder, or a project's linked files, or (neither) the root plus everything unfiled. */
+    suspend fun libraryFiles(folderId: Int? = null, projectId: Int? = null): List<BambuddyLibraryFileDto> {
+        val query = when {
+            folderId != null -> listOf("folder_id" to folderId.toString())
+            projectId != null -> listOf("project_id" to projectId.toString(), "include_root" to "false")
+            else -> listOf("include_root" to "true")
+        }
+        return get("/api/v1/library/files", query)
+    }
+
+    suspend fun projects(): List<BambuddyProjectDto> = get("/api/v1/projects/")
+
     /** Filament slots an archived 3MF uses, optionally for one plate. */
     suspend fun archiveFilamentRequirements(archiveId: Int, plateId: Int? = null): BambuddyFilamentRequirementsDto =
         withServerDetail {

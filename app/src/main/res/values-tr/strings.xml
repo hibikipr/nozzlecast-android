@@ -625,4 +625,20 @@
     <string name="reprint_ams_slot_format">%1$s · Yuva %2$d</string>
     <string name="reprint_external_left">Harici (sol)</string>
     <string name="reprint_external_right">Harici (sağ)</string>
+    <string name="prints_segment_library">Kitaplık</string>
+    <string name="library_files">Dosyalar</string>
+    <string name="library_projects">Projeler</string>
+    <string name="library_demo">Kitaplık ve projeler Bambuddy sunucunuzdan gelir. Ayarlar\'dan bir sunucu bağlayın.</string>
+    <string name="library_filter_hint">Dosya veya klasör filtrele</string>
+    <string name="library_root">Kök</string>
+    <string name="library_load_error">Kitaplık yüklenemedi: %1$s</string>
+    <string name="library_empty_folder">Bu klasör boş.</string>
+    <string name="library_file_count">%1$d dosya</string>
+    <string name="library_no_projects">Sunucunuzda proje bulunamadı.</string>
+    <string name="library_project_done_of">%1$d/%2$d tamamlandı</string>
+    <string name="library_project_done">%1$d tamamlandı</string>
+    <string name="library_project_prints">%1$d baskı</string>
+    <string name="library_project_queued">%1$d sırada</string>
+    <string name="library_print">Yazdır</string>
+    <string name="library_project_no_files">Bu projeye henüz kitaplık dosyası bağlanmadı.</string>
 </resources>

@@ -625,4 +625,20 @@
     <string name="reprint_ams_slot_format">%1$s · Slot %2$d</string>
     <string name="reprint_external_left">Extern (links)</string>
     <string name="reprint_external_right">Extern (rechts)</string>
+    <string name="prints_segment_library">Bibliotheek</string>
+    <string name="library_files">Bestanden</string>
+    <string name="library_projects">Projecten</string>
+    <string name="library_demo">Bibliotheek en projecten komen van je Bambuddy-server. Verbind er een in Instellingen.</string>
+    <string name="library_filter_hint">Bestanden of mappen filteren</string>
+    <string name="library_root">Hoofdmap</string>
+    <string name="library_load_error">Bibliotheek laden mislukt: %1$s</string>
+    <string name="library_empty_folder">Deze map is leeg.</string>
+    <string name="library_file_count">%1$d bestanden</string>
+    <string name="library_no_projects">Geen projecten gevonden op je server.</string>
+    <string name="library_project_done_of">%1$d/%2$d klaar</string>
+    <string name="library_project_done">%1$d klaar</string>
+    <string name="library_project_prints">%1$d prints</string>
+    <string name="library_project_queued">%1$d in wachtrij</string>
+    <string name="library_print">Printen</string>
+    <string name="library_project_no_files">Er zijn nog geen bibliotheekbestanden aan dit project gekoppeld.</string>
 </resources>

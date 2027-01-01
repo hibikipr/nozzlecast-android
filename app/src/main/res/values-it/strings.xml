@@ -625,4 +625,20 @@
     <string name="reprint_ams_slot_format">%1$s · Slot %2$d</string>
     <string name="reprint_external_left">Esterno (sinistra)</string>
     <string name="reprint_external_right">Esterno (destra)</string>
+    <string name="prints_segment_library">Libreria</string>
+    <string name="library_files">File</string>
+    <string name="library_projects">Progetti</string>
+    <string name="library_demo">Libreria e progetti provengono dal tuo server Bambuddy. Collegane uno nelle impostazioni.</string>
+    <string name="library_filter_hint">Filtra file o cartelle</string>
+    <string name="library_root">Radice</string>
+    <string name="library_load_error">Impossibile caricare la libreria: %1$s</string>
+    <string name="library_empty_folder">Questa cartella è vuota.</string>
+    <string name="library_file_count">%1$d file</string>
+    <string name="library_no_projects">Nessun progetto trovato sul tuo server.</string>
+    <string name="library_project_done_of">%1$d/%2$d completati</string>
+    <string name="library_project_done">%1$d completati</string>
+    <string name="library_project_prints">%1$d stampe</string>
+    <string name="library_project_queued">%1$d in coda</string>
+    <string name="library_print">Stampa</string>
+    <string name="library_project_no_files">Nessun file della libreria è ancora collegato a questo progetto.</string>
 </resources>

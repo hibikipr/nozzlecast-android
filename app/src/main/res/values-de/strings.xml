@@ -625,4 +625,20 @@
     <string name="reprint_ams_slot_format">%1$s · Slot %2$d</string>
     <string name="reprint_external_left">Extern (links)</string>
     <string name="reprint_external_right">Extern (rechts)</string>
+    <string name="prints_segment_library">Bibliothek</string>
+    <string name="library_files">Dateien</string>
+    <string name="library_projects">Projekte</string>
+    <string name="library_demo">Bibliothek und Projekte kommen von deinem Bambuddy-Server. Verbinde einen in den Einstellungen.</string>
+    <string name="library_filter_hint">Dateien oder Ordner filtern</string>
+    <string name="library_root">Stamm</string>
+    <string name="library_load_error">Bibliothek konnte nicht geladen werden: %1$s</string>
+    <string name="library_empty_folder">Dieser Ordner ist leer.</string>
+    <string name="library_file_count">%1$d Dateien</string>
+    <string name="library_no_projects">Auf deinem Server wurden keine Projekte gefunden.</string>
+    <string name="library_project_done_of">%1$d/%2$d fertig</string>
+    <string name="library_project_done">%1$d fertig</string>
+    <string name="library_project_prints">%1$d Drucke</string>
+    <string name="library_project_queued">%1$d in Warteschlange</string>
+    <string name="library_print">Drucken</string>
+    <string name="library_project_no_files">Mit diesem Projekt sind noch keine Bibliotheksdateien verknüpft.</string>
 </resources>

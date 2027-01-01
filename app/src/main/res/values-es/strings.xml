@@ -625,4 +625,20 @@
     <string name="reprint_ams_slot_format">%1$s · Ranura %2$d</string>
     <string name="reprint_external_left">Externo (izquierda)</string>
     <string name="reprint_external_right">Externo (derecha)</string>
+    <string name="prints_segment_library">Biblioteca</string>
+    <string name="library_files">Archivos</string>
+    <string name="library_projects">Proyectos</string>
+    <string name="library_demo">La biblioteca y los proyectos vienen de tu servidor Bambuddy. Conecta uno en Ajustes.</string>
+    <string name="library_filter_hint">Filtrar archivos o carpetas</string>
+    <string name="library_root">Raíz</string>
+    <string name="library_load_error">No se pudo cargar la biblioteca: %1$s</string>
+    <string name="library_empty_folder">Esta carpeta está vacía.</string>
+    <string name="library_file_count">%1$d archivos</string>
+    <string name="library_no_projects">No se encontraron proyectos en tu servidor.</string>
+    <string name="library_project_done_of">%1$d/%2$d hechos</string>
+    <string name="library_project_done">%1$d hechos</string>
+    <string name="library_project_prints">%1$d impresiones</string>
+    <string name="library_project_queued">%1$d en cola</string>
+    <string name="library_print">Imprimir</string>
+    <string name="library_project_no_files">Aún no hay archivos de la biblioteca vinculados a este proyecto.</string>
 </resources>

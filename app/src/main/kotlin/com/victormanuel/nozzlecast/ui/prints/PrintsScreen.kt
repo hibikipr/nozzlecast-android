@@ -64,6 +64,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.victormanuel.nozzlecast.R
+import com.victormanuel.nozzlecast.core.model.LibraryFile
+import com.victormanuel.nozzlecast.core.model.LibraryProject
 import com.victormanuel.nozzlecast.core.model.PrintRecord
 import com.victormanuel.nozzlecast.core.model.PrintVerdict
 import com.victormanuel.nozzlecast.core.model.QueueJob
@@ -88,6 +90,7 @@ import kotlin.math.roundToInt
 private enum class PrintsSegment(val title: String) {
     QUEUE("Queue"),
     HISTORY("History"),
+    LIBRARY("Library"),
     STATS("Stats"),
 }
 
@@ -123,11 +126,20 @@ fun PrintsScreen(
     var openedQueueJobId by remember { mutableStateOf<Int?>(null) }
     var timelapseRecord by remember { mutableStateOf<PrintRecord?>(null) }
     var reprintRecord by remember { mutableStateOf<PrintRecord?>(null) }
+    val libraryNav = remember { LibraryNav() }
+    var reprintFile by remember { mutableStateOf<LibraryFile?>(null) }
+    var openedProject by remember { mutableStateOf<LibraryProject?>(null) }
     var isLoadingMore by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.isShowingDemoData, state.connectionStatus) {
         if (!state.isShowingDemoData) {
             appStore.loadPrints()
+        }
+    }
+
+    LaunchedEffect(segment, libraryNav.mode, libraryNav.currentFolderId, state.isShowingDemoData, state.connectionStatus) {
+        if (segment == PrintsSegment.LIBRARY && !state.isShowingDemoData) {
+            if (libraryNav.mode == LibraryMode.FILES) appStore.loadLibrary(libraryNav.currentFolderId) else appStore.loadProjects()
         }
     }
 
@@ -199,6 +211,7 @@ fun PrintsScreen(
                             val segLabel = when (item) {
                                 PrintsSegment.QUEUE -> stringResource(R.string.prints_segment_queue)
                                 PrintsSegment.HISTORY -> stringResource(R.string.prints_segment_history)
+                                PrintsSegment.LIBRARY -> stringResource(R.string.prints_segment_library)
                                 PrintsSegment.STATS -> stringResource(R.string.prints_segment_stats)
                             }
                             SegmentedButton(
@@ -223,6 +236,14 @@ fun PrintsScreen(
 
                 if (segment == PrintsSegment.STATS) {
                     printStatsItems(state, statsRange) { statsRange = it }
+                } else if (segment == PrintsSegment.LIBRARY) {
+                    libraryItems(
+                        state = state,
+                        nav = libraryNav,
+                        onPrintFile = { file -> reprintFile = file },
+                        onOpenProject = { project -> openedProject = project },
+                        appStore = appStore,
+                    )
                 } else if (!state.hasLoadedPrints && state.isLoadingPrints && !state.isShowingDemoData) {
                     item(key = "loading") {
                         Box(
@@ -296,7 +317,7 @@ fun PrintsScreen(
                             }
                         }
 
-                        PrintsSegment.STATS -> Unit
+                        PrintsSegment.STATS, PrintsSegment.LIBRARY -> Unit
 
                         PrintsSegment.HISTORY -> {
                             item(key = "history-filters") {
@@ -412,6 +433,28 @@ fun PrintsScreen(
         }
     }
 
+    reprintFile?.let { file ->
+        ReprintSheet(
+            source = ReprintSource.LibraryFile(
+                fileId = file.id,
+                title = file.displayName,
+                subtitle = listOfNotNull(file.formattedDuration, file.filamentUsedGrams?.takeIf { it > 0 }?.let { "${it.toInt()} g" })
+                    .joinToString(" · ").ifEmpty { null },
+                slicedForModel = file.slicedForModel,
+            ),
+            state = state,
+            appStore = appStore,
+            onDismiss = { reprintFile = null },
+        )
+    }
+    openedProject?.let { project ->
+        ProjectFilesSheet(
+            project = project,
+            appStore = appStore,
+            onPrintFile = { file -> reprintFile = file },
+            onDismiss = { openedProject = null },
+        )
+    }
     reprintRecord?.let { record ->
         ReprintSheet(
             source = ReprintSource.Archive(
