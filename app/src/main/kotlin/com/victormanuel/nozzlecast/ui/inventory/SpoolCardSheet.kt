@@ -252,7 +252,7 @@ fun SpoolCardSheet(
     }
 
     if (isPrintingLabel && current != null) {
-        LabelPrinterSheet(spool = current, onDismiss = { isPrintingLabel = false })
+        LabelPrinterSheet(spool = current, appStore = appStore, onDismiss = { isPrintingLabel = false })
     }
 
     if (isEditing && current != null) {

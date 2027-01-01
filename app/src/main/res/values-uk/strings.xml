@@ -653,4 +653,26 @@
     <string name="library_project_queued">У черзі: %1$d</string>
     <string name="library_print">Друк</string>
     <string name="library_project_no_files">До цього проєкту ще не прив\'язано файлів бібліотеки.</string>
+    <string name="label_printer_server_chip">Сервер Bambuddy (Brother QL)</string>
+    <string name="label_server_status">Стан</string>
+    <string name="label_server_configured">Налаштовано</string>
+    <string name="label_server_not_configured">Не налаштовано</string>
+    <string name="label_server_tape">Стрічка</string>
+    <string name="label_server_length">Довжина етикетки</string>
+    <string name="label_server_die_cut">%1$d мм (висічка)</string>
+    <string name="label_server_refresh">Оновити стан сервера</string>
+    <string name="label_server_test">Друк тестової етикетки</string>
+    <string name="label_server_footer">Налаштуйте мережевий принтер Brother QL у Bambuddy: Налаштування, Принтер етикеток. Етикетки створює та друкує сервер.</string>
+    <string name="wall_mode_cd">Настінний режим</string>
+    <string name="wall_printing_count">Друкує: %1$d</string>
+    <string name="wall_attention_count">Потребують уваги: %1$d</string>
+    <string name="wall_refresh">Оновити</string>
+    <string name="wall_exit">Вийти</string>
+    <string name="wall_need_action">Потребують дії: %1$d</string>
+    <string name="wall_next">Далі: %1$s</string>
+    <string name="wall_layer">Шар %1$d/%2$d</string>
+    <string name="wall_light_on">Світло ввімк.</string>
+    <string name="wall_light_off">Світло вимк.</string>
+    <string name="wall_pause">Пауза</string>
+    <string name="wall_resume">Продовжити</string>
 </resources>

@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Size
 import com.victormanuel.nozzlecast.core.network.DailyPrintActivity
 import java.time.format.DateTimeFormatter
@@ -202,16 +203,32 @@ private fun OutcomeCard(state: AppState, stats: BambuddyArchiveStatsDto) {
         Triple(stringResource(R.string.stats_outcome_cancelled), stats.cancelledPrints ?: 0, NCColor.StatusWarning),
     )
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(10.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            for ((_, count, color) in parts) {
-                if (count > 0) Box(Modifier.weight(count.toFloat()).fillMaxHeight().clip(CircleShape).background(color))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            val total = parts.sumOf { it.second }
+            Canvas(Modifier.size(92.dp)) {
+                val stroke = 92.dp.toPx() * 0.19f
+                val inset = stroke / 2
+                val arcSize = Size(size.width - stroke, size.height - stroke)
+                if (total <= 0) {
+                    drawArc(NCColor.WellAlt, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+                } else {
+                    val shown = parts.filter { it.second > 0 }
+                    val gap = if (shown.size > 1) 4f else 0f
+                    var start = -90f
+                    for ((_, count, color) in shown) {
+                        val sweep = 360f * count / total
+                        drawArc(color, start + gap / 2, (sweep - gap).coerceAtLeast(1f), false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+                        start += sweep
+                    }
+                }
             }
-        }
-        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            for ((label, count, color) in parts) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-                    Text("$label $count", color = NCColor.TextSecondary, fontSize = 12.5.sp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                for ((label, count, color) in parts) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+                        Text(label, color = NCColor.TextSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        Text(count.toString(), color = NCColor.TextPrimary, fontSize = 13.sp)
+                    }
                 }
             }
         }

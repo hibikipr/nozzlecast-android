@@ -641,4 +641,26 @@
     <string name="library_project_queued">%1$d in Warteschlange</string>
     <string name="library_print">Drucken</string>
     <string name="library_project_no_files">Mit diesem Projekt sind noch keine Bibliotheksdateien verknüpft.</string>
+    <string name="label_printer_server_chip">Bambuddy-Server (Brother QL)</string>
+    <string name="label_server_status">Status</string>
+    <string name="label_server_configured">Eingerichtet</string>
+    <string name="label_server_not_configured">Nicht eingerichtet</string>
+    <string name="label_server_tape">Band</string>
+    <string name="label_server_length">Etikettenlänge</string>
+    <string name="label_server_die_cut">%1$d mm (gestanzt)</string>
+    <string name="label_server_refresh">Serverstatus aktualisieren</string>
+    <string name="label_server_test">Testetikett drucken</string>
+    <string name="label_server_footer">Richte deinen Brother-QL-Netzwerkdrucker in Bambuddy unter Einstellungen, Etikettendrucker ein. Etiketten werden von deinem Server erstellt und gedruckt.</string>
+    <string name="wall_mode_cd">Wandmodus</string>
+    <string name="wall_printing_count">%1$d druckt</string>
+    <string name="wall_attention_count">%1$d brauchen Aufmerksamkeit</string>
+    <string name="wall_refresh">Aktualisieren</string>
+    <string name="wall_exit">Beenden</string>
+    <string name="wall_need_action">%1$d brauchen eine Aktion</string>
+    <string name="wall_next">Als Nächstes: %1$s</string>
+    <string name="wall_layer">Schicht %1$d/%2$d</string>
+    <string name="wall_light_on">Licht an</string>
+    <string name="wall_light_off">Licht aus</string>
+    <string name="wall_pause">Pause</string>
+    <string name="wall_resume">Fortsetzen</string>
 </resources>

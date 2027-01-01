@@ -679,4 +679,26 @@
     <string name="library_project_queued">%1$d queued</string>
     <string name="library_print">Print</string>
     <string name="library_project_no_files">No library files are linked to this project yet.</string>
+    <string name="label_printer_server_chip">Bambuddy server (Brother QL)</string>
+    <string name="label_server_status">Status</string>
+    <string name="label_server_configured">Configured</string>
+    <string name="label_server_not_configured">Not configured</string>
+    <string name="label_server_tape">Tape</string>
+    <string name="label_server_length">Label length</string>
+    <string name="label_server_die_cut">%1$d mm (die-cut)</string>
+    <string name="label_server_refresh">Refresh server status</string>
+    <string name="label_server_test">Print test label</string>
+    <string name="label_server_footer">Configure your network Brother QL printer in Bambuddy under Settings, Label Printer. Labels are rendered and printed by your server.</string>
+    <string name="wall_mode_cd">Wall Mode</string>
+    <string name="wall_printing_count">%1$d printing</string>
+    <string name="wall_attention_count">%1$d need attention</string>
+    <string name="wall_refresh">Refresh</string>
+    <string name="wall_exit">Exit</string>
+    <string name="wall_need_action">%1$d need action</string>
+    <string name="wall_next">Next: %1$s</string>
+    <string name="wall_layer">Layer %1$d/%2$d</string>
+    <string name="wall_light_on">Light on</string>
+    <string name="wall_light_off">Light off</string>
+    <string name="wall_pause">Pause</string>
+    <string name="wall_resume">Resume</string>
 </resources>

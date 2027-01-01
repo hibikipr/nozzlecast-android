@@ -450,6 +450,28 @@ class BambuddyApiClient(
         return TimelapseDownload.of(send("/api/v1/archives/$archiveId/timelapse", longTransferMs = TIMELAPSE_TIMEOUT_MS))
     }
 
+    suspend fun uiFlags(): BambuddyUiFlagsDto = get("/api/v1/settings/ui-flags")
+
+    suspend fun printServerSpoolLabels(spoolIds: List<Int>, tape: String, lengthMm: Double): BambuddyLabelPrintJobDto {
+        val path = when (inventory) {
+            InventoryBackend.BUILT_IN -> "/api/v1/inventory/labels/print"
+            InventoryBackend.SPOOLMAN -> "/api/v1/spoolman/labels/print"
+        }
+        return withServerDetail {
+            sendJson(
+                path,
+                HttpMethod.Post,
+                BambuddyLabelPrintRequest(spoolIds, template = "roll", roll = BambuddyLabelRollSpec(tape, lengthMm), monochrome = true),
+            )
+        }
+    }
+
+    suspend fun labelPrintJob(jobId: String): BambuddyLabelPrintJobDto = get("/api/v1/labels/print-jobs/$jobId")
+
+    suspend fun testServerLabelPrinter() {
+        withServerDetail { send("/api/v1/settings/label-printer/test", HttpMethod.Post) }
+    }
+
     suspend fun libraryFolders(): List<BambuddyLibraryFolderDto> = get("/api/v1/library/folders")
 
     /** Files in one folder, or a project's linked files, or (neither) the root plus everything unfiled. */

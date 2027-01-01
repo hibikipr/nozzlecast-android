@@ -1,5 +1,10 @@
 package com.victormanuel.nozzlecast.ui.inventory
 
+import com.victormanuel.nozzlecast.core.network.ServerLabelPrinterStatus
+import com.victormanuel.nozzlecast.core.store.AppStore
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -62,13 +67,18 @@ import kotlinx.coroutines.launch
 /** Prints a spool label on a NIIMBOT D110/D110_M or a KATASYMBOL E11 over Bluetooth LE. Untested on hardware from the cloud build. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
+fun LabelPrinterSheet(spool: Spool, appStore: AppStore, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { LabelPrinterPreferences(context) }
     val renderer = remember { SpoolLabelRenderer(context) }
 
     var isKatasymbol by remember { mutableStateOf(prefs.kind == "katasymbol") }
+    var isServer by remember { mutableStateOf(prefs.kind == "server") }
+    val appState by appStore.state.collectAsState()
+    val serverStatus = appState.serverLabelPrinter
+    var serverLength by remember { mutableDoubleStateOf(prefs.serverLengthMm) }
+    LaunchedEffect(Unit) { appStore.refreshServerLabelPrinter() }
     var sizeIndex by remember { mutableIntStateOf(prefs.sizeIndex.coerceIn(0, LabelSize.ALL_D110.lastIndex)) }
     var kataSizeIndex by remember { mutableIntStateOf(prefs.katasymbolSizeIndex.coerceIn(0, LabelSize.ALL_D110.lastIndex)) }
     var kataDensity by remember { mutableFloatStateOf(prefs.katasymbolDensity.toFloat()) }
@@ -190,9 +200,53 @@ fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
             Text(stringResource(R.string.label_printer_title), fontSize = 17.sp, fontWeight = FontWeight.Bold)
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = !isKatasymbol, onClick = { isKatasymbol = false; found = emptyList(); status = null }, label = { Text("NIIMBOT D110") })
-                FilterChip(selected = isKatasymbol, onClick = { isKatasymbol = true; found = emptyList(); status = null }, label = { Text("KATASYMBOL E11") })
+                FilterChip(selected = !isKatasymbol && !isServer, onClick = { isKatasymbol = false; isServer = false; found = emptyList(); status = null }, label = { Text("NIIMBOT D110") })
+                FilterChip(selected = isKatasymbol && !isServer, onClick = { isKatasymbol = true; isServer = false; found = emptyList(); status = null }, label = { Text("KATASYMBOL E11") })
+                FilterChip(selected = isServer, onClick = { isServer = true; found = emptyList(); status = null }, label = { Text(stringResource(R.string.label_printer_server_chip)) })
             }
+
+            if (isServer) {
+                ServerLabelSection(
+                    status = serverStatus,
+                    length = serverLength,
+                    onLength = { serverLength = it; prefs.serverLengthMm = it },
+                    isBusy = isPrinting,
+                    message = status,
+                    failed = failed,
+                    onRefresh = { scope.launch { appStore.refreshServerLabelPrinter() } },
+                    onPrint = {
+                        prefs.kind = "server"
+                        isPrinting = true; failed = false; status = null
+                        scope.launch {
+                            try {
+                                appStore.printServerLabel(spool, serverStatus.tape, serverStatus.effectiveLengthMm(serverLength)) { }
+                                status = sent
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                failed = true; status = e.message ?: e.toString()
+                            } finally {
+                                isPrinting = false
+                            }
+                        }
+                    },
+                    onTest = {
+                        isPrinting = true; failed = false; status = null
+                        scope.launch {
+                            try {
+                                appStore.testServerLabelPrinter()
+                                status = sent
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                failed = true; status = e.message ?: e.toString()
+                            } finally {
+                                isPrinting = false
+                            }
+                        }
+                    },
+                )
+            } else {
 
             Image(bitmap = preview, contentDescription = null, filterQuality = FilterQuality.None, modifier = Modifier.align(Alignment.CenterHorizontally))
 
@@ -257,6 +311,62 @@ fun LabelPrinterSheet(spool: Spool, onDismiss: () -> Unit) {
                 },
             ) { Text(stringResource(if (isPrinting) R.string.label_printer_printing else R.string.label_printer_print)) }
             Text(stringResource(if (isKatasymbol) R.string.label_printer_footer_katasymbol else R.string.label_printer_footer), fontSize = 12.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
+    }
+}
+
+/** The server's Brother QL: the server renders and prints, so there is no Bluetooth, preview or density here. */
+@Composable
+private fun ServerLabelSection(
+    status: ServerLabelPrinterStatus,
+    length: Double,
+    onLength: (Double) -> Unit,
+    isBusy: Boolean,
+    message: String?,
+    failed: Boolean,
+    onRefresh: () -> Unit,
+    onPrint: () -> Unit,
+    onTest: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.label_server_status))
+            Text(
+                stringResource(if (status.configured) R.string.label_server_configured else R.string.label_server_not_configured),
+                color = if (status.configured) androidx.compose.ui.graphics.Color(0xFF34C759) else androidx.compose.ui.graphics.Color(0xFFF59E0B),
+            )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.label_server_tape))
+            Text("${status.tape} mm", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (status.isDieCutTape) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(stringResource(R.string.label_server_length))
+                Text(
+                    stringResource(R.string.label_server_die_cut, status.effectiveLengthMm(length).toInt()),
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            Text(stringResource(R.string.label_server_length))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ServerLabelPrinterStatus.LENGTH_OPTIONS_MM.forEach { option ->
+                    FilterChip(selected = option == length, onClick = { onLength(option) }, label = { Text("${option.toInt()} mm") })
+                }
+            }
+        }
+        OutlinedButton(onClick = onRefresh, enabled = !isBusy) { Text(stringResource(R.string.label_server_refresh)) }
+        message?.let {
+            Text(it, color = if (failed) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Button(modifier = Modifier.fillMaxWidth(), enabled = status.configured && !isBusy, onClick = onPrint) {
+            Text(stringResource(if (isBusy) R.string.label_printer_printing else R.string.label_printer_print))
+        }
+        OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = status.configured && !isBusy, onClick = onTest) {
+            Text(stringResource(R.string.label_server_test))
+        }
+        Text(stringResource(R.string.label_server_footer), fontSize = 12.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
