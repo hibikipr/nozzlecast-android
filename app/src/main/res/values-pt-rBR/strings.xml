@@ -581,4 +581,22 @@
     <string name="stats_energy_warming_up">O histórico de energia ainda está sendo preparado no seu servidor.</string>
     <string name="stats_section_activity">Atividade de impressão</string>
     <string name="stats_wear_row">Desgaste da impressora</string>
+    <string name="queue_todo_title">Requer ação</string>
+    <string name="queue_todo_plate_clear">Limpar a mesa</string>
+    <string name="queue_todo_plate_changer_empty">Reabastecer o trocador de mesas</string>
+    <string name="queue_todo_no_sd_card">Inserir cartão SD</string>
+    <string name="queue_todo_load_filament">Carregar filamento</string>
+    <string name="queue_todo_start_staged">Iniciar trabalho preparado</string>
+    <string name="queue_todo_sensor_interlock">Verificar o intertravamento da impressora</string>
+    <string name="queue_todo_power_on_failed">Falha ao ligar a tomada inteligente</string>
+    <string name="queue_todo_last_print_failed">A impressão anterior falhou</string>
+    <string name="queue_todo_restore_file">Restaurar arquivo ausente</string>
+    <string name="queue_todo_out_of_stock">Sem estoque</string>
+    <string name="queue_todo_needs_grams">Precisa de %1$d g</string>
+    <string name="queue_todo_mark_clear">Marcar mesa como limpa</string>
+    <string name="queue_todo_start">Iniciar</string>
+    <string name="inventory_location_filter">Local</string>
+    <string name="inventory_location_all">Todos os locais</string>
+    <string name="notifications_view_on_wiki">Ver na wiki da Bambu</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

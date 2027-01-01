@@ -414,6 +414,9 @@ class BambuddyApiClient(
 
     suspend fun queue(): List<BambuddyQueueItemDto> = get("/api/v1/queue/")
 
+    /** What the waiting queue needs a person for, grouped by printer (Bambuddy 1.4+; older servers 404). */
+    suspend fun queueTodo(): BambuddyQueueTodoResponseDto = get("/api/v1/queue/todo")
+
     /** One job of any status, finished ones included. 404 when it was deleted from the queue or the caller may not see it. */
     suspend fun queueItem(id: Int): BambuddyQueueItemDto = get("/api/v1/queue/$id")
 

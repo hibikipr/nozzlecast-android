@@ -235,6 +235,11 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   of a fixed 90 days. An Energy card (kWh, energy cost, a "still warming up" note) and a Printer wear cost row show
   when the server reports them. A failed slim request just leaves the activity card out. Unlike iOS there is no
   outcome donut.
+- **Queue To Do, nested locations, HMS links** (iOS PR 224). The Queue segment opens with a "Needs action" card from
+  `GET /queue/todo` (Bambuddy 1.4+; a failure just hides it) with Mark plate clear and Start shortcuts. Spool locations
+  resolve to their full path and Inventory gets a location filter that includes a location's children
+  (`StorageLocationHierarchy`, Bambuddy 1.4.2+; flat servers show one level). Notification rows link HMS codes in their
+  text to the Bambu wiki. There is still no location picker in the spool editor.
 - **Spool search** matches Bambuddy's inventory search fields (id, material, subtype, brand, colour, note,
   slicer filament, storage, material number, suppliers); `#48` is an exact id lookup (`Spool.matchesSearch`).
 - **Spool Printers section** (spool card and edit sheet). Shows what Bambuddy pairs a spool with per printer: K

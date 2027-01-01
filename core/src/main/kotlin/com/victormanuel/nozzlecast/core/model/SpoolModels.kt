@@ -87,6 +87,8 @@ data class Spool(
     val remainingPercent: Int,
     val netWeightGrams: Int,
     val location: SpoolLocation,
+    /** Bambuddy's numeric location id for nested-location filtering (null in an AMS or when unmapped). */
+    val storageLocationId: Int? = null,
     val subtype: String? = null,
     val effectType: String? = null,
     val slicerFilamentId: String? = null,

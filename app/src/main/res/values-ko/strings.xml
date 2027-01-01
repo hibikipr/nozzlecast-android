@@ -575,4 +575,22 @@
     <string name="stats_energy_warming_up">에너지 기록을 서버에서 아직 준비하는 중입니다.</string>
     <string name="stats_section_activity">출력 활동</string>
     <string name="stats_wear_row">프린터 마모</string>
+    <string name="queue_todo_title">조치 필요</string>
+    <string name="queue_todo_plate_clear">빌드 플레이트 비우기</string>
+    <string name="queue_todo_plate_changer_empty">플레이트 체인저 채우기</string>
+    <string name="queue_todo_no_sd_card">SD 카드 삽입</string>
+    <string name="queue_todo_load_filament">필라멘트 로드</string>
+    <string name="queue_todo_start_staged">준비된 작업 시작</string>
+    <string name="queue_todo_sensor_interlock">프린터 인터록 확인</string>
+    <string name="queue_todo_power_on_failed">스마트 플러그 전원 켜기 실패</string>
+    <string name="queue_todo_last_print_failed">이전 출력 실패</string>
+    <string name="queue_todo_restore_file">누락된 파일 복원</string>
+    <string name="queue_todo_out_of_stock">재고 없음</string>
+    <string name="queue_todo_needs_grams">%1$d g 필요</string>
+    <string name="queue_todo_mark_clear">플레이트 비움 표시</string>
+    <string name="queue_todo_start">시작</string>
+    <string name="inventory_location_filter">위치</string>
+    <string name="inventory_location_all">모든 위치</string>
+    <string name="notifications_view_on_wiki">Bambu 위키에서 보기</string>
+    <string name="notifications_wiki_code">위키: %1$s</string>
 </resources>

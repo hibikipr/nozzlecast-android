@@ -581,4 +581,22 @@
     <string name="stats_energy_warming_up">Energihistoriken byggs fortfarande upp på din server.</string>
     <string name="stats_section_activity">Utskriftsaktivitet</string>
     <string name="stats_wear_row">Skrivarslitage</string>
+    <string name="queue_todo_title">Kräver åtgärd</string>
+    <string name="queue_todo_plate_clear">Töm byggplattan</string>
+    <string name="queue_todo_plate_changer_empty">Fyll på plattväxlaren</string>
+    <string name="queue_todo_no_sd_card">Sätt i SD-kort</string>
+    <string name="queue_todo_load_filament">Mata in filament</string>
+    <string name="queue_todo_start_staged">Starta förberett jobb</string>
+    <string name="queue_todo_sensor_interlock">Kontrollera skrivarens spärr</string>
+    <string name="queue_todo_power_on_failed">Det gick inte att slå på smarta uttaget</string>
+    <string name="queue_todo_last_print_failed">Föregående utskrift misslyckades</string>
+    <string name="queue_todo_restore_file">Återställ saknad fil</string>
+    <string name="queue_todo_out_of_stock">Slut i lager</string>
+    <string name="queue_todo_needs_grams">Behöver %1$d g</string>
+    <string name="queue_todo_mark_clear">Markera plattan som tom</string>
+    <string name="queue_todo_start">Starta</string>
+    <string name="inventory_location_filter">Plats</string>
+    <string name="inventory_location_all">Alla platser</string>
+    <string name="notifications_view_on_wiki">Visa på Bambu Wiki</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

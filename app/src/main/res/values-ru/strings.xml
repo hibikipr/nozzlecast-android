@@ -593,4 +593,22 @@
     <string name="stats_energy_warming_up">История энергопотребления ещё накапливается на вашем сервере.</string>
     <string name="stats_section_activity">Активность печати</string>
     <string name="stats_wear_row">Износ принтера</string>
+    <string name="queue_todo_title">Требуется действие</string>
+    <string name="queue_todo_plate_clear">Очистить плиту</string>
+    <string name="queue_todo_plate_changer_empty">Пополнить сменщик плит</string>
+    <string name="queue_todo_no_sd_card">Вставьте SD-карту</string>
+    <string name="queue_todo_load_filament">Загрузить филамент</string>
+    <string name="queue_todo_start_staged">Запустить подготовленное задание</string>
+    <string name="queue_todo_sensor_interlock">Проверьте блокировку принтера</string>
+    <string name="queue_todo_power_on_failed">Не удалось включить умную розетку</string>
+    <string name="queue_todo_last_print_failed">Предыдущая печать не удалась</string>
+    <string name="queue_todo_restore_file">Восстановите отсутствующий файл</string>
+    <string name="queue_todo_out_of_stock">Нет в наличии</string>
+    <string name="queue_todo_needs_grams">Нужно %1$d г</string>
+    <string name="queue_todo_mark_clear">Отметить плиту как очищенную</string>
+    <string name="queue_todo_start">Запустить</string>
+    <string name="inventory_location_filter">Место</string>
+    <string name="inventory_location_all">Все места</string>
+    <string name="notifications_view_on_wiki">Открыть в вики Bambu</string>
+    <string name="notifications_wiki_code">Вики: %1$s</string>
 </resources>

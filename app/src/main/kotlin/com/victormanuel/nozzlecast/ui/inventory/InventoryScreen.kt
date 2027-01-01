@@ -98,6 +98,8 @@ import com.victormanuel.nozzlecast.R
 import com.victormanuel.nozzlecast.core.model.FilamentMaterial
 import com.victormanuel.nozzlecast.core.model.MaterialFamily
 import com.victormanuel.nozzlecast.core.model.ShoppingListItem
+import com.victormanuel.nozzlecast.core.model.StorageLocation
+import com.victormanuel.nozzlecast.core.model.StorageLocationHierarchy
 import com.victormanuel.nozzlecast.core.model.Spool
 import com.victormanuel.nozzlecast.core.model.SpoolLocation
 import com.victormanuel.nozzlecast.core.model.matchesSearch
@@ -154,6 +156,7 @@ fun InventoryScreen(
     var layout by rememberSaveable { mutableStateOf(InventoryLayout.GRID) }
     var filter by rememberSaveable { mutableStateOf(InventoryFilter.ALL) }
     var search by rememberSaveable { mutableStateOf("") }
+    var locationId by rememberSaveable { mutableStateOf<Int?>(null) }
     var editingSpool by remember { mutableStateOf<Spool?>(null) }
     var showShoppingList by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Spool?>(null) }
@@ -226,12 +229,18 @@ fun InventoryScreen(
         }
     }
 
-    val visibleSpools = remember(sourceSpools, search, captionsById) {
+    val activeLocationId = locationId?.takeIf { id -> filter != InventoryFilter.ARCHIVED && state.storageLocations.any { it.id == id } }
+    val visibleSpools = remember(sourceSpools, search, captionsById, activeLocationId, state.storageLocations) {
         val query = search.trim()
-        if (query.isEmpty()) {
+        val byLocation = if (activeLocationId == null) {
             sourceSpools
         } else {
-            sourceSpools.filter { spool ->
+            sourceSpools.filter { StorageLocationHierarchy.spoolIsIn(it, activeLocationId, state.storageLocations) }
+        }
+        if (query.isEmpty()) {
+            byLocation
+        } else {
+            byLocation.filter { spool ->
                 spool.matchesSearch(query) || captionsById[spool.id]?.contains(query, ignoreCase = true) == true
             }
         }
@@ -314,6 +323,9 @@ fun InventoryScreen(
                     InventoryFilterBar(
                         selectedFilter = filter,
                         onSelectFilter = { filter = it },
+                        locations = if (filter == InventoryFilter.ARCHIVED) emptyList() else state.storageLocations,
+                        selectedLocationId = activeLocationId,
+                        onSelectLocation = { locationId = it },
                         layout = layout,
                         onToggleLayout = {
                             layout = if (layout == InventoryLayout.GRID) {
@@ -703,6 +715,9 @@ private fun InventorySearchField(
 private fun InventoryFilterBar(
     selectedFilter: InventoryFilter,
     onSelectFilter: (InventoryFilter) -> Unit,
+    locations: List<StorageLocation>,
+    selectedLocationId: Int?,
+    onSelectLocation: (Int?) -> Unit,
     layout: InventoryLayout,
     onToggleLayout: () -> Unit,
 ) {
@@ -715,6 +730,11 @@ private fun InventoryFilterBar(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            if (locations.isNotEmpty()) {
+                item(key = "location-filter") {
+                    LocationFilterChip(locations, selectedLocationId, onSelectLocation)
+                }
+            }
             items(InventoryFilter.entries) { candidate ->
                 val selected = candidate == selectedFilter
                 Surface(
@@ -1341,6 +1361,50 @@ private fun ArchivedSpoolUndoBar(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Nested storage-location filter (Bambuddy 1.4.2+): picking a parent includes everything inside it. */
+@Composable
+private fun LocationFilterChip(
+    locations: List<StorageLocation>,
+    selectedId: Int?,
+    onSelect: (Int?) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    val selected = locations.firstOrNull { it.id == selectedId }
+    Box {
+        Surface(
+            modifier = Modifier.clip(RoundedCornerShape(50)).clickable { open = true },
+            shape = RoundedCornerShape(50),
+            color = if (selected != null) NCColor.Accent else Color.White.copy(alpha = 0.06f),
+        ) {
+            Text(
+                text = (selected?.name ?: stringResource(R.string.inventory_location_filter)) + " ▾",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = if (selected != null) NCColor.OnAccent else NCColor.TextSecondary,
+                maxLines = 1,
+                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.inventory_location_all)) },
+                onClick = { onSelect(null); open = false },
+            )
+            locations.forEach { loc ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            "\u2003".repeat(loc.depth) + loc.name + (loc.spoolCount?.let { " ($it)" } ?: ""),
+                            fontWeight = if (loc.id == selectedId) FontWeight.SemiBold else FontWeight.Normal,
+                        )
+                    },
+                    onClick = { onSelect(loc.id); open = false },
+                )
             }
         }
     }

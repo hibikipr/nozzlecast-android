@@ -581,4 +581,22 @@
     <string name="stats_energy_warming_up">De energiegeschiedenis wordt op je server nog opgebouwd.</string>
     <string name="stats_section_activity">Printactiviteit</string>
     <string name="stats_wear_row">Printerslijtage</string>
+    <string name="queue_todo_title">Actie nodig</string>
+    <string name="queue_todo_plate_clear">Bouwplaat leegmaken</string>
+    <string name="queue_todo_plate_changer_empty">Platenwisselaar bijvullen</string>
+    <string name="queue_todo_no_sd_card">SD-kaart plaatsen</string>
+    <string name="queue_todo_load_filament">Filament laden</string>
+    <string name="queue_todo_start_staged">Voorbereide taak starten</string>
+    <string name="queue_todo_sensor_interlock">Vergrendeling van printer controleren</string>
+    <string name="queue_todo_power_on_failed">Inschakelen van slimme stekker mislukt</string>
+    <string name="queue_todo_last_print_failed">Vorige print mislukt</string>
+    <string name="queue_todo_restore_file">Ontbrekend bestand herstellen</string>
+    <string name="queue_todo_out_of_stock">Niet op voorraad</string>
+    <string name="queue_todo_needs_grams">Heeft %1$d g nodig</string>
+    <string name="queue_todo_mark_clear">Plaat als leeg markeren</string>
+    <string name="queue_todo_start">Starten</string>
+    <string name="inventory_location_filter">Locatie</string>
+    <string name="inventory_location_all">Alle locaties</string>
+    <string name="notifications_view_on_wiki">Bekijk op de Bambu-wiki</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

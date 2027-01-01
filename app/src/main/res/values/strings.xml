@@ -619,4 +619,22 @@
     <string name="stats_energy_warming_up">Energy history is still warming up on your server.</string>
     <string name="stats_section_activity">Print activity</string>
     <string name="stats_wear_row">Printer wear</string>
+    <string name="queue_todo_title">Needs action</string>
+    <string name="queue_todo_plate_clear">Clear build plate</string>
+    <string name="queue_todo_plate_changer_empty">Refill plate changer</string>
+    <string name="queue_todo_no_sd_card">Insert SD card</string>
+    <string name="queue_todo_load_filament">Load filament</string>
+    <string name="queue_todo_start_staged">Start staged job</string>
+    <string name="queue_todo_sensor_interlock">Check printer interlock</string>
+    <string name="queue_todo_power_on_failed">Smart plug power-on failed</string>
+    <string name="queue_todo_last_print_failed">Previous print failed</string>
+    <string name="queue_todo_restore_file">Restore missing file</string>
+    <string name="queue_todo_out_of_stock">Out of stock</string>
+    <string name="queue_todo_needs_grams">Needs %1$d g</string>
+    <string name="queue_todo_mark_clear">Mark plate clear</string>
+    <string name="queue_todo_start">Start</string>
+    <string name="inventory_location_filter">Location</string>
+    <string name="inventory_location_all">All locations</string>
+    <string name="notifications_view_on_wiki">View on Bambu Wiki</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

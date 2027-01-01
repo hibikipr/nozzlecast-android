@@ -575,4 +575,22 @@
     <string name="stats_energy_warming_up">能耗歷史仍在您的伺服器上產生中。</string>
     <string name="stats_section_activity">列印活動</string>
     <string name="stats_wear_row">列印機耗損</string>
+    <string name="queue_todo_title">需要處理</string>
+    <string name="queue_todo_plate_clear">清空列印板</string>
+    <string name="queue_todo_plate_changer_empty">補充換板器</string>
+    <string name="queue_todo_no_sd_card">插入 SD 卡</string>
+    <string name="queue_todo_load_filament">裝載耗材</string>
+    <string name="queue_todo_start_staged">開始已準備的工作</string>
+    <string name="queue_todo_sensor_interlock">檢查列印機連鎖</string>
+    <string name="queue_todo_power_on_failed">智慧插座開機失敗</string>
+    <string name="queue_todo_last_print_failed">上次列印失敗</string>
+    <string name="queue_todo_restore_file">還原缺失的檔案</string>
+    <string name="queue_todo_out_of_stock">缺貨</string>
+    <string name="queue_todo_needs_grams">需要 %1$d g</string>
+    <string name="queue_todo_mark_clear">標記列印板已清空</string>
+    <string name="queue_todo_start">開始</string>
+    <string name="inventory_location_filter">位置</string>
+    <string name="inventory_location_all">所有位置</string>
+    <string name="notifications_view_on_wiki">在 Bambu 維基上查看</string>
+    <string name="notifications_wiki_code">維基：%1$s</string>
 </resources>

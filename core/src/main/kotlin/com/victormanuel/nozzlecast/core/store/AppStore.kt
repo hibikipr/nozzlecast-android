@@ -1,5 +1,9 @@
 package com.victormanuel.nozzlecast.core.store
 
+import com.victormanuel.nozzlecast.core.model.QueueTodoGroup
+import com.victormanuel.nozzlecast.core.model.StorageLocation
+import com.victormanuel.nozzlecast.core.model.StorageLocationHierarchy
+import com.victormanuel.nozzlecast.core.model.QueueTodoMapper
 import com.victormanuel.nozzlecast.core.model.AMSUnit
 import com.victormanuel.nozzlecast.core.model.AlertFeedState
 import com.victormanuel.nozzlecast.core.model.AlertHistoryEntry
@@ -112,6 +116,9 @@ data class AppState(
     val spools: List<Spool> = emptyList(),
     val archivedSpools: List<Spool> = emptyList(),
     val queue: List<QueuedPrint> = emptyList(),
+    val storageLocations: List<StorageLocation> = emptyList(),
+    val queueTodoGroups: List<QueueTodoGroup> = emptyList(),
+    val queueTodoCount: Int = 0,
     val printHistory: List<PrintRecord> = emptyList(),
     val printHistoryTotal: Int = 0,
     val serverRatesEachPrint: Boolean = false,
@@ -529,9 +536,11 @@ class AppStore(
                 )
             }
 
+            var fetchedStorageLocations: List<StorageLocation>? = null
             cacheMutex.withLock {
                 if (fetchedLocations != null) {
-                    locationNames = fetchedLocations.associate { it.id to it.name }
+                    fetchedStorageLocations = StorageLocationHierarchy.build(fetchedLocations)
+                    locationNames = fetchedStorageLocations.associate { it.id to it.fullPath }
                 }
                 if (fetchedCatalog != null) {
                     colorCatalog = fetchedCatalog
@@ -611,6 +620,7 @@ class AppStore(
                     ),
                     printers = printers,
                     spools = activeSpools,
+                    storageLocations = fetchedStorageLocations ?: it.storageLocations,
                     archivedSpools = archived,
                     isShowingDemoData = false,
                     isRefreshing = false,
@@ -1592,11 +1602,22 @@ class AppStore(
 
         _state.update { it.copy(isLoadingPrints = true, printsLoadError = null) }
         try {
-            val (queueDtos, historyPage) = coroutineScope {
+            val (queueDtos, historyPage, todo) = coroutineScope {
                 val queueDeferred = async { client.queue() }
                 val historyDeferred = async { client.printLog(limit = historyLimit, offset = 0) }
-                queueDeferred.await() to historyDeferred.await()
+                // Fail-open: older Bambuddy versions and PrintBuddy don't expose /queue/todo.
+                val todoDeferred = async {
+                    try {
+                        client.queueTodo()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        null
+                    }
+                }
+                Triple(queueDeferred.await(), historyDeferred.await(), todoDeferred.await())
             }
+            val (todoGroups, todoCount) = todo?.let { QueueTodoMapper.mapResponse(it) } ?: (emptyList<QueueTodoGroup>() to 0)
             val mappedQueue = BambuddyMapper.mapQueue(queueDtos) { printerById(it)?.name }
             val mappedHistory = historyPage.items.map {
                 BambuddyMapper.mapPrintRecord(it) { printerId -> printerById(printerId)?.name }
@@ -1607,6 +1628,8 @@ class AppStore(
             _state.update {
                 it.copy(
                     queue = mappedQueue,
+                    queueTodoGroups = todoGroups,
+                    queueTodoCount = todoCount,
                     printHistory = marked,
                     printHistoryTotal = historyPage.total,
                     serverRatesEachPrint = ratesEachPrint,

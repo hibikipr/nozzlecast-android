@@ -581,4 +581,22 @@
     <string name="stats_energy_warming_up">L\'historique d\'énergie est encore en cours de constitution sur votre serveur.</string>
     <string name="stats_section_activity">Activité d\'impression</string>
     <string name="stats_wear_row">Usure de l\'imprimante</string>
+    <string name="queue_todo_title">Action requise</string>
+    <string name="queue_todo_plate_clear">Vider le plateau</string>
+    <string name="queue_todo_plate_changer_empty">Recharger le changeur de plateaux</string>
+    <string name="queue_todo_no_sd_card">Insérer la carte SD</string>
+    <string name="queue_todo_load_filament">Charger le filament</string>
+    <string name="queue_todo_start_staged">Démarrer le travail préparé</string>
+    <string name="queue_todo_sensor_interlock">Vérifier le verrouillage de sécurité</string>
+    <string name="queue_todo_power_on_failed">Échec de la mise sous tension de la prise connectée</string>
+    <string name="queue_todo_last_print_failed">L\'impression précédente a échoué</string>
+    <string name="queue_todo_restore_file">Restaurer le fichier manquant</string>
+    <string name="queue_todo_out_of_stock">En rupture de stock</string>
+    <string name="queue_todo_needs_grams">Besoin de %1$d g</string>
+    <string name="queue_todo_mark_clear">Marquer le plateau comme vide</string>
+    <string name="queue_todo_start">Démarrer</string>
+    <string name="inventory_location_filter">Emplacement</string>
+    <string name="inventory_location_all">Tous les emplacements</string>
+    <string name="notifications_view_on_wiki">Voir sur le wiki Bambu</string>
+    <string name="notifications_wiki_code">Wiki : %1$s</string>
 </resources>

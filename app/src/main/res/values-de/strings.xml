@@ -581,4 +581,22 @@
     <string name="stats_energy_warming_up">Der Energieverlauf wird auf deinem Server noch aufgebaut.</string>
     <string name="stats_section_activity">Druckaktivität</string>
     <string name="stats_wear_row">Druckerverschleiß</string>
+    <string name="queue_todo_title">Aktion nötig</string>
+    <string name="queue_todo_plate_clear">Druckplatte leeren</string>
+    <string name="queue_todo_plate_changer_empty">Plattenwechsler auffüllen</string>
+    <string name="queue_todo_no_sd_card">SD-Karte einlegen</string>
+    <string name="queue_todo_load_filament">Filament laden</string>
+    <string name="queue_todo_start_staged">Bereitgestellten Auftrag starten</string>
+    <string name="queue_todo_sensor_interlock">Drucker-Verriegelung prüfen</string>
+    <string name="queue_todo_power_on_failed">Einschalten der Smart-Steckdose fehlgeschlagen</string>
+    <string name="queue_todo_last_print_failed">Vorheriger Druck fehlgeschlagen</string>
+    <string name="queue_todo_restore_file">Fehlende Datei wiederherstellen</string>
+    <string name="queue_todo_out_of_stock">Nicht vorrätig</string>
+    <string name="queue_todo_needs_grams">Benötigt %1$d g</string>
+    <string name="queue_todo_mark_clear">Platte als leer markieren</string>
+    <string name="queue_todo_start">Starten</string>
+    <string name="inventory_location_filter">Ort</string>
+    <string name="inventory_location_all">Alle Orte</string>
+    <string name="notifications_view_on_wiki">Im Bambu-Wiki ansehen</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>
