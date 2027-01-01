@@ -589,4 +589,8 @@
     <string name="skip_objects_confirm_message">Pominiętych obiektów nie można wznowić podczas tego wydruku.</string>
     <string name="skip_objects_submit">Pomiń wybrane: %1$d</string>
     <string name="skip_objects_action">Pomiń</string>
+    <string name="stats_section_energy">Energia</string>
+    <string name="stats_energy_warming_up">Historia energii wciąż się buduje na Twoim serwerze.</string>
+    <string name="stats_section_activity">Aktywność drukowania</string>
+    <string name="stats_wear_row">Zużycie drukarki</string>
 </resources>

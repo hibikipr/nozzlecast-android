@@ -577,4 +577,8 @@
     <string name="skip_objects_confirm_message">Los objetos omitidos no se pueden reanudar durante esta impresión.</string>
     <string name="skip_objects_submit">Omitir %1$d seleccionados</string>
     <string name="skip_objects_action">Omitir</string>
+    <string name="stats_section_energy">Energía</string>
+    <string name="stats_energy_warming_up">El historial de energía aún se está generando en tu servidor.</string>
+    <string name="stats_section_activity">Actividad de impresión</string>
+    <string name="stats_wear_row">Desgaste de la impresora</string>
 </resources>

@@ -571,4 +571,8 @@
     <string name="skip_objects_confirm_message">건너뛴 객체는 이번 출력 중에 다시 시작할 수 없습니다.</string>
     <string name="skip_objects_submit">선택한 %1$d개 건너뛰기</string>
     <string name="skip_objects_action">건너뛰기</string>
+    <string name="stats_section_energy">에너지</string>
+    <string name="stats_energy_warming_up">에너지 기록을 서버에서 아직 준비하는 중입니다.</string>
+    <string name="stats_section_activity">출력 활동</string>
+    <string name="stats_wear_row">프린터 마모</string>
 </resources>

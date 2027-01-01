@@ -615,4 +615,8 @@
     <string name="skip_objects_confirm_message">Skipped objects can\'t be resumed during this print.</string>
     <string name="skip_objects_submit">Skip %1$d selected</string>
     <string name="skip_objects_action">Skip</string>
+    <string name="stats_section_energy">Energy</string>
+    <string name="stats_energy_warming_up">Energy history is still warming up on your server.</string>
+    <string name="stats_section_activity">Print activity</string>
+    <string name="stats_wear_row">Printer wear</string>
 </resources>

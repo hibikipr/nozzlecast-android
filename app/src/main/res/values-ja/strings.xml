@@ -571,4 +571,8 @@
     <string name="skip_objects_confirm_message">スキップしたオブジェクトは、この印刷中は再開できません。</string>
     <string name="skip_objects_submit">選択した %1$d 件をスキップ</string>
     <string name="skip_objects_action">スキップ</string>
+    <string name="stats_section_energy">電力</string>
+    <string name="stats_energy_warming_up">電力の履歴はサーバー側でまだ準備中です。</string>
+    <string name="stats_section_activity">印刷アクティビティ</string>
+    <string name="stats_wear_row">プリンターの摩耗</string>
 </resources>

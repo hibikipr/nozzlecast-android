@@ -577,4 +577,8 @@
     <string name="skip_objects_confirm_message">Übersprungene Objekte lassen sich in diesem Druck nicht wiederaufnehmen.</string>
     <string name="skip_objects_submit">%1$d ausgewählte überspringen</string>
     <string name="skip_objects_action">Überspringen</string>
+    <string name="stats_section_energy">Energie</string>
+    <string name="stats_energy_warming_up">Der Energieverlauf wird auf deinem Server noch aufgebaut.</string>
+    <string name="stats_section_activity">Druckaktivität</string>
+    <string name="stats_wear_row">Druckerverschleiß</string>
 </resources>

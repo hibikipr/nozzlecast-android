@@ -26,6 +26,9 @@ data class BambuddyArchiveStatsDto(
     /** The name each printer id was last recorded under; keeps a deleted printer's history labelled. */
     @SerialName("printer_names") val printerNames: Map<String, String>? = null,
     @SerialName("total_energy_kwh") val totalEnergyKwh: Double? = null,
+    @SerialName("total_energy_cost") val totalEnergyCost: Double? = null,
+    @SerialName("total_wear_cost") val totalWearCost: Double? = null,
+    @SerialName("energy_data_warming_up") val energyDataWarmingUp: Boolean? = null,
 ) {
     /** Share of prints that finished, 0..1. Null with no prints, so a quiet week doesn't read "0%". */
     val successRate: Double? get() = if (totalPrints > 0) successfulPrints.toDouble() / totalPrints else null

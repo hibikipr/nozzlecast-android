@@ -39,6 +39,7 @@ import com.victormanuel.nozzlecast.core.network.BambuddyApiClient
 import com.victormanuel.nozzlecast.core.network.BambuddyApiException
 import com.victormanuel.nozzlecast.core.network.BambuddyArchiveStatsDto
 import com.victormanuel.nozzlecast.core.network.BambuddyFailureAnalysisDto
+import com.victormanuel.nozzlecast.core.network.DailyPrintActivity
 import com.victormanuel.nozzlecast.core.network.StatsRange
 import com.victormanuel.nozzlecast.core.network.BambuddyAssignmentDto
 import com.victormanuel.nozzlecast.core.network.BambuddyDryingPlanDto
@@ -119,6 +120,8 @@ data class AppState(
     val printsLoadError: String? = null,
     val archiveStats: BambuddyArchiveStatsDto? = null,
     val failureAnalysis: BambuddyFailureAnalysisDto? = null,
+    /** Per-print records behind the activity chart; empty when the server didn't answer. */
+    val statsActivity: List<DailyPrintActivity.Bucket> = emptyList(),
     /** The range [archiveStats] was loaded for. */
     val statsRange: StatsRange? = null,
     /** Why the numbers couldn't load: a key without the stats permission, an older server, no connection. */
@@ -1560,8 +1563,12 @@ class AppStore(
         val client = currentClient() ?: return
         _state.update { it.copy(statsLoadError = null) }
         try {
-            val stats = client.archiveStats(range)
-            _state.update { it.copy(archiveStats = stats, failureAnalysis = null, statsRange = range) }
+            val (stats, slim) = coroutineScope {
+                val slimDeferred = async { runCatching { client.archivesSlim(range) }.getOrNull() }
+                client.archiveStats(range) to slimDeferred.await()
+            }
+            val activity = slim?.let { DailyPrintActivity.build(it, range) }.orEmpty()
+            _state.update { it.copy(archiveStats = stats, failureAnalysis = null, statsRange = range, statsActivity = activity) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
