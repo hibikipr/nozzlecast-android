@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -199,7 +200,7 @@ fun LabelPrinterSheet(spool: Spool, appStore: AppStore, onDismiss: () -> Unit) {
         ) {
             Text(stringResource(R.string.label_printer_title), fontSize = 17.sp, fontWeight = FontWeight.Bold)
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 FilterChip(selected = !isKatasymbol && !isServer, onClick = { isKatasymbol = false; isServer = false; found = emptyList(); status = null }, label = { Text("NIIMBOT D110") })
                 FilterChip(selected = isKatasymbol && !isServer, onClick = { isKatasymbol = true; isServer = false; found = emptyList(); status = null }, label = { Text("KATASYMBOL E11") })
                 FilterChip(selected = isServer, onClick = { isServer = true; found = emptyList(); status = null }, label = { Text(stringResource(R.string.label_printer_server_chip)) })
@@ -250,7 +251,7 @@ fun LabelPrinterSheet(spool: Spool, appStore: AppStore, onDismiss: () -> Unit) {
 
             Image(bitmap = preview, contentDescription = null, filterQuality = FilterQuality.None, modifier = Modifier.align(Alignment.CenterHorizontally))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 LabelSize.ALL_D110.forEachIndexed { i, s ->
                     FilterChip(selected = i == (if (isKatasymbol) kataSizeIndex else sizeIndex), onClick = { if (isKatasymbol) kataSizeIndex = i else sizeIndex = i }, label = { Text("${s.widthMm}×${s.lengthMm}") })
                 }
@@ -351,9 +352,9 @@ private fun ServerLabelSection(
             }
         } else {
             Text(stringResource(R.string.label_server_length))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ServerLabelPrinterStatus.LENGTH_OPTIONS_MM.forEach { option ->
-                    FilterChip(selected = option == length, onClick = { onLength(option) }, label = { Text("${option.toInt()} mm") })
+                    FilterChip(selected = option == length, onClick = { onLength(option) }, label = { Text("${option.toInt()} mm", maxLines = 1, softWrap = false) })
                 }
             }
         }

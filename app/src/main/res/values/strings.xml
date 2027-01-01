@@ -701,4 +701,5 @@
     <string name="wall_light_off">Light off</string>
     <string name="wall_pause">Pause</string>
     <string name="wall_resume">Resume</string>
+    <string name="library_filter_projects">Filter projects</string>
 </resources>

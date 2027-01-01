@@ -657,4 +657,5 @@
     <string name="wall_light_off">灯已关</string>
     <string name="wall_pause">暂停</string>
     <string name="wall_resume">继续</string>
+    <string name="library_filter_projects">筛选项目</string>
 </resources>

@@ -657,4 +657,5 @@
     <string name="wall_light_off">조명 꺼짐</string>
     <string name="wall_pause">일시 정지</string>
     <string name="wall_resume">재개</string>
+    <string name="library_filter_projects">프로젝트 필터</string>
 </resources>

@@ -675,4 +675,5 @@
     <string name="wall_light_off">Свет выкл.</string>
     <string name="wall_pause">Пауза</string>
     <string name="wall_resume">Продолжить</string>
+    <string name="library_filter_projects">Фильтр проектов</string>
 </resources>

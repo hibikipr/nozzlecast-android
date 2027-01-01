@@ -663,4 +663,5 @@
     <string name="wall_light_off">Işık kapalı</string>
     <string name="wall_pause">Duraklat</string>
     <string name="wall_resume">Devam et</string>
+    <string name="library_filter_projects">Projeleri filtrele</string>
 </resources>

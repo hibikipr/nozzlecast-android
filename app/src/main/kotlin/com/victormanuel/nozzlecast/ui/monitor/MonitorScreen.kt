@@ -1,5 +1,7 @@
 package com.victormanuel.nozzlecast.ui.monitor
 
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.only
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -141,6 +143,7 @@ fun MonitorScreen(
     if (showWallMode) WallModeDialog(state = state, appStore = appStore, onDismiss = { showWallMode = false })
 
     Scaffold(
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets.systemBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal),
         modifier = modifier.fillMaxSize(),
         containerColor = NCColor.CanvasBackground,
         topBar = {

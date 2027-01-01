@@ -1,5 +1,7 @@
 package com.victormanuel.nozzlecast.ui.scan
 
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.only
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -365,6 +367,7 @@ fun ScanScreen(
     }
 
     Scaffold(
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets.systemBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal),
         modifier = modifier.fillMaxSize(),
         containerColor = NCColor.CanvasBackground,
         topBar = {
