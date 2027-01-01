@@ -664,4 +664,6 @@
     <string name="wall_pause">Pausar</string>
     <string name="wall_resume">Retomar</string>
     <string name="library_filter_projects">Filtrar projetos</string>
+    <string name="inventory_action_card">Cartão e etiqueta</string>
+    <string name="skip_objects_plate_hint">Toque em um pino para marcar um objeto a ser ignorado.</string>
 </resources>

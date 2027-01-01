@@ -676,4 +676,6 @@
     <string name="wall_pause">Wstrzymaj</string>
     <string name="wall_resume">Wznów</string>
     <string name="library_filter_projects">Filtruj projekty</string>
+    <string name="inventory_action_card">Karta i etykieta</string>
+    <string name="skip_objects_plate_hint">Dotknij pinezki, aby wybrać obiekt do pominięcia.</string>
 </resources>

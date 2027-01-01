@@ -664,4 +664,6 @@
     <string name="wall_pause">Pausa</string>
     <string name="wall_resume">Återuppta</string>
     <string name="library_filter_projects">Filtrera projekt</string>
+    <string name="inventory_action_card">Kort och etikett</string>
+    <string name="skip_objects_plate_hint">Tryck på en nål för att välja ett objekt att hoppa över.</string>
 </resources>

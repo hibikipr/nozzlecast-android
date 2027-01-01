@@ -658,4 +658,6 @@
     <string name="wall_pause">暫停</string>
     <string name="wall_resume">繼續</string>
     <string name="library_filter_projects">篩選專案</string>
+    <string name="inventory_action_card">卡片與標籤</string>
+    <string name="skip_objects_plate_hint">點按圖釘以選擇要略過的物件。</string>
 </resources>

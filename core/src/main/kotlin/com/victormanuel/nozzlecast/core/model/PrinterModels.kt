@@ -281,7 +281,22 @@ data class PrintableObjectsSnapshot(
     val total: Int,
     val skippedCount: Int,
     val isPrinting: Boolean,
-)
+    /** Plate bounds `[minX, minY, maxX, maxY]`; null means the default 256 mm plate. */
+    val bboxAll: List<Double>? = null,
+) {
+    /**
+     * Where an object sits on the plate picture, as fractions of its width and height (0 = left/top).
+     * Plate Y points up, the picture's Y points down, so Y is flipped. Clamped so a pin never leaves the picture.
+     */
+    fun normalizedPosition(obj: PrintableObject): Pair<Double, Double>? {
+        val x = obj.x ?: return null
+        val y = obj.y ?: return null
+        val box = bboxAll?.takeIf { it.size == 4 && it[2] > it[0] && it[3] > it[1] } ?: listOf(0.0, 0.0, 256.0, 256.0)
+        val nx = (x - box[0]) / (box[2] - box[0])
+        val ny = 1.0 - (y - box[1]) / (box[3] - box[1])
+        return nx.coerceIn(0.08, 0.92) to ny.coerceIn(0.08, 0.92)
+    }
+}
 
 data class Printer(
     val id: String,

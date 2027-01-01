@@ -676,4 +676,6 @@
     <string name="wall_pause">Пауза</string>
     <string name="wall_resume">Продовжити</string>
     <string name="library_filter_projects">Фільтр проектів</string>
+    <string name="inventory_action_card">Картка й етикетка</string>
+    <string name="skip_objects_plate_hint">Торкніться мітки, щоб вибрати об’єкт для пропуску.</string>
 </resources>

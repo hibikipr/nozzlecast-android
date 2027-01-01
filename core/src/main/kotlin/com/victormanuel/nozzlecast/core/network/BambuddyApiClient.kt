@@ -244,6 +244,12 @@ class BambuddyApiClient(
         return response.lowStockThreshold
     }
 
+    /** The currency code behind the server's cost figures, or null when it doesn't say. */
+    suspend fun costCurrency(): String? {
+        val response: LowStockThresholdResponse = get("/api/v1/settings/")
+        return response.currency
+    }
+
     suspend fun spoolUsage(spoolId: Int, limit: Int): List<BambuddySpoolUsageDto> =
         get("/api/v1/inventory/spools/$spoolId/usage", listOf("limit" to limit.toString()))
 
@@ -408,8 +414,9 @@ class BambuddyApiClient(
     suspend fun cameraSnapshotData(printerId: Int, token: String): ByteArray =
         send("/api/v1/printers/$printerId/camera/snapshot", query = listOf("token" to token))
 
-    suspend fun coverImageData(printerId: Int): ByteArray =
-        send("/api/v1/printers/$printerId/cover")
+    /** [view] is "top" for the top-down build plate render the skip-objects map sits on; null is the angled cover. */
+    suspend fun coverImageData(printerId: Int, view: String? = null): ByteArray =
+        send("/api/v1/printers/$printerId/cover", query = if (view == null) emptyList() else listOf("view" to view))
 
     // MARK: Notification log
 

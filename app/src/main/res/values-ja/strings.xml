@@ -658,4 +658,6 @@
     <string name="wall_pause">一時停止</string>
     <string name="wall_resume">再開</string>
     <string name="library_filter_projects">プロジェクトを絞り込む</string>
+    <string name="inventory_action_card">カードとラベル</string>
+    <string name="skip_objects_plate_hint">ピンをタップして、スキップするオブジェクトを選択します。</string>
 </resources>

@@ -664,4 +664,6 @@
     <string name="wall_pause">Pauzeren</string>
     <string name="wall_resume">Hervatten</string>
     <string name="library_filter_projects">Projecten filteren</string>
+    <string name="inventory_action_card">Kaart en label</string>
+    <string name="skip_objects_plate_hint">Tik op een pin om een object over te slaan.</string>
 </resources>
