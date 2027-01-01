@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -107,13 +108,35 @@ fun WallModeDialog(state: AppState, appStore: AppStore, onDismiss: () -> Unit) {
                     lastTap = System.currentTimeMillis()
                 },
         ) {
-            Column(Modifier.fillMaxSize().padding(top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.fillMaxSize().safeDrawingPadding().padding(vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                val dim = if (controlsVisible) 1f else 0.35f
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(timeFormat.format(now), color = NCColor.TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    Text(timeFormat.format(now), color = NCColor.TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Box(Modifier.weight(1f))
+                    Text(
+                        stringResource(R.string.wall_refresh),
+                        color = NCColor.TextPrimary.copy(alpha = dim), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        maxLines = 1, softWrap = false,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f))
+                            .clickable { lastTap = System.currentTimeMillis(); scope.launch { appStore.refresh() } }
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                    Text(
+                        stringResource(R.string.wall_exit),
+                        color = NCColor.TextPrimary.copy(alpha = dim), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        maxLines = 1, softWrap = false,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f))
+                            .clickable(onClick = onDismiss).padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
                         stringResource(R.string.wall_printing_count, printing),
                         color = if (printing > 0) NCColor.StatusPrinting else NCColor.TextSecondary,
@@ -125,21 +148,6 @@ fun WallModeDialog(state: AppState, appStore: AppStore, onDismiss: () -> Unit) {
                             color = NCColor.StatusWarning, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold,
                         )
                     }
-                    Box(Modifier.weight(1f))
-                    val dim = if (controlsVisible) 1f else 0.35f
-                    Text(
-                        stringResource(R.string.wall_refresh),
-                        color = NCColor.TextPrimary.copy(alpha = dim), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f))
-                            .clickable { lastTap = System.currentTimeMillis(); scope.launch { appStore.refresh() } }
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                    )
-                    Text(
-                        stringResource(R.string.wall_exit),
-                        color = NCColor.TextPrimary.copy(alpha = dim), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f))
-                            .clickable(onClick = onDismiss).padding(horizontal = 14.dp, vertical = 10.dp),
-                    )
                 }
 
                 LazyVerticalGrid(
