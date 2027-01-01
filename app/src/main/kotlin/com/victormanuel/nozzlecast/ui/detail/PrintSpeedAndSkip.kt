@@ -1,5 +1,6 @@
 package com.victormanuel.nozzlecast.ui.detail
 
+import androidx.compose.ui.draw.alpha
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.Canvas
@@ -201,8 +202,13 @@ internal fun SkipObjectsSheet(printer: Printer, appStore: AppStore, onDismiss: (
                             )
                         }
                     }
-                    if (selected.isNotEmpty() && !locked) {
-                        TextButton(onClick = { confirming = true }, enabled = !submitting) {
+                    // Always laid out, so the sheet doesn't grow (and move the pins) when the first object is picked.
+                    if (!locked) {
+                        TextButton(
+                            onClick = { confirming = true },
+                            enabled = !submitting && selected.isNotEmpty(),
+                            modifier = Modifier.alpha(if (selected.isEmpty()) 0f else 1f),
+                        ) {
                             Text(stringResource(R.string.skip_objects_submit, selected.size), color = NCColor.StatusError, fontWeight = FontWeight.SemiBold)
                         }
                     }
