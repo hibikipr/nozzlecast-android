@@ -664,4 +664,6 @@
     <string name="wall_pause">Duraklat</string>
     <string name="wall_resume">Devam et</string>
     <string name="library_filter_projects">Projeleri filtrele</string>
+    <string name="inventory_action_card">Kart ve etiket</string>
+    <string name="skip_objects_plate_hint">Atlanacak nesneyi seçmek için bir işarete dokunun.</string>
 </resources>

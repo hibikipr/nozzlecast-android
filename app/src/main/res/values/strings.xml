@@ -702,4 +702,6 @@
     <string name="wall_pause">Pause</string>
     <string name="wall_resume">Resume</string>
     <string name="library_filter_projects">Filter projects</string>
+    <string name="inventory_action_card">Card and label</string>
+    <string name="skip_objects_plate_hint">Tap a pin to mark an object for skipping.</string>
 </resources>

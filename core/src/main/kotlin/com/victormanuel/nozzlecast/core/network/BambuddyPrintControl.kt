@@ -19,6 +19,8 @@ data class BambuddyPrintableObjectsResponseDto(
     val total: Int = 0,
     @SerialName("skipped_count") val skippedCount: Int = 0,
     @SerialName("is_printing") val isPrinting: Boolean? = null,
+    /** Plate bounds `[minX, minY, maxX, maxY]` the object positions are measured in. */
+    @SerialName("bbox_all") val bboxAll: List<Double>? = null,
 )
 
 /** `POST /api/v1/printers/{id}/print/skip-objects`. */

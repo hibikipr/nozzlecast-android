@@ -143,6 +143,8 @@ data class AppState(
     val failureAnalysis: BambuddyFailureAnalysisDto? = null,
     /** Per-print records behind the activity chart; empty when the server didn't answer. */
     val statsActivity: List<DailyPrintActivity.Bucket> = emptyList(),
+    /** ISO code of the currency behind the stats cost figures, when the server reported one. */
+    val costCurrency: String? = null,
     /** The range [archiveStats] was loaded for. */
     val statsRange: StatsRange? = null,
     /** Why the numbers couldn't load: a key without the stats permission, an older server, no connection. */
@@ -837,7 +839,17 @@ class AppStore(
             total = dto.total,
             skippedCount = dto.skippedCount,
             isPrinting = dto.isPrinting ?: true,
+            bboxAll = dto.bboxAll,
         )
+    }
+
+    /** The top-down plate render for the skip-objects map, falling back to the angled cover. Null when neither loads. */
+    suspend fun fetchPlateImage(printerId: String): ByteArray? {
+        if (_state.value.isShowingDemoData) return null
+        val client = currentClient() ?: return null
+        val bbId = bambuddyId(printerId) ?: return null
+        return runCatching { client.coverImageData(bbId, "top") }.getOrNull()?.takeIf { it.isNotEmpty() }
+            ?: runCatching { client.coverImageData(bbId) }.getOrNull()?.takeIf { it.isNotEmpty() }
     }
 
     /** Skips the objects for the rest of the print. Returns the server's message, when it sent one. */
@@ -1587,12 +1599,13 @@ class AppStore(
         val client = currentClient() ?: return
         _state.update { it.copy(statsLoadError = null) }
         try {
-            val (stats, slim) = coroutineScope {
+            val (stats, slim, currency) = coroutineScope {
                 val slimDeferred = async { runCatching { client.archivesSlim(range) }.getOrNull() }
-                client.archiveStats(range) to slimDeferred.await()
+                val currencyDeferred = async { runCatching { client.costCurrency() }.getOrNull() }
+                Triple(client.archiveStats(range), slimDeferred.await(), currencyDeferred.await())
             }
             val activity = slim?.let { DailyPrintActivity.build(it, range) }.orEmpty()
-            _state.update { it.copy(archiveStats = stats, failureAnalysis = null, statsRange = range, statsActivity = activity) }
+            _state.update { it.copy(archiveStats = stats, failureAnalysis = null, statsRange = range, statsActivity = activity, costCurrency = currency ?: it.costCurrency) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {

@@ -1,5 +1,19 @@
 package com.victormanuel.nozzlecast.ui.detail
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,8 +104,8 @@ internal fun PrintSpeedCard(printer: Printer, onSelect: (PrintSpeedLevel) -> Uni
 }
 
 /**
- * Lists the plate's objects so failed ones can be excluded mid-print. A plain checklist: unlike iOS there is
- * no top-down plate picture with pins.
+ * Lists the plate's objects so failed ones can be excluded mid-print: a top-down plate picture with numbered pins
+ * (tap to mark) above the same objects as a checklist.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,6 +119,13 @@ internal fun SkipObjectsSheet(printer: Printer, appStore: AppStore, onDismiss: (
     var submitting by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
     val locked = printer.lacksDeveloperMode
+    var plate by remember { mutableStateOf<ImageBitmap?>(null) }
+
+    LaunchedEffect(printer.id) {
+        plate = runCatching {
+            appStore.fetchPlateImage(printer.id)?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() }
+        }.getOrNull()
+    }
 
     LaunchedEffect(printer.id, reloads) {
         loadFailed = false
@@ -147,7 +168,17 @@ internal fun SkipObjectsSheet(printer: Printer, appStore: AppStore, onDismiss: (
                             Text(stringResource(R.string.skip_objects_skipped_count, loaded.skippedCount), fontSize = 12.sp, color = NCColor.TextTertiary)
                         }
                     }
-                    loaded.objects.forEach { obj ->
+                    if (loaded.objects.any { it.x != null && it.y != null }) {
+                        Text(stringResource(R.string.skip_objects_plate_hint), fontSize = 12.5.sp, color = NCColor.TextSecondary)
+                        PlateMap(
+                            snapshot = loaded,
+                            plate = plate,
+                            selected = selected,
+                            enabled = !locked && !submitting,
+                            onToggle = { id -> selected = if (id in selected) selected - id else selected + id },
+                        )
+                    }
+                    loaded.objects.forEachIndexed { index, obj ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -162,7 +193,7 @@ internal fun SkipObjectsSheet(printer: Printer, appStore: AppStore, onDismiss: (
                                 enabled = !obj.skipped && !locked && !submitting,
                             )
                             Text(
-                                obj.name,
+                                "${index + 1}  ${obj.name}",
                                 modifier = Modifier.padding(start = 10.dp),
                                 fontSize = 15.sp,
                                 color = if (obj.skipped) NCColor.TextTertiary else NCColor.TextPrimary,
@@ -205,5 +236,63 @@ internal fun SkipObjectsSheet(printer: Printer, appStore: AppStore, onDismiss: (
             },
             dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
+    }
+}
+
+/** The plate picture with one numbered pin per object; pins of skipped objects are grey, picked ones red. */
+@Composable
+private fun PlateMap(
+    snapshot: PrintableObjectsSnapshot,
+    plate: ImageBitmap?,
+    selected: Set<Int>,
+    enabled: Boolean,
+    onToggle: (Int) -> Unit,
+) {
+    val pin = 30.dp
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.Black.copy(alpha = 0.35f)),
+    ) {
+        if (plate != null) {
+            Image(
+                bitmap = plate,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                alpha = 0.88f,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Canvas(Modifier.fillMaxSize()) {
+                val step = size.width / 8
+                for (i in 1 until 8) {
+                    drawLine(Color.White.copy(alpha = 0.08f), Offset(i * step, 0f), Offset(i * step, size.height), 1f)
+                    drawLine(Color.White.copy(alpha = 0.08f), Offset(0f, i * step), Offset(size.width, i * step), 1f)
+                }
+            }
+        }
+        snapshot.objects.forEachIndexed { index, obj ->
+            val pos = snapshot.normalizedPosition(obj) ?: return@forEachIndexed
+            val picked = obj.id in selected
+            val color = when {
+                obj.skipped -> Color.Gray.copy(alpha = 0.45f)
+                picked -> NCColor.StatusError
+                else -> NCColor.StatusPrinting
+            }
+            Box(
+                modifier = Modifier
+                    .offset(x = maxWidth * pos.first.toFloat() - pin / 2, y = maxHeight * pos.second.toFloat() - pin / 2)
+                    .size(pin)
+                    .clip(CircleShape)
+                    .background(color)
+                    .border(if (picked) 2.5.dp else 1.5.dp, Color.White.copy(alpha = 0.85f), CircleShape)
+                    .clickable(enabled = enabled && !obj.skipped) { onToggle(obj.id) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(if (picked) "✕" else "${index + 1}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }

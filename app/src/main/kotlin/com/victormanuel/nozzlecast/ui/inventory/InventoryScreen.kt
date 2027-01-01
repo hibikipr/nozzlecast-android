@@ -39,6 +39,7 @@ import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddShoppingCart
 import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
@@ -158,6 +159,7 @@ fun InventoryScreen(
     var search by rememberSaveable { mutableStateOf("") }
     var locationId by rememberSaveable { mutableStateOf<Int?>(null) }
     var editingSpool by remember { mutableStateOf<Spool?>(null) }
+    var cardSpoolId by remember { mutableStateOf<String?>(null) }
     var showShoppingList by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Spool?>(null) }
     var archivedToastSpool by remember { mutableStateOf<Spool?>(null) }
@@ -253,7 +255,7 @@ fun InventoryScreen(
     val summaryText = headerSummaryText(
         state = state,
         filter = filter,
-        hasSearch = search.isNotBlank(),
+        hasSearch = search.isNotBlank() || activeLocationId != null,
         visibleSpools = visibleSpools,
     )
 
@@ -362,6 +364,7 @@ fun InventoryScreen(
                                 locationCaption = locationCaption,
                                 isOnShoppingList = onShoppingList,
                                 onEdit = { editingSpool = spool },
+                                onOpenCard = { cardSpoolId = spool.id },
                                 onAddToShoppingList = {
                                     scope.launch { appStore.addToShoppingList(spool) }
                                 },
@@ -382,6 +385,7 @@ fun InventoryScreen(
                                 locationCaption = locationCaption,
                                 isOnShoppingList = onShoppingList,
                                 onEdit = { editingSpool = spool },
+                                onOpenCard = { cardSpoolId = spool.id },
                                 onAddToShoppingList = {
                                     scope.launch { appStore.addToShoppingList(spool) }
                                 },
@@ -452,6 +456,10 @@ fun InventoryScreen(
                 modifier = Modifier.size(28.dp),
             )
         }
+    }
+
+    cardSpoolId?.let { id ->
+        SpoolCardSheet(spoolId = id, state = state, appStore = appStore, onDismiss = { cardSpoolId = null })
     }
 
     editingSpool?.let { spool ->
@@ -832,6 +840,7 @@ private fun SpoolGridCard(
     locationCaption: String,
     isOnShoppingList: Boolean,
     onEdit: () -> Unit,
+    onOpenCard: () -> Unit,
     onAddToShoppingList: () -> Unit,
     onArchive: () -> Unit,
     onRestore: () -> Unit,
@@ -957,6 +966,10 @@ private fun SpoolGridCard(
                 menuExpanded = false
                 onEdit()
             },
+            onOpenCard = {
+                menuExpanded = false
+                onOpenCard()
+            },
             onAddToShoppingList = {
                 menuExpanded = false
                 onAddToShoppingList()
@@ -983,6 +996,7 @@ private fun SpoolListRow(
     locationCaption: String,
     isOnShoppingList: Boolean,
     onEdit: () -> Unit,
+    onOpenCard: () -> Unit,
     onAddToShoppingList: () -> Unit,
     onArchive: () -> Unit,
     onRestore: () -> Unit,
@@ -1083,6 +1097,10 @@ private fun SpoolListRow(
             onEdit = {
                 menuExpanded = false
                 onEdit()
+            },
+            onOpenCard = {
+                menuExpanded = false
+                onOpenCard()
             },
             onAddToShoppingList = {
                 menuExpanded = false
@@ -1195,6 +1213,7 @@ private fun SpoolContextMenu(
     isOnShoppingList: Boolean,
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
+    onOpenCard: () -> Unit,
     onAddToShoppingList: () -> Unit,
     onArchive: () -> Unit,
     onRestore: () -> Unit,
@@ -1221,6 +1240,23 @@ private fun SpoolContextMenu(
                     )
                 },
                 onClick = onEdit,
+            )
+
+            DropdownMenuItem(
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.QrCode2,
+                        contentDescription = null,
+                        tint = NCColor.TextPrimary,
+                    )
+                },
+                text = {
+                    Text(
+                        text = stringResource(R.string.inventory_action_card),
+                        color = NCColor.TextPrimary,
+                    )
+                },
+                onClick = onOpenCard,
             )
 
             DropdownMenuItem(
