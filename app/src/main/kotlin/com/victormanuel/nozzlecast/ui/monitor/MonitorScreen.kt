@@ -124,7 +124,7 @@ fun MonitorScreen(
 ) {
     val scope = rememberCoroutineScope()
     var showLayoutMenu by remember { mutableStateOf(false) }
-    var showWallMode by remember { mutableStateOf(false) }
+    var showWallMode by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val heroMjpegClient = remember { MjpegStreamClient() }
 
     val latestPrintByPrinterId = remember(state.printHistory) {

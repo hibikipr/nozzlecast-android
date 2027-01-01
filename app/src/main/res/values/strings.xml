@@ -690,8 +690,8 @@
     <string name="label_server_test">Print test label</string>
     <string name="label_server_footer">Configure your network Brother QL printer in Bambuddy under Settings, Label Printer. Labels are rendered and printed by your server.</string>
     <string name="wall_mode_cd">Wall Mode</string>
-    <string name="wall_printing_count">%1$d printing</string>
-    <string name="wall_attention_count">%1$d need attention</string>
+    <string name="wall_printing_count">Printing: %1$d</string>
+    <string name="wall_attention_count">Needs attention: %1$d</string>
     <string name="wall_refresh">Refresh</string>
     <string name="wall_exit">Exit</string>
     <string name="wall_need_action">%1$d need action</string>
