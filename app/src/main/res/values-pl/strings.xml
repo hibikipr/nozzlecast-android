@@ -607,4 +607,8 @@
     <string name="queue_todo_needs_grams">Potrzeba %1$d g</string>
     <string name="queue_todo_mark_clear">Oznacz płytę jako pustą</string>
     <string name="queue_todo_start">Uruchom</string>
+    <string name="inventory_location_filter">Lokalizacja</string>
+    <string name="inventory_location_all">Wszystkie lokalizacje</string>
+    <string name="notifications_view_on_wiki">Zobacz w wiki Bambu</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

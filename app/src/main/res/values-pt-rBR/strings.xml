@@ -595,4 +595,8 @@
     <string name="queue_todo_needs_grams">Precisa de %1$d g</string>
     <string name="queue_todo_mark_clear">Marcar mesa como limpa</string>
     <string name="queue_todo_start">Iniciar</string>
+    <string name="inventory_location_filter">Local</string>
+    <string name="inventory_location_all">Todos os locais</string>
+    <string name="notifications_view_on_wiki">Ver na wiki da Bambu</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

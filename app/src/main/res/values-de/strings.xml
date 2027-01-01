@@ -595,4 +595,8 @@
     <string name="queue_todo_needs_grams">Benötigt %1$d g</string>
     <string name="queue_todo_mark_clear">Platte als leer markieren</string>
     <string name="queue_todo_start">Starten</string>
+    <string name="inventory_location_filter">Ort</string>
+    <string name="inventory_location_all">Alle Orte</string>
+    <string name="notifications_view_on_wiki">Im Bambu-Wiki ansehen</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

@@ -318,6 +318,12 @@ data class BambuddyAssignmentDto(
 data class BambuddyLocationDto(
     val id: Int,
     val name: String,
+    /** Nested storage trees (Bambuddy 1.4.2+). */
+    @SerialName("parent_id") val parentId: Int? = null,
+    /** Pre-formatted path such as `Garage / Rack 1 / Shelf 2`. */
+    val path: String? = null,
+    @SerialName("spool_count") val spoolCount: Int? = null,
+    @SerialName("max_spools") val maxSpools: Int? = null,
 )
 
 @Serializable

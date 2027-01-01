@@ -633,4 +633,8 @@
     <string name="queue_todo_needs_grams">Needs %1$d g</string>
     <string name="queue_todo_mark_clear">Mark plate clear</string>
     <string name="queue_todo_start">Start</string>
+    <string name="inventory_location_filter">Location</string>
+    <string name="inventory_location_all">All locations</string>
+    <string name="notifications_view_on_wiki">View on Bambu Wiki</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

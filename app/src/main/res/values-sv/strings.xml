@@ -595,4 +595,8 @@
     <string name="queue_todo_needs_grams">Behöver %1$d g</string>
     <string name="queue_todo_mark_clear">Markera plattan som tom</string>
     <string name="queue_todo_start">Starta</string>
+    <string name="inventory_location_filter">Plats</string>
+    <string name="inventory_location_all">Alla platser</string>
+    <string name="notifications_view_on_wiki">Visa på Bambu Wiki</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

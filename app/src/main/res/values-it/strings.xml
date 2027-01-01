@@ -595,4 +595,8 @@
     <string name="queue_todo_needs_grams">Servono %1$d g</string>
     <string name="queue_todo_mark_clear">Segna il piatto come libero</string>
     <string name="queue_todo_start">Avvia</string>
+    <string name="inventory_location_filter">Posizione</string>
+    <string name="inventory_location_all">Tutte le posizioni</string>
+    <string name="notifications_view_on_wiki">Vedi sulla wiki Bambu</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

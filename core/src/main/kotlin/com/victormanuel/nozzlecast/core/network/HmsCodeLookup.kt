@@ -101,6 +101,24 @@ class HmsCodeLookup(
             "&nbsp;" to " ",
         )
 
+        private val SEPARATED_CODE_REGEX = Regex(
+            """(?:HMS[_ :-]?|\b)([0-9A-Fa-f]{4})[-_]([0-9A-Fa-f]{4})[-_]([0-9A-Fa-f]{4})[-_]([0-9A-Fa-f]{4})\b""",
+            RegexOption.IGNORE_CASE,
+        )
+        private val COMPACT_CODE_REGEX = Regex("""\bHMS[_ :-]?([0-9A-Fa-f]{16})\b""", RegexOption.IGNORE_CASE)
+
+        /** Normalized uppercase `XXXX-XXXX-XXXX-XXXX` HMS codes found in notification text, deduplicated in reading order. */
+        fun extractCodes(text: String): List<String> {
+            val found = mutableListOf<Pair<Int, String>>()
+            SEPARATED_CODE_REGEX.findAll(text).forEach { m ->
+                found += m.range.first to m.groupValues.drop(1).joinToString("-") { it.uppercase() }
+            }
+            COMPACT_CODE_REGEX.findAll(text).forEach { m ->
+                found += m.range.first to m.groupValues[1].uppercase().chunked(4).joinToString("-")
+            }
+            return found.sortedBy { it.first }.map { it.second }.distinct()
+        }
+
         fun wikiUrl(dashedCode: String): String =
             "https://wiki.bambulab.com/en/x1/troubleshooting/hmscode/${dashedCode.replace('-', '_')}"
 

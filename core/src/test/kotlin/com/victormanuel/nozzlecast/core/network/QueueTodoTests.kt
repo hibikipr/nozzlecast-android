@@ -48,3 +48,19 @@ class QueueTodoTests {
         assertEquals("Weird Thing", entry.fallbackTitle)
     }
 }
+
+class HmsCodeExtractionTests {
+    @Test
+    fun findsSeparatedAndCompactCodesInReadingOrder() {
+        val text = "Error HMS_0500-0500-0001-0007 then hms 0c00010000010001 and again 0500_0500_0001_0007"
+        assertEquals(
+            listOf("0500-0500-0001-0007", "0C00-0100-0001-0001"),
+            HmsCodeLookup.extractCodes(text),
+        )
+    }
+
+    @Test
+    fun ignoresPlainNumbers() {
+        assertEquals(emptyList(), HmsCodeLookup.extractCodes("Print finished at 1234-5678"))
+    }
+}

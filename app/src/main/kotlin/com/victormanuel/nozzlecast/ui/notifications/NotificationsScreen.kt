@@ -1,5 +1,7 @@
 package com.victormanuel.nozzlecast.ui.notifications
 
+import com.victormanuel.nozzlecast.core.network.HmsCodeLookup
+import androidx.compose.ui.platform.LocalUriHandler
 import android.graphics.BitmapFactory
 import android.text.format.DateUtils
 import androidx.compose.foundation.Image
@@ -292,6 +294,26 @@ private fun AlertHistoryCard(
                     fontSize = 13.sp,
                     color = NCColor.TextSecondary,
                 )
+                val hmsCodes = remember(entry.title, entry.body) { HmsCodeLookup.extractCodes("${entry.title} ${entry.body}") }
+                if (hmsCodes.isNotEmpty()) {
+                    val uriHandler = LocalUriHandler.current
+                    Spacer(modifier = Modifier.height(4.dp))
+                    hmsCodes.forEach { code ->
+                        Text(
+                            text = if (hmsCodes.size == 1) {
+                                stringResource(R.string.notifications_view_on_wiki)
+                            } else {
+                                stringResource(R.string.notifications_wiki_code, code)
+                            },
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = NCColor.AccentLight,
+                            modifier = Modifier
+                                .clickable { runCatching { uriHandler.openUri(HmsCodeLookup.wikiUrl(code)) } }
+                                .padding(vertical = 3.dp),
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Row(

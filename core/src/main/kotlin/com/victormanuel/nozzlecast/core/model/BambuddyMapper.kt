@@ -384,6 +384,7 @@ object BambuddyMapper {
             remainingPercent = percentRemaining,
             netWeightGrams = dto.labelWeight ?: 1000,
             location = location,
+            storageLocationId = if (assignment == null) dto.locationId else null,
             subtype = dto.subtype,
             effectType = dto.effectType,
             slicerFilamentId = dto.slicerFilament,

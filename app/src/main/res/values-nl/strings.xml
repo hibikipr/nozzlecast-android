@@ -595,4 +595,8 @@
     <string name="queue_todo_needs_grams">Heeft %1$d g nodig</string>
     <string name="queue_todo_mark_clear">Plaat als leeg markeren</string>
     <string name="queue_todo_start">Starten</string>
+    <string name="inventory_location_filter">Locatie</string>
+    <string name="inventory_location_all">Alle locaties</string>
+    <string name="notifications_view_on_wiki">Bekijk op de Bambu-wiki</string>
+    <string name="notifications_wiki_code">Wiki: %1$s</string>
 </resources>

@@ -607,4 +607,8 @@
     <string name="queue_todo_needs_grams">Потрібно %1$d г</string>
     <string name="queue_todo_mark_clear">Позначити плиту як очищену</string>
     <string name="queue_todo_start">Запустити</string>
+    <string name="inventory_location_filter">Місце</string>
+    <string name="inventory_location_all">Усі місця</string>
+    <string name="notifications_view_on_wiki">Переглянути у вікі Bambu</string>
+    <string name="notifications_wiki_code">Вікі: %1$s</string>
 </resources>

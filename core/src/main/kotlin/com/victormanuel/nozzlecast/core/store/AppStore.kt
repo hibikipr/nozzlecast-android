@@ -1,6 +1,8 @@
 package com.victormanuel.nozzlecast.core.store
 
 import com.victormanuel.nozzlecast.core.model.QueueTodoGroup
+import com.victormanuel.nozzlecast.core.model.StorageLocation
+import com.victormanuel.nozzlecast.core.model.StorageLocationHierarchy
 import com.victormanuel.nozzlecast.core.model.QueueTodoMapper
 import com.victormanuel.nozzlecast.core.model.AMSUnit
 import com.victormanuel.nozzlecast.core.model.AlertFeedState
@@ -114,6 +116,7 @@ data class AppState(
     val spools: List<Spool> = emptyList(),
     val archivedSpools: List<Spool> = emptyList(),
     val queue: List<QueuedPrint> = emptyList(),
+    val storageLocations: List<StorageLocation> = emptyList(),
     val queueTodoGroups: List<QueueTodoGroup> = emptyList(),
     val queueTodoCount: Int = 0,
     val printHistory: List<PrintRecord> = emptyList(),
@@ -533,9 +536,11 @@ class AppStore(
                 )
             }
 
+            var fetchedStorageLocations: List<StorageLocation>? = null
             cacheMutex.withLock {
                 if (fetchedLocations != null) {
-                    locationNames = fetchedLocations.associate { it.id to it.name }
+                    fetchedStorageLocations = StorageLocationHierarchy.build(fetchedLocations)
+                    locationNames = fetchedStorageLocations.associate { it.id to it.fullPath }
                 }
                 if (fetchedCatalog != null) {
                     colorCatalog = fetchedCatalog
@@ -615,6 +620,7 @@ class AppStore(
                     ),
                     printers = printers,
                     spools = activeSpools,
+                    storageLocations = fetchedStorageLocations ?: it.storageLocations,
                     archivedSpools = archived,
                     isShowingDemoData = false,
                     isRefreshing = false,

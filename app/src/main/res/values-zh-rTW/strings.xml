@@ -589,4 +589,8 @@
     <string name="queue_todo_needs_grams">需要 %1$d g</string>
     <string name="queue_todo_mark_clear">標記列印板已清空</string>
     <string name="queue_todo_start">開始</string>
+    <string name="inventory_location_filter">位置</string>
+    <string name="inventory_location_all">所有位置</string>
+    <string name="notifications_view_on_wiki">在 Bambu 維基上查看</string>
+    <string name="notifications_wiki_code">維基：%1$s</string>
 </resources>
