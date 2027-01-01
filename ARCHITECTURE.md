@@ -240,6 +240,13 @@ UnifiedPush alert and live-print payloads delivered via `nozzlecast-relay` are e
   resolve to their full path and Inventory gets a location filter that includes a location's children
   (`StorageLocationHierarchy`, Bambuddy 1.4.2+; flat servers show one level). Notification rows link HMS codes in their
   text to the Bambu wiki. There is still no location picker in the spool editor.
+- **Timelapse, reprint, Library** (iOS PRs 224, 225). History rows with an archived timelapse open it in a full-screen
+  `VideoView` (platform player, no media library): the file is downloaded once to `cacheDir/timelapses` with a
+  three-minute transfer timeout, and its container is sniffed from the magic bytes. "Reprint" opens a sheet that reads
+  the 3MF's filament requirements, pre-maps them to the target printer's loaded trays (`ReprintAmsMatcher`, same family
+  then nearest colour) and posts `POST /queue/` (queue next, add to end or stage only). A new Library segment browses
+  the server's file manager and Projects and prints a file through the same sheet. Not ported: uploading files and the
+  MakerWorld URL import (no share target or file-picker flow yet).
 - **Spool search** matches Bambuddy's inventory search fields (id, material, subtype, brand, colour, note,
   slicer filament, storage, material number, suppliers); `#48` is an exact id lookup (`Spool.matchesSearch`).
 - **Spool Printers section** (spool card and edit sheet). Shows what Bambuddy pairs a spool with per printer: K
