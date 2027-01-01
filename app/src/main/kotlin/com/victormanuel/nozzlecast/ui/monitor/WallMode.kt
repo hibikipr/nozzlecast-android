@@ -92,6 +92,8 @@ fun WallModeDialog(state: AppState, appStore: AppStore, onDismiss: () -> Unit) {
         val attention = state.printers.count { it.needsAttention || it.state == PrinterState.PAUSED }
         val printing = state.printers.count { it.state == PrinterState.PRINTING }
         val width = LocalConfiguration.current.screenWidthDp
+        // A landscape phone has little height: fold the counts into the header and let the strip scroll with the tiles.
+        val compact = LocalConfiguration.current.screenHeightDp < 480
         val columns = when {
             width >= 1000 -> 3
             width >= 620 -> 2
@@ -113,12 +115,28 @@ fun WallModeDialog(state: AppState, appStore: AppStore, onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val dim = if (controlsVisible) 1f else 0.35f
+                val counts: @Composable (Modifier) -> Unit = { countsModifier ->
+                    Row(countsModifier, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Text(
+                            stringResource(R.string.wall_printing_count, printing),
+                            color = if (printing > 0) NCColor.StatusPrinting else NCColor.TextSecondary,
+                            fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold,
+                        )
+                        if (attention > 0) {
+                            Text(
+                                stringResource(R.string.wall_attention_count, attention),
+                                color = NCColor.StatusWarning, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                }
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(timeFormat.format(now), color = NCColor.TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    if (compact) counts(Modifier)
                     Box(Modifier.weight(1f))
                     Text(
                         stringResource(R.string.wall_refresh),
@@ -136,20 +154,26 @@ fun WallModeDialog(state: AppState, appStore: AppStore, onDismiss: () -> Unit) {
                             .clickable(onClick = onDismiss).padding(horizontal = 14.dp, vertical = 10.dp),
                     )
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text(
-                        stringResource(R.string.wall_printing_count, printing),
-                        color = if (printing > 0) NCColor.StatusPrinting else NCColor.TextSecondary,
-                        fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold,
-                    )
-                    if (attention > 0) {
-                        Text(
-                            stringResource(R.string.wall_attention_count, attention),
-                            color = NCColor.StatusWarning, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold,
-                        )
+                if (!compact) counts(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+
+                val next = state.queue.firstOrNull { it.status == QueuedPrint.Status.PENDING }
+                val strip: @Composable () -> Unit = {
+                    if (state.queueTodoCount > 0 || next != null) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp))
+                                .background(Color.White.copy(alpha = 0.06f)).padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (state.queueTodoCount > 0) {
+                                Text(stringResource(R.string.wall_need_action, state.queueTodoCount), color = NCColor.StatusWarning, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                            next?.let {
+                                Text(stringResource(R.string.wall_next, it.name), color = NCColor.TextPrimary, fontSize = 13.sp, maxLines = 1)
+                            }
+                        }
                     }
                 }
-
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
                     modifier = Modifier.weight(1f),
@@ -160,24 +184,12 @@ fun WallModeDialog(state: AppState, appStore: AppStore, onDismiss: () -> Unit) {
                     items(state.printers, key = { it.id }) { printer ->
                         WallTile(printer, appStore) { lastTap = System.currentTimeMillis() }
                     }
-                }
-
-                val next = state.queue.firstOrNull { it.status == QueuedPrint.Status.PENDING }
-                if (state.queueTodoCount > 0 || next != null) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp))
-                            .background(Color.White.copy(alpha = 0.06f)).padding(horizontal = 16.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (state.queueTodoCount > 0) {
-                            Text(stringResource(R.string.wall_need_action, state.queueTodoCount), color = NCColor.StatusWarning, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                        next?.let {
-                            Text(stringResource(R.string.wall_next, it.name), color = NCColor.TextPrimary, fontSize = 13.sp, maxLines = 1)
-                        }
+                    if (compact) {
+                        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }, key = "wall-strip") { strip() }
                     }
                 }
+                if (!compact) strip()
+
             }
         }
     }
